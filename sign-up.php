@@ -253,6 +253,12 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 											gender char (1) NULL,
 											bio clob NULL 
 											)");
+		executePlainSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio) VALUES 
+                ('u001', 'Alice', 'alice@example.com', 'Canada', 'Vancouver', 25, 'F', 'Bio of Alice')");
+		executePlainSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio) VALUES 
+                ('u002', 'Bob', 'bob@example.com', 'Canada', 'Burnaby', 30, 'M', 'Bio of Bob')");
+		executePlainSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio) VALUES 
+                ('u003', 'Charlie', 'charlie@example.com', 'Canada', 'Richmond', 28, 'M', 'Bio of Charlie')");
 		oci_commit($db_conn);
 
 	}
