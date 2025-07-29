@@ -45,13 +45,15 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 
 <head>
 	<title>Language Exchange</title>
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </head>
 
 <body>
 	<h2>Reset</h2>
 	<p>If you wish to reset the table press on the reset button. If this is the first time you're running this page, you MUST use reset</p>
 
-	<form method="POST" action="oracle-test.php">
+	<form method="POST" action="index.php">
 		<!-- "action" specifies the file or page that will receive the form data for processing. As with this example, it can be this same file. -->
 		<input type="hidden" id="resetTablesRequest" name="resetTablesRequest">
 		<p><input type="submit" value="Reset" name="reset"></p>
@@ -59,8 +61,8 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 
 	<hr />
 
-	<h2>Insert Values into DemoTable</h2>
-	<form method="POST" action="oracle-test.php">
+	<h2>Insert Values into Users</h2>
+	<form method="POST" action="index.php">
 		<input type="hidden" id="insertQueryRequest" name="insertQueryRequest">
 		Number: <input type="text" name="insNo"> <br /><br />
 		Name: <input type="text" name="insName"> <br /><br />
@@ -70,10 +72,10 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 
 	<hr />
 
-	<h2>Update Name in DemoTable</h2>
+	<h2>Update Name in Users</h2>
 	<p>The values are case sensitive and if you enter in the wrong case, the update statement will not do anything.</p>
 
-	<form method="POST" action="oracle-test.php">
+	<form method="POST" action="index.php">
 		<input type="hidden" id="updateQueryRequest" name="updateQueryRequest">
 		Old Name: <input type="text" name="oldName"> <br /><br />
 		New Name: <input type="text" name="newName"> <br /><br />
@@ -83,16 +85,16 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 
 	<hr />
 
-	<h2>Count the Tuples in DemoTable</h2>
-	<form method="GET" action="oracle-test.php">
+	<h2>Count the Tuples in Users</h2>
+	<form method="GET" action="index.php">
 		<input type="hidden" id="countTupleRequest" name="countTupleRequest">
 		<input type="submit" name="countTuples"></p>
 	</form>
 
 	<hr />
 
-	<h2>Display Tuples in DemoTable</h2>
-	<form method="GET" action="oracle-test.php">
+	<h2>Display Tuples in Users</h2>
+	<form method="GET" action="index.php">
 		<input type="hidden" id="displayTuplesRequest" name="displayTuplesRequest">
 		<input type="submit" name="displayTuples"></p>
 	</form>
