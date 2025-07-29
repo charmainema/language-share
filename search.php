@@ -39,7 +39,56 @@
     <div class="container mb-5">
         <h4 class="mb-3">Matching Partners</h4>
         <ul class="list-group">
-            <!-- Results will be populated here dynamically via PHP -->
+            <!-- User 1 -->
+            <li class="list-group-item">
+                <div class="row">
+                    <div class="col-md-9">
+                        <strong>Name:</strong> Alice<br>
+                        <strong>From:</strong> Japan, Tokyo<br>
+                        <strong>Native Language:</strong> Japanese<br>
+                        <strong>Target Language:</strong> English<br>
+                        <strong>Available Time:</strong> Weekends<br>
+                    </div>
+                    <div class="col-md-3 text-end">
+                        <a href="#" class="btn btn-sm btn-outline-primary mb-2 w-100">Send Request</a>
+                        <a href="#" class="btn btn-sm btn-outline-secondary w-100">View Reviews</a>
+                    </div>
+                </div>
+            </li>
+
+            <!-- User 2 -->
+            <li class="list-group-item">
+                <div class="row">
+                    <div class="col-md-9">
+                        <strong>Name:</strong> Carlos<br>
+                        <strong>From:</strong> Mexico, Mexico City<br>
+                        <strong>Native Language:</strong> Spanish<br>
+                        <strong>Target Language:</strong> French<br>
+                        <strong>Available Time:</strong> Weeknights<br>
+                    </div>
+                    <div class="col-md-3 text-end">
+                        <a href="#" class="btn btn-sm btn-outline-primary mb-2 w-100">Send Request</a>
+                        <a href="#" class="btn btn-sm btn-outline-secondary w-100">View Reviews</a>
+                    </div>
+                </div>
+            </li>
+
+            <!-- User 3 -->
+            <li class="list-group-item">
+                <div class="row">
+                    <div class="col-md-9">
+                        <strong>Name:</strong> Li Wei<br>
+                        <strong>From:</strong> China, Shanghai<br>
+                        <strong>Native Language:</strong> Mandarin<br>
+                        <strong>Target Language:</strong> German<br>
+                        <strong>Available Time:</strong> Evenings (Mon–Thu)<br>
+                    </div>
+                    <div class="col-md-3 text-end">
+                        <a href="#" class="btn btn-sm btn-outline-primary mb-2 w-100">Send Request</a>
+                        <a href="#" class="btn btn-sm btn-outline-secondary w-100">View Reviews</a>
+                    </div>
+                </div>
+            </li>
         </ul>
     </div>
 
