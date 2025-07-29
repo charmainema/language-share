@@ -44,7 +44,7 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 <html>
 
 <head>
-	<title>CPSC 304 PHP/Oracle Demonstration</title>
+	<title>Language Exchange</title>
 </head>
 
 <body>
