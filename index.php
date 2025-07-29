@@ -50,6 +50,8 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 </head>
 
 <body>
+	<?php include 'header.php'; ?>
+	
 	<h2>Reset</h2>
 	<p>If you wish to reset the table press on the reset button. If this is the first time you're running this page, you MUST use reset</p>
 
