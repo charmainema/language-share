@@ -229,12 +229,32 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 	{
 		global $db_conn;
 		// Drop old table
-		executePlainSQL("DROP TABLE demoTable");
+		$checkResult = executePlainSQL("SELECT table_name FROM user_tables WHERE table_name = 'USERS'");
+		$tableExists = false;
+		while (($row = oci_fetch_row($checkResult)) != false) {
+			if ($row[0] == 'USERS') {
+				$tableExists = true;
+				break;
+			}
+		}
+		if ($tableExists) {
+			executePlainSQL("DROP TABLE Users");
+			echo "<br>Dropped existing Users table<br>";
+		}
 
 		// Create new table
 		echo "<br> creating new table <br>";
-		executePlainSQL("CREATE TABLE demoTable (id int PRIMARY KEY, name char(30))");
+		executePlainSQL("CREATE TABLE Users (user_id varchar (10) PRIMARY KEY,
+											name varchar (40) NULL,
+											email varchar (40) NULL,
+											country varchar (40) NULL,
+											city varchar (40) NULL,
+											age int NULL,
+											gender char (1) NULL,
+											bio clob NULL 
+											)");
 		oci_commit($db_conn);
+
 	}
 
 	function handleInsertRequest()
