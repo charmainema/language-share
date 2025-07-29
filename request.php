@@ -52,29 +52,87 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 <body>
 	<?php include 'header.php'; ?>
 
-	<!-- Requests Tabs -->
-	<div class="container mb-5">
-		<ul class="nav nav-pills mb-3" id="requestTabs" role="tablist">
-			<li class="nav-item" role="presentation">
-				<button class="nav-link active" id="sent-tab" data-bs-toggle="pill" data-bs-target="#sent" type="button" role="tab">Sent Requests</button>
-			</li>
-			<li class="nav-item" role="presentation">
-				<button class="nav-link" id="received-tab" data-bs-toggle="pill" data-bs-target="#received" type="button" role="tab">Received Requests</button>
-			</li>
-		</ul>
+	<div class="container my-4">
 
-		<div class="tab-content">
-			<!-- Sent Requests -->
-			<div class="tab-pane fade show active" id="sent" role="tabpanel">
-				<p>No sent requests yet.</p>
-			</div>
+  <!-- Nav pills -->
+  <ul class="nav nav-pills mb-3" id="requestTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="sent-tab" data-bs-toggle="pill" data-bs-target="#sent" type="button" role="tab" aria-controls="sent" aria-selected="true">
+        Sent Requests
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="received-tab" data-bs-toggle="pill" data-bs-target="#received" type="button" role="tab" aria-controls="received" aria-selected="false">
+        Received Requests
+      </button>
+    </li>
+  </ul>
 
-			<!-- Received Requests -->
-			<div class="tab-pane fade" id="received" role="tabpanel">
-				<p>No received requests yet.</p>
-			</div>
-		</div>
-	</div>
+  <!-- Tab content -->
+  <div class="tab-content" id="requestTabsContent">
+
+    <!-- Sent Requests Tab -->
+    <div class="tab-pane fade show active" id="sent" role="tabpanel" aria-labelledby="sent-tab">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="card mb-3">
+            <div class="card-body">
+              <h5 class="card-title">Request to Bob</h5>
+              <p class="card-text">Hi Bob, I'd like to collaborate on your project starting next week. My availability is weekdays after 6 PM.</p>
+              <p><strong>Language:</strong> English</p>
+              <span class="badge bg-primary">Pending</span>
+              <p class="text-muted mt-2">Requested on 2025-07-01</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card mb-3">
+            <div class="card-body">
+              <h5 class="card-title">Request to Alice</h5>
+              <p class="card-text">Hello Alice, I'm interested in your offer and available on weekends.</p>
+              <p><strong>Language:</strong> Spanish</p>
+              <span class="badge bg-success">Accepted</span>
+              <p class="text-muted mt-2">Requested on 2025-06-28</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Received Requests Tab -->
+    <div class="tab-pane fade" id="received" role="tabpanel" aria-labelledby="received-tab">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="card mb-3">
+            <div class="card-body">
+              <h5 class="card-title">Request from Charlie</h5>
+              <p class="card-text">Could I join your team for the upcoming sprint? I’m free any time this month.</p>
+              <p><strong>Language:</strong> French</p>
+              <button class="btn btn-success btn-sm me-2">Approve</button>
+              <button class="btn btn-danger btn-sm">Decline</button>
+              <p class="text-muted mt-2">Requested on 2025-06-30</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card mb-3">
+            <div class="card-body">
+              <h5 class="card-title">Request from Diana</h5>
+              <p class="card-text">I would like to contribute to your documentation. Available mornings.</p>
+              <p><strong>Language:</strong> Chinese</p>
+              <button class="btn btn-success btn-sm me-2">Approve</button>
+              <button class="btn btn-danger btn-sm">Decline</button>
+              <p class="text-muted mt-2">Requested on 2025-07-02</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
 
 
 	<h2>Reset</h2>
