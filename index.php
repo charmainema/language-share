@@ -28,8 +28,8 @@ error_reporting(E_ALL);
 // Set some parameters
 
 // Database access configuration
-$config["dbuser"] = "ora_cwl";			// change "cwl" to your own CWL
-$config["dbpassword"] = "a12345678";	// change to 'a' + your student number
+$config["dbuser"] = "ora_gj4xup6";			// change "cwl" to your own CWL
+$config["dbpassword"] = "a33850538";	// change to 'a' + your student number
 $config["dbserver"] = "dbhost.students.cs.ubc.ca:1522/stu";
 $db_conn = NULL;	// login credentials are used in connectToDB()
 
@@ -193,7 +193,7 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 		// Your username is ora_(CWL_ID) and the password is a(student number). For example,
 		// ora_platypus is the username and a12345678 is the password.
 		// $db_conn = oci_connect("ora_cwl", "a12345678", "dbhost.students.cs.ubc.ca:1522/stu");
-		$db_conn = oci_connect($config["dbuser"], $config["dbpassword"], $config["dbserver"]);
+		$db_conn = oci_connect("ora_gj4xup6", "a33850538", "dbhost.students.cs.ubc.ca:1522/stu");
 
 		if ($db_conn) {
 			debugAlertMessage("Database is Connected");
