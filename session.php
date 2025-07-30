@@ -282,31 +282,6 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 		}
 	}
 
-	function printResult($result)
-	{ //prints results from a select statement
-		echo "<br>Retrieved data from table demoTable:<br>";
-		echo "<table>";
-		echo "<table border='1'>";
-		echo "<thead><tr>
-			<th>Session ID</th>
-			<th>Pair ID</th>
-			<th>Confirmed</th>
-			<th>Time</th>
-			<th>Access Link</th>
-		</tr></thead>";
-		echo "<tbody>";
-		while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
-			echo "<tr>";
-			echo "<td>" . $row["SESSION_ID"] . "</td>";
-			echo "<td>" . $row["PAIR_ID"] . "</td>";
-			echo "<td>" . $row["CONFIRMED"] . "</td>";
-			echo "<td>" . $row["TIME"] . "</td>";
-			echo "<td>" . $row["ACCESS_LINK"] . "</td>";
-			echo "</tr>";
-		}
-		echo "</tbody></table>";
-	}
-
 	function connectToDB()
 	{
 		global $db_conn;
@@ -352,27 +327,54 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 	{
 		global $db_conn;
 		// Drop old table
-		$onlineCheckResult = executePlainSQL("SELECT table_name FROM user_tables WHERE table_name = 'ONLINESESSION'");
-		$onlineTableExists = false;
-		while (($row = oci_fetch_row($onlineCheckResult)) != false) {
+		$CheckResult = executePlainSQL("SELECT table_name FROM user_tables WHERE table_name IN ('ONLINESESSION', 'TEXTSESSION', 'INPERSONSESSION')");
+		$onlineTableExists = $textTableExists = $inPersonSession = false;
+		while (($row = oci_fetch_row($CheckResult)) != false) {
 			if ($row[0] == 'ONLINESESSION') {
 				$onlineTableExists = true;
-				break;
+			}
+			if ($row[0] == 'TEXTSESSION') {
+				$textTableExists = true;
+			}
+			if ($row[0] == 'INPERSONSESSION') {
+				$inPersonSession = true;
 			}
 		}
 		if ($onlineTableExists) {
 			executePlainSQL("DROP TABLE OnlineSession");
 			echo "<br>Dropped existing OnlineSession table<br>";
 		}
+		if ($textTableExists) {
+			executePlainSQL("DROP TABLE TextSession");
+			echo "<br>Dropped existing TextSession table<br>";
+		}
+		if ($inPersonSession) {
+			executePlainSQL("DROP TABLE InPersonSession");
+			echo "<br>Dropped existing InPersonSession table<br>";
+		}
 
 		// Create new table
 		echo "<br> creating new table <br>";
 		executePlainSQL("CREATE TABLE OnlineSession (session_id varchar (20) PRIMARY KEY,
-													pair_id char(30),
+													pair_id char(20),
 													confirmed char (1) DEFAULT '0' CHECK (confirmed IN ('0', '1')) NOT NULL,
 													time TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP,
 													access_link varchar (255)
 													)");
+		executePlainSQL("CREATE TABLE TextSession (session_id varchar (20) PRIMARY KEY,
+													pair_id char(20),
+													confirmed char (1) DEFAULT '0' CHECK (confirmed IN ('0', '1')) NOT NULL,
+													time TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP,
+													record clob
+													)");
+		executePlainSQL("CREATE TABLE InPersonSession (session_id varchar (20) PRIMARY KEY,
+													pair_id char(20),
+													confirmed char(1) DEFAULT '0' CHECK (confirmed IN ('0', '1')) NOT NULL,
+													time TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP,
+													country varchar (40),
+													city varchar (40),
+													address varchar (60)
+													)");									
 		insertSampleUserData();
 		oci_commit($db_conn);
 	}
@@ -386,6 +388,18 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 		executePlainSQL("INSERT INTO OnlineSession VALUES ('SID003', 'PAIR_C', '1', SYSTIMESTAMP, 'https://link3.com')");
 		executePlainSQL("INSERT INTO OnlineSession VALUES ('SID004', 'PAIR_D', '0', SYSTIMESTAMP, 'https://link4.com')");
 		executePlainSQL("INSERT INTO OnlineSession VALUES ('SID005', 'PAIR_E', '1', SYSTIMESTAMP, 'https://link5.com')");
+		// Insert 5 text session sample tuples
+		executePlainSQL("INSERT INTO TextSession VALUES ('TS001', 'EP001', '1', TIMESTAMP '2025-07-20 10:00:00 +00:00', 'Hola, soy Carlos')");
+		executePlainSQL("INSERT INTO TextSession VALUES ('TS002', 'EP002', '0', TIMESTAMP '2025-07-21 15:30:00 +08:00', 'Bonjour, je m''appelle Marie')");
+		executePlainSQL("INSERT INTO TextSession VALUES ('TS003', 'EP003', '1', TIMESTAMP '2025-07-22 09:45:00 -07:00', 'こんにちは')");
+		executePlainSQL("INSERT INTO TextSession VALUES ('TS004', 'EP004', '0', TIMESTAMP '2025-07-23 20:15:00 +01:00', '안녕하세요')");
+		executePlainSQL("INSERT INTO TextSession VALUES ('TS005', 'EP005', '1', TIMESTAMP '2025-07-24 18:00:00 +09:00', 'Hallo, ich heiße Anna')");
+		// Insert 5 in-person session sample tuples
+		executePlainSQL("INSERT INTO InPersonSession VALUES ('IPS001', 'EP001', '1', TIMESTAMP '2025-07-20 10:00:00 +00:00', 'Canada', 'Vancouver', '123 West St.')");
+		executePlainSQL("INSERT INTO InPersonSession VALUES ('IPS002', 'EP002', '0', TIMESTAMP '2025-07-21 14:30:00 -07:00', 'USA', 'Seattle', '456 East Ave.')");
+		executePlainSQL("INSERT INTO InPersonSession VALUES ('IPS003', 'EP003', '1', TIMESTAMP '2025-07-22 09:15:00 +08:00', 'China', 'Beijing', '789 Central Rd.')");
+		executePlainSQL("INSERT INTO InPersonSession VALUES ('IPS004', 'EP004', '0', TIMESTAMP '2025-07-23 19:45:00 +01:00', 'UK', 'London', '101 North St.')");
+		executePlainSQL("INSERT INTO InPersonSession VALUES ('IPS005', 'EP005', '1', TIMESTAMP '2025-07-24 18:00:00 +09:00', 'Japan', 'Tokyo', '202 South Blvd.')");
 		oci_commit($db_conn);
 	}
 
@@ -422,7 +436,90 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 	{
 		global $db_conn;
 		$result = executePlainSQL("SELECT * FROM OnlineSession");
-		printResult($result);
+		printOnlineSession($result);
+		$result = executePlainSQL("SELECT * FROM TextSession");
+		printTextSession($result);
+		$result = executePlainSQL("SELECT * FROM InPersonSession");
+		printInPersonSession($result);
+	}
+
+		function printOnlineSession($result)
+	{ //prints results from a select statement
+		echo "<br>Retrieved data from table OnlineSession:<br>";
+		echo "<table>";
+		echo "<table border='1'>";
+		echo "<thead><tr>
+			<th>Session ID</th>
+			<th>Pair ID</th>
+			<th>Confirmed</th>
+			<th>Time</th>
+			<th>Access Link</th>
+		</tr></thead>";
+		echo "<tbody>";
+		while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
+			echo "<tr>";
+			echo "<td>" . $row["SESSION_ID"] . "</td>";
+			echo "<td>" . $row["PAIR_ID"] . "</td>";
+			echo "<td>" . $row["CONFIRMED"] . "</td>";
+			echo "<td>" . $row["TIME"] . "</td>";
+			echo "<td>" . $row["ACCESS_LINK"] . "</td>";
+			echo "</tr>";
+		}
+		echo "</tbody></table>";
+	}
+	function printTextSession($result)
+	{
+		echo "<br>Retrieved data from table TextSession:<br>";
+		echo "<table border='1'>";
+		echo "<thead><tr>
+			<th>Session ID</th>
+			<th>Pair ID</th>
+			<th>Confirmed</th>
+			<th>Time</th>
+			<th>Record</th>
+		</tr></thead><tbody>";
+		while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
+			echo "<tr>";
+			echo "<td>" . $row["SESSION_ID"] . "</td>";
+			echo "<td>" . $row["PAIR_ID"] . "</td>";
+			echo "<td>" . $row["CONFIRMED"] . "</td>";
+			echo "<td>" . $row["TIME"] . "</td>";
+			// handle CLOB data type
+			if (is_object($row["RECORD"]) && get_class($row["RECORD"]) == "OCILob") {
+				echo "<td>" . $row["RECORD"]->load() . "</td>";
+			} else {
+				echo "<td>" . $row["RECORD"] . "</td>";
+			}
+			echo "</tr>";
+		}
+		echo "</tbody></table>";
+	}
+
+	function printInPersonSession($result)
+	{
+		echo "<br>Retrieved data from table InPersonSession:<br>";
+		echo "<table border='1'>";
+		echo "<thead><tr>
+			<th>Session ID</th>
+			<th>Pair ID</th>
+			<th>Confirmed</th>
+			<th>Time</th>
+			<th>Country</th>
+			<th>City</th>
+			<th>Address</th>
+		</tr></thead><tbody>";
+		while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
+			echo "<tr>";
+			echo "<td>" . $row["SESSION_ID"] . "</td>";
+			echo "<td>" . $row["PAIR_ID"] . "</td>";
+			echo "<td>" . $row["CONFIRMED"] . "</td>";
+			echo "<td>" . $row["TIME"] . "</td>";
+			echo "<td>" . $row["COUNTRY"] . "</td>";
+			echo "<td>" . $row["CITY"] . "</td>";
+			echo "<td>" . $row["ADDRESS"] . "</td>";
+			echo "</tr>";
+		}
+		echo "</tbody></table>";
 	}
 
 	// HANDLE ALL POST ROUTES
