@@ -160,7 +160,7 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 	<h2>Reset</h2>
 	<p>If you wish to reset the table press on the reset button. If this is the first time you're running this page, you MUST use reset</p>
 
-	<form method="POST" action="oracle-test.php">
+	<form method="POST" action="session.php">
 		<!-- "action" specifies the file or page that will receive the form data for processing. As with this example, it can be this same file. -->
 		<input type="hidden" id="resetTablesRequest" name="resetTablesRequest">
 		<p><input type="submit" value="Reset" name="reset"></p>
@@ -168,21 +168,22 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 
 	<hr />
 
-	<h2>Insert Values into DemoTable</h2>
-	<form method="POST" action="oracle-test.php">
+	<h2>Insert Values into Session</h2>
+	<form method="POST" action="session.php">
 		<input type="hidden" id="insertQueryRequest" name="insertQueryRequest">
 		Number: <input type="text" name="insNo"> <br /><br />
 		Name: <input type="text" name="insName"> <br /><br />
+
 
 		<input type="submit" value="Insert" name="insertSubmit"></p>
 	</form>
 
 	<hr />
 
-	<h2>Update Name in DemoTable</h2>
+	<h2>Update Name in Session</h2>
 	<p>The values are case sensitive and if you enter in the wrong case, the update statement will not do anything.</p>
 
-	<form method="POST" action="oracle-test.php">
+	<form method="POST" action="session.php">
 		<input type="hidden" id="updateQueryRequest" name="updateQueryRequest">
 		Old Name: <input type="text" name="oldName"> <br /><br />
 		New Name: <input type="text" name="newName"> <br /><br />
@@ -192,16 +193,16 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 
 	<hr />
 
-	<h2>Count the Tuples in DemoTable</h2>
-	<form method="GET" action="oracle-test.php">
+	<h2>Count the Tuples in Session</h2>
+	<form method="GET" action="session.php">
 		<input type="hidden" id="countTupleRequest" name="countTupleRequest">
 		<input type="submit" name="countTuples"></p>
 	</form>
 
 	<hr />
 
-	<h2>Display Tuples in DemoTable</h2>
-	<form method="GET" action="oracle-test.php">
+	<h2>Display Tuples in Session</h2>
+	<form method="GET" action="session.php">
 		<input type="hidden" id="displayTuplesRequest" name="displayTuplesRequest">
 		<input type="submit" name="displayTuples"></p>
 	</form>
@@ -339,11 +340,27 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 	{
 		global $db_conn;
 		// Drop old table
-		executePlainSQL("DROP TABLE demoTable");
+		$onlineCheckResult = executePlainSQL("SELECT table_name FROM user_tables WHERE table_name = 'ONLINESESSION'");
+		$onlineTableExists = false;
+		while (($row = oci_fetch_row($onlineCheckResult)) != false) {
+			if ($row[0] == 'ONLINESESSION') {
+				$onlineTableExists = true;
+				break;
+			}
+		}
+		if ($onlineTableExists) {
+			executePlainSQL("DROP TABLE OnlineSession");
+			echo "<br>Dropped existing OnlineSession table<br>";
+		}
 
 		// Create new table
 		echo "<br> creating new table <br>";
-		executePlainSQL("CREATE TABLE demoTable (id int PRIMARY KEY, name char(30))");
+		executePlainSQL("CREATE TABLE OnlineSession (session_id varchar (20) PRIMARY KEY,
+													pair_id char(30),
+													confirmed char (1) DEFAULT '0' CHECK (confirmed IN ('0', '1')) NOT NULL,
+													time TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP,
+													access_link varchar (255)
+													)");
 		oci_commit($db_conn);
 	}
 
