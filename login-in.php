@@ -32,7 +32,7 @@ error_reporting(E_ALL);
 <html lang="en" data-bs-theme="dark">
 
 <head>
-	<title>CPSC 304 PHP/Oracle Demonstration</title>
+	<title>Language Exchange</title>
 	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </head>
@@ -66,7 +66,7 @@ error_reporting(E_ALL);
             <h2>Reset</h2>
             <p>If you wish to reset the table press on the reset button. If this is the first time you're running this page, you MUST use reset</p>
 
-            <form method="POST" action="sign-up.php">
+            <form method="POST" action="login-in.php">
                 <!-- "action" specifies the file or page that will receive the form data for processing. As with this example, it can be this same file. -->
                 <input type="hidden" id="resetTablesRequest" name="resetTablesRequest">
                 <p><input type="submit" value="Reset" name="reset"></p>
@@ -74,16 +74,8 @@ error_reporting(E_ALL);
 
             <hr />
 
-            <h2>Count the Tuples in Users</h2>
-            <form method="GET" action="sign-up.php">
-                <input type="hidden" id="countTupleRequest" name="countTupleRequest">
-                <input type="submit" name="countTuples"></p>
-            </form>
-
-            <hr />
-
             <h2>Display Tuples in Users</h2>
-            <form method="GET" action="sign-up.php">
+            <form method="GET" action="login-in.php">
                 <input type="hidden" id="displayTuplesRequest" name="displayTuplesRequest">
                 <input type="submit" name="displayTuples"></p>
             </form>
@@ -136,13 +128,19 @@ error_reporting(E_ALL);
 											gender char (1) NULL,
 											bio clob NULL 
 											)");
-		executePlainSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio) VALUES 
-                ('u001', 'Alice', 'alice@example.com', 'Canada', 'Vancouver', 25, 'F', 'Bio of Alice')");
-		executePlainSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio) VALUES 
-                ('u002', 'Bob', 'bob@example.com', 'Canada', 'Burnaby', 30, 'M', 'Bio of Bob')");
-		executePlainSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio) VALUES 
-                ('u003', 'Charlie', 'charlie@example.com', 'Canada', 'Richmond', 28, 'M', 'Bio of Charlie')");
+		insertSampleUserDate();						
+		oci_commit($db_conn);
+	}
 
+	function insertSampleUserDate()
+	{
+		global $db_conn;
+		executePlainSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio) VALUES 
+			('u001', 'Alice', 'alice@example.com', 'Canada', 'Vancouver', 25, 'F', 'Bio of Alice')");
+		executePlainSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio) VALUES 
+			('u002', 'Bob', 'bob@example.com', 'Canada', 'Burnaby', 30, 'M', 'Bio of Bob')");
+		executePlainSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio) VALUES 
+			('u003', 'Charlie', 'charlie@example.com', 'Canada', 'Richmond', 28, 'M', 'Bio of Charlie')");
 		oci_commit($db_conn);
 	}
 
@@ -192,7 +190,6 @@ error_reporting(E_ALL);
 			} else if (array_key_exists('insertSubmit', $_POST)) {
 				handleInsertRequest();
 			}
-
 			disconnectFromDB();
 		}
 	}
@@ -202,19 +199,16 @@ error_reporting(E_ALL);
 	function handleGETRequest()
 	{
 		if (connectToDB()) {
-			if (array_key_exists('countTuples', $_GET)) {
-				handleCountRequest();
-			} elseif (array_key_exists('displayTuples', $_GET)) {
+			if (array_key_exists('displayTuples', $_GET)) {
 				handleDisplayRequest();
 			}
-
 			disconnectFromDB();
 		}
 	}
 
-	if (isset($_POST['reset']) || isset($_POST['updateSubmit']) || isset($_POST['insertSubmit'])) {
+	if (isset($_POST['reset']) || isset($_POST['insertSubmit'])) {
 		handlePOSTRequest();
-	} else if (isset($_GET['countTupleRequest']) || isset($_GET['displayTuplesRequest'])) {
+	} else if (isset($_GET['displayTuplesRequest'])) {
 		handleGETRequest();
 	}
 
