@@ -286,13 +286,25 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 	{ //prints results from a select statement
 		echo "<br>Retrieved data from table demoTable:<br>";
 		echo "<table>";
-		echo "<tr><th>ID</th><th>Name</th></tr>";
-
+		echo "<table border='1'>";
+		echo "<thead><tr>
+			<th>Session ID</th>
+			<th>Pair ID</th>
+			<th>Confirmed</th>
+			<th>Time</th>
+			<th>Access Link</th>
+		</tr></thead>";
+		echo "<tbody>";
 		while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
-			echo "<tr><td>" . $row["ID"] . "</td><td>" . $row["NAME"] . "</td></tr>"; //or just use "echo $row[0]"
+			echo "<tr>";
+			echo "<td>" . $row["SESSION_ID"] . "</td>";
+			echo "<td>" . $row["PAIR_ID"] . "</td>";
+			echo "<td>" . $row["CONFIRMED"] . "</td>";
+			echo "<td>" . $row["TIME"] . "</td>";
+			echo "<td>" . $row["ACCESS_LINK"] . "</td>";
+			echo "</tr>";
 		}
-
-		echo "</table>";
+		echo "</tbody></table>";
 	}
 
 	function connectToDB()
@@ -361,6 +373,19 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 													time TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP,
 													access_link varchar (255)
 													)");
+		insertSampleUserData();
+		oci_commit($db_conn);
+	}
+
+	function insertSampleUserData()
+	{
+		global $db_conn;
+		// Insert 5 online session sample tuples
+		executePlainSQL("INSERT INTO OnlineSession VALUES ('SID001', 'PAIR_A', '1', SYSTIMESTAMP, 'https://link1.com')");
+		executePlainSQL("INSERT INTO OnlineSession VALUES ('SID002', 'PAIR_B', '0', SYSTIMESTAMP, 'https://link2.com')");
+		executePlainSQL("INSERT INTO OnlineSession VALUES ('SID003', 'PAIR_C', '1', SYSTIMESTAMP, 'https://link3.com')");
+		executePlainSQL("INSERT INTO OnlineSession VALUES ('SID004', 'PAIR_D', '0', SYSTIMESTAMP, 'https://link4.com')");
+		executePlainSQL("INSERT INTO OnlineSession VALUES ('SID005', 'PAIR_E', '1', SYSTIMESTAMP, 'https://link5.com')");
 		oci_commit($db_conn);
 	}
 
@@ -386,7 +411,7 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 	{
 		global $db_conn;
 
-		$result = executePlainSQL("SELECT Count(*) FROM demoTable");
+		$result = executePlainSQL("SELECT Count(*) FROM OnlineSession");
 
 		if (($row = oci_fetch_row($result)) != false) {
 			echo "<br> The number of tuples in demoTable: " . $row[0] . "<br>";
@@ -396,7 +421,7 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 	function handleDisplayRequest()
 	{
 		global $db_conn;
-		$result = executePlainSQL("SELECT * FROM demoTable");
+		$result = executePlainSQL("SELECT * FROM OnlineSession");
 		printResult($result);
 	}
 
@@ -440,6 +465,8 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 
 	// End PHP parsing and send the rest of the HTML content
 	?>
+
+
 </body>
 
 </html>
