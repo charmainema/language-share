@@ -158,8 +158,13 @@ error_reporting(E_ALL);
 		$alltuples = array(
 			$tuple
 		);
-		if (checkUserIDOrEmailExists()) {
-
+		if (!checkUserIDOrEmailExists()) {
+			session_start();
+			$_SESSION['user_id'] = $_POST['user_id'];
+			$_SESSION['email'] = $_POST['email'];
+			$_SESSION['error'] = 'exists';
+			header("Location: registration.php");
+			exit;
 		}
 		else {
 			executeBoundSQL("insert into Users (user_id, email) values (:bind1, :bind2)", $alltuples);

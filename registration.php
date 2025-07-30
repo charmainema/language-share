@@ -3,6 +3,12 @@ ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
+// parameters
+session_start();
+$user_id = $_SESSION['user_id'] ?? '';
+$email = $_SESSION['email'] ?? '';
+$error = $_SESSION['error'] ?? '';
+
 $db_conn = NULL;	// login credentials are used in connectToDB()
 $success = true;	// keep track of errors so page redirects only if there are no errors
 $show_debug_alert_messages = False; // show which methods are being triggered (see debugAlertMessage())
@@ -62,12 +68,12 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
         </div>
         <!-- UserID and Email-->
         <div class="mb-3">
-            <label for="text" class="form-label">User ID</label>
-            <input type="text" class="form-control" id="user_id" required>
+            <label for="user_id" class="form-label">User ID</label>
+            <input type="text" class="form-control" id="user_id" name="user_id" required value="<?= htmlspecialchars($user_id) ?>" readonly>
         </div>
         <div class="mb-3">
             <label for="email" class="form-control">Email Address</label>
-            <input type="email" class="form-control" id="email" required>
+            <input type="email" class="form-control" id="email" name="email" required value="<?= htmlspecialchars($email) ?>" readonly>
         </div>
 
         <button type="submit" class="btn btn-primary">Submit</button>
