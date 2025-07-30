@@ -21,6 +21,58 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 
 <body>
 	<?php include 'header.php'; ?>
+
+    <form>
+        <!-- Native Language -->
+        <div class="mb-3">
+            <label for="nativeLanguage" class="form-label">Native Language</label>
+            <select name="form-select" id="nativeLanguage">
+                <option selected disabled value="">Choose...</option>
+                <option>English</option>
+            </select>
+        </div>
+        <!-- Language to Practice -->
+        <div lass="mb-3">
+            <label for="languagePractice" class="form-label">Language to Practice</label>
+            <select id="languagePractice" class="form-select" required>
+                <option selected disabled value="">Choose...</option>
+                <option>English</option>
+            </select>
+        </div>
+        <!-- Type of Exchange Wanted -->
+        <fieldset class="mb-3">
+            <legend>Type of Exchange Wanted</legend>
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="textChatToggle" checked>
+                <label class="form-check-label" for="textChatToggle">Text Chat</label>
+            </div>
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="onlineToggle" checked>
+                <label class="form-check-label" for="onlineToggle">Online</label>
+            </div>
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="inPersonToggle" checked>
+                <label class="form-check-label" for="inPersonToggle">In-Person</label>
+            </div>
+        </fieldset>
+        <div class="mb-3">
+            <label for="bio" class="form-label">Biography</label>
+            <small class="form-text text muted">Do not write you email</small class>
+            <textarea class="form-control" name="bio" id="bio" rows="4" required></textarea>
+        </div>
+        <!-- UserID and Email-->
+        <div class="mb-3">
+            <label for="text" class="form-label">User ID</label>
+            <input type="text" class="form-control" id="user_id" required>
+        </div>
+        <div class="mb-3">
+            <label for="email" class="form-control">Email Address</label>
+            <input type="email" class="form-control" id="email" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Submit</button>
+    </form>
+
 	<h2>Reset</h2>
 	<p>If you wish to reset the table press on the reset button. If this is the first time you're running this page, you MUST use reset</p>
 
@@ -49,7 +101,6 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 		echo "<br>Retrieved data from table demoTable:<br>";
 		echo "<table>";
 		echo "<tr><th>ID</th><th>Name</th></tr>";
-
 		while ($row = OCI_Fetch_Array($result, OCI_ASSOC))
 			echo "<tr><td>" . $row["ID"] . "</td><td>" . $row["NAME"] . "</td></tr>"; //or just use "echo $row[0]"
 		echo "</table>";
@@ -60,7 +111,6 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 		global $db_conn;
 		// Drop old table
 		executePlainSQL("DROP TABLE Users");
-
 		// Create new table
 		echo "<br> creating new table <br>";
 		executePlainSQL("CREATE TABLE Users (id int PRIMARY KEY, name char(30))");

@@ -14,6 +14,7 @@
         <li><a href="request.php" class="nav-link px-2 text-white">Request</a></li>
         <li><a href="session.php" class="nav-link px-2 text-white">Session</a></li>
         <li><a href="quiz.php" class="nav-link px-2 text-white">Quiz</a></li>
+        <li><a href="registration.php" class="nav-link px-2 text-white">Registration</a></li>
       </ul>
 
       <form class="col-12 col-lg-auto mb-3 mb-lg-0 me-lg-3" role="search">

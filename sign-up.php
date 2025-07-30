@@ -150,17 +150,14 @@ error_reporting(E_ALL);
 	function handleInsertRequest()
 	{
 		global $db_conn;
-
 		//Getting the values from user and insert data into the table
 		$tuple = array(
 			":bind1" => $_POST['user_id'],
 			":bind2" => $_POST['email']
 		);
-
 		$alltuples = array(
 			$tuple
 		);
-
 		if (checkUserIDOrEmailExists()) {
 
 		}
