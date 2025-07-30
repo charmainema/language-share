@@ -124,30 +124,87 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 	connectToDB();
 
 	function printResult($result)
-	{ //prints results from a select statement
-		echo "<br>Retrieved data from table demoTable:<br>";
-		echo "<table>";
-		echo "<tr><th>ID</th><th>Name</th></tr>";
-		while ($row = OCI_Fetch_Array($result, OCI_ASSOC))
-			echo "<tr><td>" . $row["ID"] . "</td><td>" . $row["NAME"] . "</td></tr>"; //or just use "echo $row[0]"
+	{ // Prints results from SELECT * FROM Request
+		echo "<br>Retrieved data from table Request:<br>";
+		echo "<table border='1'>";
+		echo "<tr>
+				<th>Request ID</th>
+				<th>User ID</th>
+				<th>Post ID</th>
+				<th>Content</th>
+				<th>Availability</th>
+				<th>Status</th>
+				<th>Requested At</th>
+			</tr>";
+		while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
+			echo "<tr>";
+			echo "<td>" . htmlspecialchars($row["REQUEST_ID"]) . "</td>";
+			echo "<td>" . htmlspecialchars($row["USER_ID"]) . "</td>";
+			echo "<td>" . htmlspecialchars($row["POST_ID"]) . "</td>";
+			$content = is_object($row["CONTENT"]) ? $row["CONTENT"]->load() : $row["CONTENT"];
+			$availability = is_object($row["AVAILABILITY"]) ? $row["AVAILABILITY"]->load() : $row["AVAILABILITY"];
+			echo "<td>" . htmlspecialchars($content) . "</td>";
+			echo "<td>" . htmlspecialchars($availability) . "</td>";
+			echo "<td>" . htmlspecialchars($row["STATUS"]) . "</td>";
+			echo "<td>" . htmlspecialchars($row["REQUESTED_AT"]) . "</td>";
+			echo "</tr>";
+		}
 		echo "</table>";
 	}
+
 
 	function handleResetRequest()
 	{
 		global $db_conn;
 		// Drop old table
-		executePlainSQL("DROP TABLE demoTable");
+		$checkResult = executePlainSQL("SELECT table_name FROM user_tables WHERE table_name = 'REQUEST'");
+		$tableExists = false;
+		while (($row = oci_fetch_row($checkResult)) != false) {
+			if ($row[0] == 'REQUEST') {
+				$tableExists = true;
+				break;
+			}
+		}
+		if ($tableExists) {
+			executePlainSQL("DROP TABLE REQUEST");
+			echo "<br>Dropped existing Request table<br>";
+		}
 		// Create new table
 		echo "<br> creating new table <br>";
-		executePlainSQL("CREATE TABLE demoTable (id int PRIMARY KEY, name char(30))");
+		executePlainSQL("CREATE TABLE Request (request_id varchar (10) PRIMARY KEY, 
+												user_id char (10),
+												post_id varchar (10),
+												content clob,
+												availability clob,
+												status varchar (8) DEFAULT 'Pending' CHECK (status IN ('Pending', 'Declined', 'Accepted')),
+												requested_at date
+												)");
+		insertSampleRequestData();
 		oci_commit($db_conn);
 	}
+
+	function insertSampleRequestData()
+	{
+		global $db_conn;
+		executePlainSQL("INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) 
+			VALUES ('R001', 'U001', 'P001', 'Looking forward to joining.', 'Evenings', 'Pending', DATE '2025-07-10')");
+		executePlainSQL("INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) 
+			VALUES ('R002', 'U002', 'P002', 'Available weekends only.', 'Weekends', 'Declined', DATE '2025-07-11')");
+		executePlainSQL("INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) 
+			VALUES ('R003', 'U003', 'P003', 'Serious learner here.', 'Mornings', 'Accepted', DATE '2025-07-12')");
+		executePlainSQL("INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) 
+			VALUES ('R004', 'U004', 'P004', 'Need help with pronunciation.', 'Flexible', 'Pending', DATE '2025-07-13')");
+		executePlainSQL("INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) 
+			VALUES ('R005', 'U005', 'P005', 'Can offer conversation practice.', 'Evenings', 'Pending', DATE '2025-07-14')");
+		oci_commit($db_conn);
+		echo "<br>Inserted sample Request records<br>";
+	}
+
 
 	function handleDisplayRequest()
 	{
 		global $db_conn;
-		$result = executePlainSQL("SELECT * FROM demoTable");
+		$result = executePlainSQL("SELECT * FROM Request");
 		printResult($result);
 	}
 
