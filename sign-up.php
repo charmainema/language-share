@@ -93,14 +93,6 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 
 	<hr />
 
-	<h2>Count the Tuples in Users</h2>
-	<form method="GET" action="sign-up.php">
-		<input type="hidden" id="countTupleRequest" name="countTupleRequest">
-		<input type="submit" name="countTuples"></p>
-	</form>
-
-	<hr />
-
 	<h2>Display Tuples in Users</h2>
 	<form method="GET" action="sign-up.php">
 		<input type="hidden" id="displayTuplesRequest" name="displayTuplesRequest">
@@ -310,17 +302,6 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 		oci_commit($db_conn);
 	}
 
-	function handleCountRequest()
-	{
-		global $db_conn;
-
-		$result = executePlainSQL("SELECT Count(*) FROM Users");
-
-		if (($row = oci_fetch_row($result)) != false) {
-			echo "<br> The number of tuples in users: " . $row[0] . "<br>";
-		}
-	}
-
 	function handleDisplayRequest()
 	{
 		global $db_conn;
@@ -338,7 +319,6 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 			} else if (array_key_exists('insertSubmit', $_POST)) {
 				handleInsertRequest();
 			}
-
 			disconnectFromDB();
 		}
 	}
@@ -348,19 +328,16 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 	function handleGETRequest()
 	{
 		if (connectToDB()) {
-			if (array_key_exists('countTuples', $_GET)) {
-				handleCountRequest();
-			} elseif (array_key_exists('displayTuples', $_GET)) {
+			if (array_key_exists('displayTuples', $_GET)) {
 				handleDisplayRequest();
 			}
-
 			disconnectFromDB();
 		}
 	}
 
-	if (isset($_POST['reset']) || isset($_POST['updateSubmit']) || isset($_POST['insertSubmit'])) {
+	if (isset($_POST['reset']) || isset($_POST['insertSubmit'])) {
 		handlePOSTRequest();
-	} else if (isset($_GET['countTupleRequest']) || isset($_GET['displayTuplesRequest'])) {
+	} else if (isset($_GET['displayTuplesRequest'])) {
 		handleGETRequest();
 	}
 
