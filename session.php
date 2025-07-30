@@ -27,52 +27,131 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 <body>
 	<?php include 'header.php'; ?>
 
-	<!-- Search Results Section -->
-	<div class="container mb-5">
-		<h4 class="mb-3">Matching Partners</h4>
-		<div class="row">
-			<?php
-			?>
-		</div>
-	</div>
+	<div class="container my-4">
+	<h2>Your Partners</h2>
+	<div class="row">
 
-	<!-- Invite Modal -->
-	<div class="modal fade" id="inviteModal" tabindex="-1" aria-labelledby="inviteModalLabel" aria-hidden="true">
-		<div class="modal-dialog">
-			<form id="inviteForm">
-				<div class="modal-content">
-					<div class="modal-header">
-						<h5 class="modal-title">Invite Session</h5>
-						<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-					</div>
-					<div class="modal-body">
-						<p><strong>Partner:</strong> <span id="partnerName"></span></p>
-						<div class="mb-3">
-							<label for="sessionDatetime" class="form-label">Session Date & Time</label>
-							<input type="datetime-local" class="form-control" id="sessionDatetime" required>
-						</div>
-					</div>
-					<div class="modal-footer">
-						<button type="submit" class="btn btn-primary">Send Invite</button>
-						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-					</div>
+		<div class="col-md-4">
+			<div class="card mb-3">
+				<div class="card-body">
+				<h5 class="card-title">Alice</h5>
+				<p><strong>Country:</strong> Canada</p>
+				<p><strong>City:</strong> Vancouver</p>
+				<p><strong>Availability:</strong> Weekdays 6pm - 9pm</p>
+				<p><strong>Time Zone:</strong> America/Vancouver</p>
+				<button
+					class="btn btn-primary"
+					data-bs-toggle="modal"
+					data-bs-target="#inviteModal"
+					data-partner-name="Alice"
+					data-partner-country="Canada"
+					data-partner-city="Vancouver"
+					data-partner-availability="Weekdays 6pm - 9pm"
+					data-partner-timezone="America/Vancouver"
+				>Invite Session</button>
 				</div>
-			</form>
+			</div>
 		</div>
+
+		<div class="col-md-4">
+			<div class="card mb-3">
+				<div class="card-body">
+				<h5 class="card-title">Bob</h5>
+				<p><strong>Country:</strong> France</p>
+				<p><strong>City:</strong> Paris</p>
+				<p><strong>Availability:</strong> Weekends 10am - 2pm</p>
+				<p><strong>Time Zone:</strong> Europe/Paris</p>
+				<button
+					class="btn btn-primary"
+					data-bs-toggle="modal"
+					data-bs-target="#inviteModal"
+					data-partner-name="Bob"
+					data-partner-country="France"
+					data-partner-city="Paris"
+					data-partner-availability="Weekends 10am - 2pm"
+					data-partner-timezone="Europe/Paris"
+				>Invite Session</button>
+				</div>
+			</div>
+		</div>
+
+		<div class="col-md-4">
+			<div class="card mb-3">
+				<div class="card-body">
+				<h5 class="card-title">Charlie</h5>
+				<p><strong>Country:</strong> Japan</p>
+				<p><strong>City:</strong> Tokyo</p>
+				<p><strong>Availability:</strong> Evenings 7pm - 10pm</p>
+				<p><strong>Time Zone:</strong> Asia/Tokyo</p>
+				<button
+					class="btn btn-primary"
+					data-bs-toggle="modal"
+					data-bs-target="#inviteModal"
+					data-partner-name="Charlie"
+					data-partner-country="Japan"
+					data-partner-city="Tokyo"
+					data-partner-availability="Evenings 7pm - 10pm"
+					data-partner-timezone="Asia/Tokyo"
+				>Invite Session</button>
+				</div>
+			</div>
+		</div>
+
+	</div>
 	</div>
 
-	<!-- Modal Logic Script -->
-	<script>
-		document.getElementById('inviteForm').addEventListener('submit', function(e) {
-			e.preventDefault();
-			alert("Session invite sent!");
-			bootstrap.Modal.getInstance(document.getElementById('inviteModal')).hide();
-		});
+	<!-- Modal -->
+	<div class="modal fade" id="inviteModal" tabindex="-1" aria-labelledby="inviteModalLabel" aria-hidden="true">
+	<div class="modal-dialog">
+		<form id="inviteForm">
+		<div class="modal-content">
+			<div class="modal-header">
+			<h5 class="modal-title" id="inviteModalLabel">Invite Session</h5>
+			<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			</div>
+			<div class="modal-body">
+			<p>Invite partner: <strong><span id="partnerName"></span></strong></p>
+			<p><strong>Country:</strong> <span id="partnerCountry"></span></p>
+			<p><strong>City:</strong> <span id="partnerCity"></span></p>
+			<p><strong>Availability:</strong> <span id="partnerAvailability"></span></p>
+			<p><strong>Time Zone:</strong> <span id="partnerTimezone"></span></p>
 
+			<div class="mb-3">
+				<label for="sessionDatetime" class="form-label">Session Date & Time</label>
+				<input type="datetime-local" class="form-control" id="sessionDatetime" required>
+			</div>
+			</div>
+			<div class="modal-footer">
+			<button type="submit" class="btn btn-primary">Send Invite</button>
+			<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+			</div>
+		</div>
+		</form>
+	</div>
+	</div>
+
+	<script>
 		const inviteModal = document.getElementById('inviteModal');
+		const partnerNameSpan = document.getElementById('partnerName');
+		const partnerCountrySpan = document.getElementById('partnerCountry');
+		const partnerCitySpan = document.getElementById('partnerCity');
+		const partnerAvailabilitySpan = document.getElementById('partnerAvailability');
+		const partnerTimezoneSpan = document.getElementById('partnerTimezone');
+
 		inviteModal.addEventListener('show.bs.modal', event => {
 			const button = event.relatedTarget;
-			document.getElementById('partnerName').textContent = button?.getAttribute('data-partner-name') || '';
+			partnerNameSpan.textContent = button.getAttribute('data-partner-name');
+			partnerCountrySpan.textContent = button.getAttribute('data-partner-country');
+			partnerCitySpan.textContent = button.getAttribute('data-partner-city');
+			partnerAvailabilitySpan.textContent = button.getAttribute('data-partner-availability');
+			partnerTimezoneSpan.textContent = button.getAttribute('data-partner-timezone');
+		});
+
+		document.getElementById('inviteForm').addEventListener('submit', e => {
+			e.preventDefault();
+			alert('Session invite sent!');
+			const modal = bootstrap.Modal.getInstance(inviteModal);
+			modal.hide();
 		});
 	</script>
 
