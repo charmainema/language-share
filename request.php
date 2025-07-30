@@ -1,30 +1,7 @@
-<!-- Test Oracle file for UBC CPSC304
-  Created by Jiemin Zhang
-  Modified by Simona Radu
-  Modified by Jessica Wong (2018-06-22)
-  Modified by Jason Hall (23-09-20)
-  This file shows the very basics of how to execute PHP commands on Oracle.
-  Specifically, it will drop a table, create a table, insert values update
-  values, and then query for values
-  IF YOU HAVE A TABLE CALLED "demoTable" IT WILL BE DESTROYED
-
-  The script assumes you already have a server set up All OCI commands are
-  commands to the Oracle libraries. To get the file to work, you must place it
-  somewhere where your Apache server can run it, and you must rename it to have
-  a ".php" extension. You must also change the username and password on the
-  oci_connect below to be your ORACLE username and password
--->
-
 <?php
-// The preceding tag tells the web server to parse the following text as PHP
-// rather than HTML (the default)
-
-// The following 3 lines allow PHP errors to be displayed along with the page
-// content. Delete or comment out this block when it's no longer needed.
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
-
 
 $db_conn = NULL;	// login credentials are used in connectToDB()
 $success = true;	// keep track of errors so page redirects only if there are no errors
@@ -151,11 +128,8 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 		echo "<br>Retrieved data from table demoTable:<br>";
 		echo "<table>";
 		echo "<tr><th>ID</th><th>Name</th></tr>";
-
-		while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
+		while ($row = OCI_Fetch_Array($result, OCI_ASSOC))
 			echo "<tr><td>" . $row["ID"] . "</td><td>" . $row["NAME"] . "</td></tr>"; //or just use "echo $row[0]"
-		}
-
 		echo "</table>";
 	}
 
@@ -164,7 +138,6 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 		global $db_conn;
 		// Drop old table
 		executePlainSQL("DROP TABLE demoTable");
-
 		// Create new table
 		echo "<br> creating new table <br>";
 		executePlainSQL("CREATE TABLE demoTable (id int PRIMARY KEY, name char(30))");
@@ -183,9 +156,8 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 	function handlePOSTRequest()
 	{
 		if (connectToDB()) {
-			if (array_key_exists('resetTablesRequest', $_POST)) {
+			if (array_key_exists('resetTablesRequest', $_POST))
 				handleResetRequest();
-			} 
 			disconnectFromDB();
 		}
 	}
@@ -195,19 +167,17 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 	function handleGETRequest()
 	{
 		if (connectToDB()) {
-			if (array_key_exists('displayTuples', $_GET)) {
+			if (array_key_exists('displayTuples', $_GET))
 				handleDisplayRequest();
-			}
 			disconnectFromDB();
 		}
 	}
 
-	if (isset($_POST['reset']) || isset($_POST['insertSubmit'])) {
+	if (isset($_POST['reset']) || isset($_POST['insertSubmit']))
 		handlePOSTRequest();
-	} else if (isset($_GET['displayTuplesRequest'])) {
+	else if (isset($_GET['displayTuplesRequest']))
 		handleGETRequest();
-	}
-
+	
 	// End PHP parsing and send the rest of the HTML content
 	?>
 </body>

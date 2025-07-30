@@ -1,26 +1,4 @@
-<!-- Test Oracle file for UBC CPSC304
-  Created by Jiemin Zhang
-  Modified by Simona Radu
-  Modified by Jessica Wong (2018-06-22)
-  Modified by Jason Hall (23-09-20)
-  This file shows the very basics of how to execute PHP commands on Oracle.
-  Specifically, it will drop a table, create a table, insert values update
-  values, and then query for values
-  IF YOU HAVE A TABLE CALLED "demoTable" IT WILL BE DESTROYED
-
-  The script assumes you already have a server set up All OCI commands are
-  commands to the Oracle libraries. To get the file to work, you must place it
-  somewhere where your Apache server can run it, and you must rename it to have
-  a ".php" extension. You must also change the username and password on the
-  oci_connect below to be your ORACLE username and password
--->
-
 <?php
-// The preceding tag tells the web server to parse the following text as PHP
-// rather than HTML (the default)
-
-// The following 3 lines allow PHP errors to be displayed along with the page
-// content. Delete or comment out this block when it's no longer needed.
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
@@ -92,11 +70,8 @@ error_reporting(E_ALL);
 		echo "<br>Retrieved data from table demoTable:<br>";
 		echo "<table>";
 		echo "<tr><th>ID</th><th>Name</th></tr>";
-
-		while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
+		while ($row = OCI_Fetch_Array($result, OCI_ASSOC))
 			echo "<tr><td>" . $row["USER_ID"] . "</td><td>" . $row["EMAIL"] . "</td></tr>"; //or just use "echo $row[0]"
-		}
-
 		echo "</table>";
 	}
 
@@ -116,7 +91,6 @@ error_reporting(E_ALL);
 			executePlainSQL("DROP TABLE Users");
 			echo "<br>Dropped existing Users table<br>";
 		}
-
 		// Create new table
 		echo "<br> creating new table <br>";
 		executePlainSQL("CREATE TABLE Users (user_id varchar (10) PRIMARY KEY,
@@ -147,17 +121,14 @@ error_reporting(E_ALL);
 	function handleInsertRequest()
 	{
 		global $db_conn;
-
 		//Getting the values from user and insert data into the table
 		$tuple = array(
 			":bind1" => $_POST['user_id'],
 			":bind2" => $_POST['email']
 		);
-
 		$alltuples = array(
 			$tuple
 		);
-
 		executeBoundSQL("insert into Users (user_id, email) values (:bind1, :bind2)", $alltuples);
 		oci_commit($db_conn);
 	}
@@ -165,12 +136,9 @@ error_reporting(E_ALL);
 	function handleCountRequest()
 	{
 		global $db_conn;
-
 		$result = executePlainSQL("SELECT Count(*) FROM Users");
-
-		if (($row = oci_fetch_row($result)) != false) {
+		if (($row = oci_fetch_row($result)) != false) 
 			echo "<br> The number of tuples in users: " . $row[0] . "<br>";
-		}
 	}
 
 	function handleDisplayRequest()
@@ -185,11 +153,10 @@ error_reporting(E_ALL);
 	function handlePOSTRequest()
 	{
 		if (connectToDB()) {
-			if (array_key_exists('resetTablesRequest', $_POST)) {
+			if (array_key_exists('resetTablesRequest', $_POST))
 				handleResetRequest();
-			} else if (array_key_exists('insertSubmit', $_POST)) {
+			else if (array_key_exists('insertSubmit', $_POST)) 
 				handleInsertRequest();
-			}
 			disconnectFromDB();
 		}
 	}
@@ -199,18 +166,16 @@ error_reporting(E_ALL);
 	function handleGETRequest()
 	{
 		if (connectToDB()) {
-			if (array_key_exists('displayTuples', $_GET)) {
+			if (array_key_exists('displayTuples', $_GET))
 				handleDisplayRequest();
-			}
 			disconnectFromDB();
 		}
 	}
 
-	if (isset($_POST['reset']) || isset($_POST['insertSubmit'])) {
+	if (isset($_POST['reset']) || isset($_POST['insertSubmit']))
 		handlePOSTRequest();
-	} else if (isset($_GET['displayTuplesRequest'])) {
+	else if (isset($_GET['displayTuplesRequest']))
 		handleGETRequest();
-	}
 
 	// End PHP parsing and send the rest of the HTML content
 	?>

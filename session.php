@@ -14,7 +14,7 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 <html>
 
 <head>
-	<title>CPSC 304 PHP/Oracle Demonstration</title>
+	<title>Language Exchange</title>
 	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </head>
@@ -91,38 +91,36 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 				</div>
 			</div>
 		</div>
-
-	</div>
 	</div>
 
 	<!-- Modal -->
 	<div class="modal fade" id="inviteModal" tabindex="-1" aria-labelledby="inviteModalLabel" aria-hidden="true">
-	<div class="modal-dialog">
-		<form id="inviteForm">
-		<div class="modal-content">
-			<div class="modal-header">
-			<h5 class="modal-title" id="inviteModalLabel">Invite Session</h5>
-			<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-			</div>
-			<div class="modal-body">
-			<p>Invite partner: <strong><span id="partnerName"></span></strong></p>
-			<p><strong>Country:</strong> <span id="partnerCountry"></span></p>
-			<p><strong>City:</strong> <span id="partnerCity"></span></p>
-			<p><strong>Availability:</strong> <span id="partnerAvailability"></span></p>
-			<p><strong>Time Zone:</strong> <span id="partnerTimezone"></span></p>
+		<div class="modal-dialog">
+			<form id="inviteForm">
+				<div class="modal-content">
+					<div class="modal-header">
+					<h5 class="modal-title" id="inviteModalLabel">Invite Session</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<div class="modal-body">
+					<p>Invite partner: <strong><span id="partnerName"></span></strong></p>
+					<p><strong>Country:</strong> <span id="partnerCountry"></span></p>
+					<p><strong>City:</strong> <span id="partnerCity"></span></p>
+					<p><strong>Availability:</strong> <span id="partnerAvailability"></span></p>
+					<p><strong>Time Zone:</strong> <span id="partnerTimezone"></span></p>
 
-			<div class="mb-3">
-				<label for="sessionDatetime" class="form-label">Session Date & Time</label>
-				<input type="datetime-local" class="form-control" id="sessionDatetime" required>
-			</div>
-			</div>
-			<div class="modal-footer">
-			<button type="submit" class="btn btn-primary">Send Invite</button>
-			<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-			</div>
+					<div class="mb-3">
+						<label for="sessionDatetime" class="form-label">Session Date & Time</label>
+						<input type="datetime-local" class="form-control" id="sessionDatetime" required>
+					</div>
+					</div>
+					<div class="modal-footer">
+					<button type="submit" class="btn btn-primary">Send Invite</button>
+					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+					</div>
+				</div>
+			</form>
 		</div>
-		</form>
-	</div>
 	</div>
 
 	<script>
