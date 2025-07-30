@@ -168,39 +168,6 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 
 	<hr />
 
-	<h2>Insert Values into Session</h2>
-	<form method="POST" action="session.php">
-		<input type="hidden" id="insertQueryRequest" name="insertQueryRequest">
-		Number: <input type="text" name="insNo"> <br /><br />
-		Name: <input type="text" name="insName"> <br /><br />
-
-
-		<input type="submit" value="Insert" name="insertSubmit"></p>
-	</form>
-
-	<hr />
-
-	<h2>Update Name in Session</h2>
-	<p>The values are case sensitive and if you enter in the wrong case, the update statement will not do anything.</p>
-
-	<form method="POST" action="session.php">
-		<input type="hidden" id="updateQueryRequest" name="updateQueryRequest">
-		Old Name: <input type="text" name="oldName"> <br /><br />
-		New Name: <input type="text" name="newName"> <br /><br />
-
-		<input type="submit" value="Update" name="updateSubmit"></p>
-	</form>
-
-	<hr />
-
-	<h2>Count the Tuples in Session</h2>
-	<form method="GET" action="session.php">
-		<input type="hidden" id="countTupleRequest" name="countTupleRequest">
-		<input type="submit" name="countTuples"></p>
-	</form>
-
-	<hr />
-
 	<h2>Display Tuples in Session</h2>
 	<form method="GET" action="session.php">
 		<input type="hidden" id="displayTuplesRequest" name="displayTuplesRequest">
@@ -214,7 +181,6 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 	function debugAlertMessage($message)
 	{
 		global $show_debug_alert_messages;
-
 		if ($show_debug_alert_messages) {
 			echo "<script type='text/javascript'>alert('" . $message . "');</script>";
 		}
@@ -227,14 +193,12 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 
 		$statement = oci_parse($db_conn, $cmdstr);
 		//There are a set of comments at the end of the file that describe some of the OCI specific functions and how they work
-
 		if (!$statement) {
 			echo "<br>Cannot parse the following command: " . $cmdstr . "<br>";
 			$e = OCI_Error($db_conn); // For oci_parse errors pass the connection handle
 			echo htmlentities($e['message']);
 			$success = False;
 		}
-
 		$r = oci_execute($statement, OCI_DEFAULT);
 		if (!$r) {
 			echo "<br>Cannot execute the following command: " . $cmdstr . "<br>";
@@ -242,7 +206,6 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 			echo htmlentities($e['message']);
 			$success = False;
 		}
-
 		return $statement;
 	}
 
@@ -252,10 +215,8 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 		In this case you don't need to create the statement several times. Bound variables cause a statement to only be
 		parsed once and you can reuse the statement. This is also very useful in protecting against SQL injection.
 		See the sample code below for how this function is used */
-
 		global $db_conn, $success;
 		$statement = oci_parse($db_conn, $cmdstr);
-
 		if (!$statement) {
 			echo "<br>Cannot parse the following command: " . $cmdstr . "<br>";
 			$e = OCI_Error($db_conn);
@@ -270,7 +231,6 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 				oci_bind_by_name($statement, $bind, $val);
 				unset($val); //make sure you do not remove this. Otherwise $val will remain in an array object wrapper which will not be recognized by Oracle as a proper datatype
 			}
-
 			$r = oci_execute($statement, OCI_DEFAULT);
 			if (!$r) {
 				echo "<br>Cannot execute the following command: " . $cmdstr . "<br>";
@@ -286,7 +246,6 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 	{
 		global $db_conn;
 		global $config;
-
 		// Your username is ora_(CWL_ID) and the password is a(student number). For example,
 		// ora_platypus is the username and a12345678 is the password.
 		// $db_conn = oci_connect("ora_cwl", "a12345678", "dbhost.students.cs.ubc.ca:1522/stu");
@@ -306,21 +265,8 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 	function disconnectFromDB()
 	{
 		global $db_conn;
-
 		debugAlertMessage("Disconnect from Database");
 		oci_close($db_conn);
-	}
-
-	function handleUpdateRequest()
-	{
-		global $db_conn;
-
-		$old_name = $_POST['oldName'];
-		$new_name = $_POST['newName'];
-
-		// you need the wrap the old name and new name values with single quotations
-		executePlainSQL("UPDATE demoTable SET name='" . $new_name . "' WHERE name='" . $old_name . "'");
-		oci_commit($db_conn);
 	}
 
 	function handleResetRequest()
@@ -401,35 +347,6 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 		executePlainSQL("INSERT INTO InPersonSession VALUES ('IPS004', 'EP004', '0', TIMESTAMP '2025-07-23 19:45:00 +01:00', 'UK', 'London', '101 North St.')");
 		executePlainSQL("INSERT INTO InPersonSession VALUES ('IPS005', 'EP005', '1', TIMESTAMP '2025-07-24 18:00:00 +09:00', 'Japan', 'Tokyo', '202 South Blvd.')");
 		oci_commit($db_conn);
-	}
-
-	function handleInsertRequest()
-	{
-		global $db_conn;
-
-		//Getting the values from user and insert data into the table
-		$tuple = array(
-			":bind1" => $_POST['insNo'],
-			":bind2" => $_POST['insName']
-		);
-
-		$alltuples = array(
-			$tuple
-		);
-
-		executeBoundSQL("insert into demoTable values (:bind1, :bind2)", $alltuples);
-		oci_commit($db_conn);
-	}
-
-	function handleCountRequest()
-	{
-		global $db_conn;
-
-		$result = executePlainSQL("SELECT Count(*) FROM OnlineSession");
-
-		if (($row = oci_fetch_row($result)) != false) {
-			echo "<br> The number of tuples in demoTable: " . $row[0] . "<br>";
-		}
 	}
 
 	function handleDisplayRequest()
@@ -529,12 +446,7 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 		if (connectToDB()) {
 			if (array_key_exists('resetTablesRequest', $_POST)) {
 				handleResetRequest();
-			} else if (array_key_exists('updateQueryRequest', $_POST)) {
-				handleUpdateRequest();
-			} else if (array_key_exists('insertQueryRequest', $_POST)) {
-				handleInsertRequest();
-			}
-
+			} 
 			disconnectFromDB();
 		}
 	}
@@ -544,19 +456,16 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 	function handleGETRequest()
 	{
 		if (connectToDB()) {
-			if (array_key_exists('countTuples', $_GET)) {
-				handleCountRequest();
-			} elseif (array_key_exists('displayTuples', $_GET)) {
+			if (array_key_exists('displayTuples', $_GET)) {
 				handleDisplayRequest();
 			}
-
 			disconnectFromDB();
 		}
 	}
 
-	if (isset($_POST['reset']) || isset($_POST['updateSubmit']) || isset($_POST['insertSubmit'])) {
+	if (isset($_POST['reset'])) {
 		handlePOSTRequest();
-	} else if (isset($_GET['countTupleRequest']) || isset($_GET['displayTuplesRequest'])) {
+	} else if (isset($_GET['displayTuplesRequest'])) {
 		handleGETRequest();
 	}
 
