@@ -44,7 +44,7 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 <html>
 
 <head>
-	<title>CPSC 304 PHP/Oracle Demonstration</title>
+	<title>Language Exchange</title>
 	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </head>
@@ -54,81 +54,80 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 
 	<div class="container my-4">
 
-  <!-- Nav pills -->
-  <ul class="nav nav-pills mb-3" id="requestTabs" role="tablist">
-    <li class="nav-item" role="presentation">
-      <button class="nav-link active" id="sent-tab" data-bs-toggle="pill" data-bs-target="#sent" type="button" role="tab" aria-controls="sent" aria-selected="true">
-        Sent Requests
-      </button>
-    </li>
-    <li class="nav-item" role="presentation">
-      <button class="nav-link" id="received-tab" data-bs-toggle="pill" data-bs-target="#received" type="button" role="tab" aria-controls="received" aria-selected="false">
-        Received Requests
-      </button>
-    </li>
-  </ul>
+	<!-- Nav pills -->
+	<ul class="nav nav-pills mb-3" id="requestTabs" role="tablist">
+	<li class="nav-item" role="presentation">
+		<button class="nav-link active" id="sent-tab" data-bs-toggle="pill" data-bs-target="#sent" type="button" role="tab" aria-controls="sent" aria-selected="true">
+		Sent Requests
+		</button>
+	</li>
+	<li class="nav-item" role="presentation">
+		<button class="nav-link" id="received-tab" data-bs-toggle="pill" data-bs-target="#received" type="button" role="tab" aria-controls="received" aria-selected="false">
+		Received Requests
+		</button>
+	</li>
+	</ul>
 
-  <!-- Tab content -->
-  <div class="tab-content" id="requestTabsContent">
+	<!-- Tab content -->
+	<div class="tab-content" id="requestTabsContent">
 
     <!-- Sent Requests Tab -->
     <div class="tab-pane fade show active" id="sent" role="tabpanel" aria-labelledby="sent-tab">
-      <div class="row">
-        <div class="col-md-6">
-          <div class="card mb-3">
-            <div class="card-body">
-              <h5 class="card-title">Request to Bob</h5>
-              <p class="card-text">Hi Bob, I'd like to collaborate on your project starting next week. My availability is weekdays after 6 PM.</p>
-              <p><strong>Language:</strong> English</p>
-              <span class="badge bg-primary">Pending</span>
-              <p class="text-muted mt-2">Requested on 2025-07-01</p>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="card mb-3">
-            <div class="card-body">
-              <h5 class="card-title">Request to Alice</h5>
-              <p class="card-text">Hello Alice, I'm interested in your offer and available on weekends.</p>
-              <p><strong>Language:</strong> Spanish</p>
-              <span class="badge bg-success">Accepted</span>
-              <p class="text-muted mt-2">Requested on 2025-06-28</p>
-            </div>
-          </div>
-        </div>
-      </div>
+		<div class="row">
+			<div class="col-md-6">
+			<div class="card mb-3">
+				<div class="card-body">
+				<h5 class="card-title">Request to Bob</h5>
+				<p class="card-text">Hi Bob, I'd like to collaborate on your project starting next week. My availability is weekdays after 6 PM.</p>
+				<p><strong>Language:</strong> English</p>
+				<span class="badge bg-primary">Pending</span>
+				<p class="text-muted mt-2">Requested on 2025-07-01</p>
+				</div>
+			</div>
+			</div>
+			<div class="col-md-6">
+			<div class="card mb-3">
+				<div class="card-body">
+				<h5 class="card-title">Request to Alice</h5>
+				<p class="card-text">Hello Alice, I'm interested in your offer and available on weekends.</p>
+				<p><strong>Language:</strong> Spanish</p>
+				<span class="badge bg-success">Accepted</span>
+				<p class="text-muted mt-2">Requested on 2025-06-28</p>
+				</div>
+			</div>
+			</div>
+		</div>
     </div>
 
     <!-- Received Requests Tab -->
     <div class="tab-pane fade" id="received" role="tabpanel" aria-labelledby="received-tab">
-      <div class="row">
-        <div class="col-md-6">
-          <div class="card mb-3">
-            <div class="card-body">
-              <h5 class="card-title">Request from Charlie</h5>
-              <p class="card-text">Could I join your team for the upcoming sprint? I’m free any time this month.</p>
-              <p><strong>Language:</strong> French</p>
-              <button class="btn btn-success btn-sm me-2">Approve</button>
-              <button class="btn btn-danger btn-sm">Decline</button>
-              <p class="text-muted mt-2">Requested on 2025-06-30</p>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="card mb-3">
-            <div class="card-body">
-              <h5 class="card-title">Request from Diana</h5>
-              <p class="card-text">I would like to contribute to your documentation. Available mornings.</p>
-              <p><strong>Language:</strong> Chinese</p>
-              <button class="btn btn-success btn-sm me-2">Approve</button>
-              <button class="btn btn-danger btn-sm">Decline</button>
-              <p class="text-muted mt-2">Requested on 2025-07-02</p>
-            </div>
-          </div>
-        </div>
-      </div>
+		<div class="row">
+			<div class="col-md-6">
+			<div class="card mb-3">
+				<div class="card-body">
+				<h5 class="card-title">Request from Charlie</h5>
+				<p class="card-text">Could I join your team for the upcoming sprint? I’m free any time this month.</p>
+				<p><strong>Language:</strong> French</p>
+				<button class="btn btn-success btn-sm me-2">Approve</button>
+				<button class="btn btn-danger btn-sm">Decline</button>
+				<p class="text-muted mt-2">Requested on 2025-06-30</p>
+				</div>
+			</div>
+			</div>
+			<div class="col-md-6">
+			<div class="card mb-3">
+				<div class="card-body">
+				<h5 class="card-title">Request from Diana</h5>
+				<p class="card-text">I would like to contribute to your documentation. Available mornings.</p>
+				<p><strong>Language:</strong> Chinese</p>
+				<button class="btn btn-success btn-sm me-2">Approve</button>
+				<button class="btn btn-danger btn-sm">Decline</button>
+				<p class="text-muted mt-2">Requested on 2025-07-02</p>
+				</div>
+			</div>
+			</div>
+		</div>
     </div>
-
   </div>
 </div>
 
@@ -138,7 +137,7 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 	<h2>Reset</h2>
 	<p>If you wish to reset the table press on the reset button. If this is the first time you're running this page, you MUST use reset</p>
 
-	<form method="POST" action="oracle-test.php">
+	<form method="POST" action="request.php">
 		<!-- "action" specifies the file or page that will receive the form data for processing. As with this example, it can be this same file. -->
 		<input type="hidden" id="resetTablesRequest" name="resetTablesRequest">
 		<p><input type="submit" value="Reset" name="reset"></p>
@@ -146,40 +145,8 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 
 	<hr />
 
-	<h2>Insert Values into DemoTable</h2>
-	<form method="POST" action="oracle-test.php">
-		<input type="hidden" id="insertQueryRequest" name="insertQueryRequest">
-		Number: <input type="text" name="insNo"> <br /><br />
-		Name: <input type="text" name="insName"> <br /><br />
-
-		<input type="submit" value="Insert" name="insertSubmit"></p>
-	</form>
-
-	<hr />
-
-	<h2>Update Name in DemoTable</h2>
-	<p>The values are case sensitive and if you enter in the wrong case, the update statement will not do anything.</p>
-
-	<form method="POST" action="oracle-test.php">
-		<input type="hidden" id="updateQueryRequest" name="updateQueryRequest">
-		Old Name: <input type="text" name="oldName"> <br /><br />
-		New Name: <input type="text" name="newName"> <br /><br />
-
-		<input type="submit" value="Update" name="updateSubmit"></p>
-	</form>
-
-	<hr />
-
-	<h2>Count the Tuples in DemoTable</h2>
-	<form method="GET" action="oracle-test.php">
-		<input type="hidden" id="countTupleRequest" name="countTupleRequest">
-		<input type="submit" name="countTuples"></p>
-	</form>
-
-	<hr />
-
 	<h2>Display Tuples in DemoTable</h2>
-	<form method="GET" action="oracle-test.php">
+	<form method="GET" action="request.php">
 		<input type="hidden" id="displayTuplesRequest" name="displayTuplesRequest">
 		<input type="submit" name="displayTuples"></p>
 	</form>
@@ -187,77 +154,8 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 
 	<?php
 	// The following code will be parsed as PHP
-
-	function debugAlertMessage($message)
-	{
-		global $show_debug_alert_messages;
-
-		if ($show_debug_alert_messages) {
-			echo "<script type='text/javascript'>alert('" . $message . "');</script>";
-		}
-	}
-
-	function executePlainSQL($cmdstr)
-	{ //takes a plain (no bound variables) SQL command and executes it
-		//echo "<br>running ".$cmdstr."<br>";
-		global $db_conn, $success;
-
-		$statement = oci_parse($db_conn, $cmdstr);
-		//There are a set of comments at the end of the file that describe some of the OCI specific functions and how they work
-
-		if (!$statement) {
-			echo "<br>Cannot parse the following command: " . $cmdstr . "<br>";
-			$e = OCI_Error($db_conn); // For oci_parse errors pass the connection handle
-			echo htmlentities($e['message']);
-			$success = False;
-		}
-
-		$r = oci_execute($statement, OCI_DEFAULT);
-		if (!$r) {
-			echo "<br>Cannot execute the following command: " . $cmdstr . "<br>";
-			$e = oci_error($statement); // For oci_execute errors pass the statementhandle
-			echo htmlentities($e['message']);
-			$success = False;
-		}
-
-		return $statement;
-	}
-
-	function executeBoundSQL($cmdstr, $list)
-	{
-		/* Sometimes the same statement will be executed several times with different values for the variables involved in the query.
-		In this case you don't need to create the statement several times. Bound variables cause a statement to only be
-		parsed once and you can reuse the statement. This is also very useful in protecting against SQL injection.
-		See the sample code below for how this function is used */
-
-		global $db_conn, $success;
-		$statement = oci_parse($db_conn, $cmdstr);
-
-		if (!$statement) {
-			echo "<br>Cannot parse the following command: " . $cmdstr . "<br>";
-			$e = OCI_Error($db_conn);
-			echo htmlentities($e['message']);
-			$success = False;
-		}
-
-		foreach ($list as $tuple) {
-			foreach ($tuple as $bind => $val) {
-				//echo $val;
-				//echo "<br>".$bind."<br>";
-				oci_bind_by_name($statement, $bind, $val);
-				unset($val); //make sure you do not remove this. Otherwise $val will remain in an array object wrapper which will not be recognized by Oracle as a proper datatype
-			}
-
-			$r = oci_execute($statement, OCI_DEFAULT);
-			if (!$r) {
-				echo "<br>Cannot execute the following command: " . $cmdstr . "<br>";
-				$e = OCI_Error($statement); // For oci_execute errors, pass the statementhandle
-				echo htmlentities($e['message']);
-				echo "<br>";
-				$success = False;
-			}
-		}
-	}
+	include('db-connection.php');
+	connectToDB();
 
 	function printResult($result)
 	{ //prints results from a select statement
@@ -272,47 +170,6 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 		echo "</table>";
 	}
 
-	function connectToDB()
-	{
-		global $db_conn;
-		global $config;
-
-		// Your username is ora_(CWL_ID) and the password is a(student number). For example,
-		// ora_platypus is the username and a12345678 is the password.
-		// $db_conn = oci_connect("ora_cwl", "a12345678", "dbhost.students.cs.ubc.ca:1522/stu");
-		$db_conn = oci_connect("ora_gj4xup6", "a33850538", "dbhost.students.cs.ubc.ca:1522/stu");
-
-		if ($db_conn) {
-			debugAlertMessage("Database is Connected");
-			return true;
-		} else {
-			debugAlertMessage("Cannot connect to Database");
-			$e = OCI_Error(); // For oci_connect errors pass no handle
-			echo htmlentities($e['message']);
-			return false;
-		}
-	}
-
-	function disconnectFromDB()
-	{
-		global $db_conn;
-
-		debugAlertMessage("Disconnect from Database");
-		oci_close($db_conn);
-	}
-
-	function handleUpdateRequest()
-	{
-		global $db_conn;
-
-		$old_name = $_POST['oldName'];
-		$new_name = $_POST['newName'];
-
-		// you need the wrap the old name and new name values with single quotations
-		executePlainSQL("UPDATE demoTable SET name='" . $new_name . "' WHERE name='" . $old_name . "'");
-		oci_commit($db_conn);
-	}
-
 	function handleResetRequest()
 	{
 		global $db_conn;
@@ -323,35 +180,6 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 		echo "<br> creating new table <br>";
 		executePlainSQL("CREATE TABLE demoTable (id int PRIMARY KEY, name char(30))");
 		oci_commit($db_conn);
-	}
-
-	function handleInsertRequest()
-	{
-		global $db_conn;
-
-		//Getting the values from user and insert data into the table
-		$tuple = array(
-			":bind1" => $_POST['insNo'],
-			":bind2" => $_POST['insName']
-		);
-
-		$alltuples = array(
-			$tuple
-		);
-
-		executeBoundSQL("insert into demoTable values (:bind1, :bind2)", $alltuples);
-		oci_commit($db_conn);
-	}
-
-	function handleCountRequest()
-	{
-		global $db_conn;
-
-		$result = executePlainSQL("SELECT Count(*) FROM demoTable");
-
-		if (($row = oci_fetch_row($result)) != false) {
-			echo "<br> The number of tuples in demoTable: " . $row[0] . "<br>";
-		}
 	}
 
 	function handleDisplayRequest()
@@ -368,12 +196,7 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 		if (connectToDB()) {
 			if (array_key_exists('resetTablesRequest', $_POST)) {
 				handleResetRequest();
-			} else if (array_key_exists('updateQueryRequest', $_POST)) {
-				handleUpdateRequest();
-			} else if (array_key_exists('insertQueryRequest', $_POST)) {
-				handleInsertRequest();
-			}
-
+			} 
 			disconnectFromDB();
 		}
 	}
@@ -383,19 +206,16 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 	function handleGETRequest()
 	{
 		if (connectToDB()) {
-			if (array_key_exists('countTuples', $_GET)) {
-				handleCountRequest();
-			} elseif (array_key_exists('displayTuples', $_GET)) {
+			if (array_key_exists('displayTuples', $_GET)) {
 				handleDisplayRequest();
 			}
-
 			disconnectFromDB();
 		}
 	}
 
-	if (isset($_POST['reset']) || isset($_POST['updateSubmit']) || isset($_POST['insertSubmit'])) {
+	if (isset($_POST['reset']) || isset($_POST['insertSubmit'])) {
 		handlePOSTRequest();
-	} else if (isset($_GET['countTupleRequest']) || isset($_GET['displayTuplesRequest'])) {
+	} else if (isset($_GET['displayTuplesRequest'])) {
 		handleGETRequest();
 	}
 
