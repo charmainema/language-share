@@ -44,14 +44,13 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 <html>
 
 <head>
-	<title>CPSC 304 PHP/Oracle Demonstration</title>
+	<title>Language Exchange</title>
 	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </head>
 
 <body>
 	<?php include 'header.php'; ?>
-
 
 	<div class="container col-xl-10 col-xxl-8 px-4 py-5"> 
 		<div class="row align-items-center g-lg-5 py-5"> 
@@ -115,7 +114,6 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 	function debugAlertMessage($message)
 	{
 		global $show_debug_alert_messages;
-
 		if ($show_debug_alert_messages) {
 			echo "<script type='text/javascript'>alert('" . $message . "');</script>";
 		}
@@ -125,7 +123,6 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 	{ //takes a plain (no bound variables) SQL command and executes it
 		//echo "<br>running ".$cmdstr."<br>";
 		global $db_conn, $success;
-
 		$statement = oci_parse($db_conn, $cmdstr);
 		//There are a set of comments at the end of the file that describe some of the OCI specific functions and how they work
 
@@ -255,7 +252,6 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 											)");
 		insertSampleUserData();
 		oci_commit($db_conn);
-
 	}
 
 	function insertSampleUserData()
@@ -268,6 +264,27 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 		executePlainSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio) VALUES 
 			('u003', 'Charlie', 'charlie@example.com', 'Canada', 'Richmond', 28, 'M', 'Bio of Charlie')");
 		oci_commit($db_conn);
+	}
+
+	function checkUserIDOrEmailExists()
+	{
+		global $db_conn;
+		$user_id = $_POST['user_id'];
+    	$email = $_POST['email'];
+
+		$checkUser = executePlainSQL("SELECT COUNT(*) FROM Users WHERE user_id = '" . $user_id . "'");
+		$rowUser = oci_fetch_row($checkUser);
+		if ($rowUser[0] > 0) {
+			echo "<script>alert('User ID already exists. Please choose another.');</script>";
+			return true;
+		}
+		
+		$checkEmail = executePlainSQL("SELECT COUNT(*) FROM Users WHERE email = '" . $email . "'");
+		$rowEmail = oci_fetch_row($checkEmail);
+		if ($rowEmail[0] > 0) {
+			echo "<script>alert('Email already exists. Please choose another.');</script>";
+			return true;
+		}
 	}
 
 	function handleInsertRequest()
@@ -284,7 +301,12 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 			$tuple
 		);
 
-		executeBoundSQL("insert into Users (user_id, email) values (:bind1, :bind2)", $alltuples);
+		if (checkUserIDOrEmailExists()) {
+
+		}
+		else {
+			executeBoundSQL("insert into Users (user_id, email) values (:bind1, :bind2)", $alltuples);
+		}
 		oci_commit($db_conn);
 	}
 
