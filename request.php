@@ -7,67 +7,75 @@ $db_conn = NULL;	// login credentials are used in connectToDB()
 $success = true;	// keep track of errors so page redirects only if there are no errors
 $show_debug_alert_messages = False; // show which methods are being triggered (see debugAlertMessage())
 
-
 include('header.php');
 include('db-connection.php');
 connectToDB();
 
 
-function printRequestCards($current_user_id, $type) {
+/**
+ * Fetches all Request records for the specified user_id,
+ * and returns the data as a JSON string.
+ * 
+ * @param string $current_user_id The user_id to filter requests by.
+ * 
+ * @return string JSON-encoded array of requests. Each request object includes:
+ *  - REQUEST_ID (string): Primary key of the request.
+ *  - USER_ID (string): The user who made the request.
+ *  - POST_ID (string): The associated post id.
+ *  - POSTER_ID (string): The Poster's ID.
+ *  - POSTER_NAME (string): The Poster's Name.
+ *  - CONTENT (string): Request content (CLOB converted to string).
+ *  - AVAILABILITY (string): Availability information (CLOB converted to string).
+ *  - STATUS (string): Current request status ('Pending', 'Declined', or 'Accepted').
+ *  - REQUESTED_AT (string): Date when the request was made.
+
+ * Example usage:
+ * header('Content-Type: application/json');
+ * echo getRequestDataByUser('U002');
+ */
+function getRequestDataByUser($current_user_id) {
 	global $db_conn;
-	$requestCmdStr = "SELECT * FROM Request WHERE user_id = '" . $current_user_id . "'";
-	$requestResult = executePlainSQL($requestCmdStr);
+	$cmdStr = 	"SELECT R.*, U.user_id as poster_id, U.name as poster_name
+				FROM Request R 
+				JOIN Post P ON R.post_id = P.post_id
+				JOIN Users U ON P.user_id = U.user_id
+				WHERE R.user_id = '" . $current_user_id . "'";
+	#echo "<p>SQL syntax $cmdStr</p>";
+	$statement = oci_parse($db_conn, $cmdStr);
+	oci_execute($statement);
 
-	while ($row = OCI_Fetch_Array($requestResult, OCI_ASSOC + OCI_RETURN_LOBS)) {
-		$content = is_object($row["CONTENT"]) ? $row["CONTENT"]->load() : $row["CONTENT"];
-		$availability = is_object($row["AVAILABILITY"]) ? $row["AVAILABILITY"]->load() : $row["AVAILABILITY"];
-		$status = $row["STATUS"];
-		$requested_at = $row["REQUESTED_AT"];
-		$post_id = $row["POST_ID"];
-
-		$postCmdStr = "SELECT * FROM Post WHERE post_id = '" . $post_id . "'";
-		$postResult = executePlainSQL($postCmdStr);
-		$postRow = OCI_Fetch_Array($postResult, OCI_ASSOC);
-		if (!$postRow) {
-			echo "<p>can't find Post：$post_id</p>";
-			continue;
-		}
-		$poster_user_id = $postRow["USER_ID"]; 
-
-		$userCmdStr = "SELECT * FROM Users WHERE user_id = '" . $poster_user_id . "'";
-		$userResult = executePlainSQL($userCmdStr);
-		$userRow = OCI_Fetch_Array($userResult, OCI_ASSOC + OCI_RETURN_LOBS);
-		if (!$userRow) {
-			echo "<p>can't find User：$poster_user_id</p>";
-			continue;
-		}
-		$poster_name = $userRow["NAME"];
-		$statusBadgeClass = displayRequestStatus($status);
-		echo "
-		<div class='card mb-3'>
-			<div class='card-body'>
-			<h5 class='card-title'> Request to $poster_name </h5>
-			<p class='card-text'><strong>Availability:</strong> $availability</p>
-			<p class='card-text'><strong>Content:</strong> $content</p>
-			<p class='card-text'><strong>Status:</strong> <span class='badge $statusBadgeClass'>" . htmlspecialchars($status) . "</span></p>
-			<p class='card-text'><small class='text-muted'>Created at: $requested_at</small></p>
-			</div>
-		</div>
-		";
+	$resultArray = [];
+	while ($row = oci_fetch_assoc($statement)) {
+		if (is_object($row['CONTENT']))
+			$row['CONTENT'] = $row['CONTENT']->load();
+		if (is_object($row['AVAILABILITY']))
+			$row['AVAILABILITY'] = $row['AVAILABILITY']->load();
+		#echo "<p>tuple：</p><pre>" . print_r($row, true) . "</pre>";
+		$resultArray[] = $row;
 	}
-
 	oci_commit($db_conn);
+	return $jsonStr = json_encode($resultArray, JSON_UNESCAPED_UNICODE);
 }
 
-function displayRequestStatus($status) {
-	$statusBadgeClass = '';
-	switch ($status) {
-		case 'Pending':		$statusBadgeClass = 'bg-primary'; break;
-		case 'Cancelled':	$statusBadgeClass = 'bg-danger'; break;
-		case 'Accepted':	$statusBadgeClass = 'bg-success'; break;
-		default:			$statusBadgeClass = 'bg-secondary';
-	}
-	return $statusBadgeClass;
+function printRequestsFromJSON($jsonStr) {
+    $requests = json_decode($jsonStr, true);
+    if (!$requests) {
+        echo "No requests found or invalid JSON.";
+        return;
+    }
+    foreach ($requests as $req) {
+        echo "<div>";
+        echo "Request ID: " . htmlspecialchars($req['REQUEST_ID']) . "<br>";
+		echo "User ID: " . htmlspecialchars($req['USER_ID']) . "<br>";
+		echo "Post ID: " . htmlspecialchars($req['POST_ID']) . "<br>";
+		echo "Poster ID: " . htmlspecialchars($req['POSTER_ID']) . "<br>";
+		echo "Poster Name: " . htmlspecialchars($req['POSTER_NAME']) . "<br>";
+		echo "Content: " . htmlspecialchars($req['CONTENT']) . "<br>";
+		echo "Availability: " . htmlspecialchars($req['AVAILABILITY']) . "<br>";
+		echo "Status: " . htmlspecialchars($req['STATUS']) . "<br>";
+		echo "Requested At: " . htmlspecialchars($req['REQUESTED_AT']) . "<br>";
+        echo "</div><hr>";
+    }
 }
 
 
@@ -128,14 +136,6 @@ function displayRequestStatus($status) {
 						</div>
 					</div>
 				</div>
-			</div>
-		</div>
-		<div class="tab-pane fade show active" id="sent" role="tabpanel" aria-labelledby="sent-tab">
-			<div class="row">
-				<?php
-					$current_user_id = 'U002';
-					printRequestCards($current_user_id, "sent");
-				?>
 			</div>
 		</div>
 
@@ -242,11 +242,9 @@ function displayRequestStatus($status) {
 	function insertSampleRequestData()
 	{
 		global $db_conn;
-
 		// Insert into Request table
 		executePlainSQL("INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) 
 			VALUES ('R001', 'U001', 'P001', 'Hi Bob, I''d like to collaborate on your project starting next week. My availability is weekdays after 6 PM.', 'Weekdays after 6 PM', 'Pending', DATE '2025-07-10')");
-
 		executePlainSQL("INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) 
 			VALUES ('R002', 'U002', 'P003', 'Hello, I am interested in learning and am available on weekends.', 'Weekends', 'Declined', DATE '2025-07-11')");
 		executePlainSQL("INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) 
@@ -255,15 +253,11 @@ function displayRequestStatus($status) {
 			VALUES ('R007', 'U002', 'P003', 'Hello, I am interested in learning and am available on weekends.', 'Weekends', 'Pending', DATE '2025-07-11')");
 		executePlainSQL("INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) 
 			VALUES ('R003', 'U003', 'P003', 'I am a serious learner eager to improve my skills during mornings.', 'Mornings', 'Accepted', DATE '2025-07-12')");
-
 		executePlainSQL("INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) 
 			VALUES ('R004', 'U004', 'P004', 'I need help with pronunciation and am flexible with my schedule.', 'Flexible', 'Pending', DATE '2025-07-13')");
-
 		executePlainSQL("INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) 
 			VALUES ('R005', 'U005', 'P005', 'I can offer conversation practice during evenings.', 'Evenings', 'Pending', DATE '2025-07-14')");
-
 		echo "<br>Inserted sample Request records<br>";
-
 
 		// Insert into Post table (each INSERT separately)
 		executePlainSQL("INSERT INTO Post (post_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status)
@@ -277,11 +271,8 @@ function displayRequestStatus($status) {
 		executePlainSQL("INSERT INTO Post (post_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status)
 			VALUES ('P005', 'U005', 'Evenings', 'English', 'Spanish', 'Native Spanish speaker offering conversation practice.', DATE '2025-07-05', NULL, 'Open')");
 		echo "<br>Inserted sample Post records<br>";
-
 		oci_commit($db_conn);
 	}
-
-
 
 	function handleDisplayRequest()
 	{
