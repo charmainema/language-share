@@ -44,18 +44,85 @@ function printColumnTuplesFromJSON($jsonStr) {
         echo "<div>Teaching Language: " . htmlspecialchars($lang) . "</div><hr>";
 }
 
-loadColumnTupleJSON();
-
-
+/**
+ * Searches for open posts based on specified teaching and learning languages,
+ * and processes the result into JSON format
+ * @param string $teachingLanguage  The language the poster(user) offers to teach.
+ * @param string $learningLanguage  The language the poster(user) wants to learn.
+ *
+ * @return string JSON-encoded array of matching posts.
+ * Each element in the returned array is an associative array with the following fields:
+ * - POST_ID:          Unique identifier of the post
+ * - USER_ID:          ID of the poster
+ * - NAME:             Name of the poster
+ * - AGE:              Age of the poster
+ * - GENDER:           Gender of the poster
+ * - COUNTRY:          User's country
+ * - CITY:             User's city
+ * - AVAILABILITY:     Availability schedule (as a string)
+ * - LEARNING_LANGUAGE: Language the poster wants to learn
+ * - TEACHING_LANGUAGE: Language the poster offers to teach
+ * - CONTENT:          Post content/description
+ * - CREATED_AT:       Timestamp of when the post was created
+ * - ACCEPTED_AT:      Timestamp of when the post was accepted (nullable)
+ * - STATUS:           Status of the post must in ('Open', 'Accepted', 'Cancelled')
+ * Example usage:
+ * $json = searchPostbyLanguage("English", "Spanish");
+ */
 function searchPostbyLanguage($teachingLanguage, $learningLanguage) {
     global $db_conn;
+    $cmdStr = "SELECT * 
+                FROM Post P
+                JOIN Users U ON P.user_id = U.user_id 
+                WHERE teaching_language = '" . $teachingLanguage . "' 
+                AND learning_language = '" . $learningLanguage . "'
+                AND status IN ('Open')";
+    echo "<p>SQL syntax $cmdStr</p>";
+    $statement = oci_parse($db_conn, $cmdStr);
+    oci_execute($statement);
 
+    $resultArray = [];
+    while ($row = oci_fetch_assoc($statement)) {
+        if (is_object($row['CONTENT']))         $row['CONTENT'] = $row['CONTENT']->load();
+        if (is_object($row['AVAILABILITY']))    $row['AVAILABILITY'] = $row['AVAILABILITY']->load();
+        if (is_object($row['BIO']))             $row['BIO'] = $row['BIO']->load();
+        echo "<p>tuple：</p><pre>" . print_r($row, true) . "</pre>";
+        $resultArray[] = $row;
+    }
+    oci_commit($db_conn);
+	return $jsonStr = json_encode($resultArray, JSON_UNESCAPED_UNICODE);
+}
 
+function printPostFromJSON($jsonStr) {
+    $requests = json_decode($jsonStr, true);
+    if (!$requests) {
+        echo "No requests found or invalid JSON.";
+        return;
+    }
+    foreach ($requests as $req) {
+        echo "<div>";
+        echo "Post ID: " . htmlspecialchars($req['POST_ID']) . "<br>";
+		echo "User ID: " . htmlspecialchars($req['USER_ID']) . "<br>";
+        echo "Name: " . htmlspecialchars($req['NAME']) . "<br>";
+        echo "Email: " . htmlspecialchars($req['EMAIL']) . "<br>";
+        echo "Age: " . htmlspecialchars($req['AGE']) . "<br>";
+        echo "Gender: " . htmlspecialchars($req['GENDER']) . "<br>";
+        echo "Country: " . htmlspecialchars($req['COUNTRY']) . "<br>";
+        echo "City: " . htmlspecialchars($req['CITY']) . "<br>";
+        echo "Bio: " . htmlspecialchars($req['BIO']) . "<br>";
+        echo "Availability: " . htmlspecialchars($req['AVAILABILITY']) . "<br>";
+		echo "Learning Language: " . htmlspecialchars($req['LEARNING_LANGUAGE']) . "<br>";
+		echo "Teaching Language: " . htmlspecialchars($req['TEACHING_LANGUAGE']) . "<br>";
+		echo "Content: " . htmlspecialchars($req['CONTENT']) . "<br>";
+		echo "Created At: " . htmlspecialchars($req['CREATED_AT']) . "<br>";
+		echo "Accepted At: " . htmlspecialchars($req['ACCEPTED_AT'] ?? '') . "<br>";
+		echo "Status: " . htmlspecialchars($req['STATUS']) . "<br>";
+        echo "</div><hr>";
+    }
 }
 
 
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -143,8 +210,6 @@ function searchPostbyLanguage($teachingLanguage, $learningLanguage) {
             </li>
         </ul>
     </div>
-
-
 
 </body>
 </html>

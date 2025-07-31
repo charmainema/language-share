@@ -43,10 +43,8 @@ function getRequestDataByUser($current_user_id) {
 
 	$resultArray = [];
 	while ($row = oci_fetch_assoc($statement)) {
-		if (is_object($row['CONTENT']))
-			$row['CONTENT'] = $row['CONTENT']->load();
-		if (is_object($row['AVAILABILITY']))
-			$row['AVAILABILITY'] = $row['AVAILABILITY']->load();
+		if (is_object($row['CONTENT']))			$row['CONTENT'] = $row['CONTENT']->load();
+		if (is_object($row['AVAILABILITY']))	$row['AVAILABILITY'] = $row['AVAILABILITY']->load();
 		#echo "<p>tuple：</p><pre>" . print_r($row, true) . "</pre>";
 		$resultArray[] = $row;
 	}
