@@ -1,0 +1,74 @@
+/* constants */
+:root {
+    --NUM_COLUMNS: 3;
+    --NUM_ROWS: 2;
+    --QUIZ_BOX_COLUMNS: 1;
+    --QUIZ_BOX_ROWS: 4;
+}
+
+html {
+    height: 100%;
+}
+
+body {
+    min-height: 100%;
+    background-attachment: fixed;
+}
+
+#page {
+    margin: 10%;
+}
+
+/* setup quiz layout format */
+.quiz-menu {
+    display: grid;
+    grid-template-columns: repeat(var(--NUM_COLUMNS), 1fr);
+    grid-template-rows: repeat(var(--NUM_ROWS), 1fr);
+    justify-content: center;
+}
+
+/* setup quiz box format */
+.quiz {
+    display: grid;
+    grid-template-columns: repeat(var(--QUIZ_BOX_COLUMNS), 1fr);
+    grid-template-rows: repeat(var(--QUIZ_BOX_ROWS), 1fr);
+    height: 70%;
+    margin: 5%;
+    background-color: rgb(246, 246, 246);
+    box-shadow: 0 5px 8px 0 rgba(0, 0, 0, 0.2), 0 3px 8px rgba(0, 0, 0, 0.1);
+    border-radius: 10%;
+}
+
+#quiz-name {
+    grid-row: 1 / 2;
+    align-self: center;
+    justify-self: center;
+    background-color: rgb(197, 185, 255);
+}
+
+#thumbnail {
+    grid-row: 2 / 4;
+    align-self: center;
+    justify-self: center;
+    width: 100%;
+    height: 100%;
+}
+
+.quiz-nav {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: 1fr;
+    grid-row: 4 / 5;
+    margin: 5%;
+}
+
+.start-button {
+    grid-column: 1 / 2;
+    align-self: center;
+    justify-self: center;
+}
+
+#grade {
+    grid-column: 2 / 3;
+    justify-self: center;
+}
+
