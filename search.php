@@ -1,3 +1,61 @@
+<?php
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+
+$db_conn = NULL;	// login credentials are used in connectToDB()
+$success = true;	// keep track of errors so page redirects only if there are no errors
+$show_debug_alert_messages = False; // show which methods are being triggered (see debugAlertMessage())
+
+include('db-connection.php');
+connectToDB();
+
+
+/**
+ * Fetches distinct values from a specified column in a specified table,
+ * returns the data as a JSON string.
+ * @param string $table  The name of the table to query.
+ * @param string $column The name of the column to select distinct values from.
+ * @return string JSON-encoded array of distinct column values.
+ * Example usage:
+ * echo loadColumnTupleJSON('POST', 'TEACHING_LANGUAGE');
+ */
+function loadColumnTupleJSON($table, $column) {
+    global $db_conn;
+    $cmdStr = "SELECT DISTINCT $column FROM $table";
+    $statement = oci_parse($db_conn, $cmdStr);
+	oci_execute($statement);
+
+    $languages = [];
+    while ($row = oci_fetch_assoc($statement)) {
+        if (!empty($row[$column]))
+            $languages[] = $row[$column];
+    }
+    return printColumnTuplesFromJSON(json_encode($languages, JSON_UNESCAPED_UNICODE));
+}
+
+function printColumnTuplesFromJSON($jsonStr) {
+    $requests = json_decode($jsonStr, true);
+    if (!$requests) {
+        echo "No requests found or invalid JSON.";
+        return;
+    }
+    foreach ($requests as $lang)
+        echo "<div>Teaching Language: " . htmlspecialchars($lang) . "</div><hr>";
+}
+
+loadColumnTupleJSON();
+
+
+function searchPostbyLanguage($teachingLanguage, $learningLanguage) {
+    global $db_conn;
+
+
+}
+
+
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,9 +65,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </head>
 <body>
-
     <?php include 'header.php'; ?>
-
     <!-- Search Form -->
     <div class="container my-4">
         <form class="row g-3" method="GET" action="index.php">
@@ -24,10 +80,6 @@
                 <select class="form-select" name="target_language">
                 <option selected disabled>Select...</option>
                 </select>
-            </div>
-            <div class="col-md-3">
-                <label class="form-label">Available Time</label>
-                <input type="text" class="form-control" name="time" placeholder="e.g. Weekends">
             </div>
             <div class="col-md-3 align-self-end">
                 <button type="submit" class="btn btn-primary w-100">Search Partner</button>
@@ -91,6 +143,8 @@
             </li>
         </ul>
     </div>
+
+
 
 </body>
 </html>

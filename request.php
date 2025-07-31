@@ -7,7 +7,7 @@ $db_conn = NULL;	// login credentials are used in connectToDB()
 $success = true;	// keep track of errors so page redirects only if there are no errors
 $show_debug_alert_messages = False; // show which methods are being triggered (see debugAlertMessage())
 
-include('header.php');
+
 include('db-connection.php');
 connectToDB();
 
@@ -15,9 +15,7 @@ connectToDB();
 /**
  * Fetches all Request records for the specified user_id,
  * and returns the data as a JSON string.
- * 
  * @param string $current_user_id The user_id to filter requests by.
- * 
  * @return string JSON-encoded array of requests. Each request object includes:
  *  - REQUEST_ID (string): Primary key of the request.
  *  - USER_ID (string): The user who made the request.
@@ -28,7 +26,6 @@ connectToDB();
  *  - AVAILABILITY (string): Availability information (CLOB converted to string).
  *  - STATUS (string): Current request status ('Pending', 'Declined', or 'Accepted').
  *  - REQUESTED_AT (string): Date when the request was made.
-
  * Example usage:
  * header('Content-Type: application/json');
  * echo getRequestDataByUser('U002');
@@ -92,6 +89,7 @@ function printRequestsFromJSON($jsonStr) {
 </head>
 
 <body>
+	<?php include 'header.php'; ?>
 	<div class="container my-4">
 
 		<!-- Nav pills -->

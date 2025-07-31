@@ -7,6 +7,10 @@ $db_conn = NULL;	// login credentials are used in connectToDB()
 $success = true;	// keep track of errors so page redirects only if there are no errors
 $show_debug_alert_messages = False; // show which methods are being triggered (see debugAlertMessage())
 
+include('db-connection.php');
+connectToDB();
+
+
 // The next tag tells the web server to stop parsing the text as PHP. Use the
 // pair of tags wherever the content switches to PHP
 ?>
@@ -73,8 +77,6 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 
 	<?php
 	// The following code will be parsed as PHP
-	include('db-connection.php');
-	connectToDB();
 
 	function printResult($result)
 	{ //prints results from a select statement
