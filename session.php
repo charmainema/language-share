@@ -115,18 +115,16 @@ connectToDB();
 					<p><strong>City:</strong> <span id="partnerCity"></span></p>
 					<p><strong>Availability:</strong> <span id="partnerAvailability"></span></p>
 					<p><strong>Time Zone:</strong> <span id="partnerTimezone"></span></p>
-                    <p>Session Type: (select one or more) <span id="partnerTimezone"></span></p>
-                    <ul class="radio-list">
-                        <li>
-                            <input class="radio-btn" type="radio">In-Person</input>
-                        </li>
-                        <li>
-                            <input class="radio-btn" type="radio">Online</input>
-                        </li>
-                        <li>
-                            <input class="radio-btn" type="radio">Text</input>
-                        </li>
-                    </ul>
+                    <p>Session Type:<span id="partnerTimezone"></span></p>
+                    <div class="radio-list">
+                        <input type="radio" id="in-person" name="session-type" value="in-person">
+                        <label for="in-person">In-Person</label>
+                        <input type="radio" id="online" name="session-type" value="online">
+                        <label for="online">Online</label>
+                        <input type="radio" id="text" name="session-type" value="text">
+                        <label for="text">Text</label>
+                    </div>
+
 
 					<div class="mb-3">
 						<label for="sessionDatetime" class="form-label">Session Date & Time</label>
