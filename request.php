@@ -9,6 +9,7 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 
 
 include('db-connection.php');
+include('reset-tables.php');
 connectToDB();
 
 
@@ -189,50 +190,8 @@ function printRequestsFromJSON($jsonStr) {
 
 	function handleResetRequest()
 	{
-		global $db_conn;
-		// Drop old table
-		$checkRequestResult = executePlainSQL("SELECT table_name FROM user_tables WHERE table_name = 'REQUEST'");
-		$checkPostResult = executePlainSQL("SELECT table_name FROM user_tables WHERE table_name = 'POST'");
-		$tableRequestExists = false;
-		$tablePostExists = false;
-		while (($row = oci_fetch_row($checkRequestResult)) != false) {
-			if ($row[0] == 'REQUEST')
-				$tableRequestExists = true;
-		}
-		while (($row = oci_fetch_row($checkPostResult)) != false) {
-			if ($row[0] == 'POST')
-				$tablePostExists = true;
-		}
-		if ($tableRequestExists) {
-			executePlainSQL("DROP TABLE REQUEST");
-			echo "<br>Dropped existing Request table<br>";
-		}
-		if ($tablePostExists) {
-			executePlainSQL("DROP TABLE POST");
-			echo "<br>Dropped existing Post table<br>";
-		}
-		// Create new table
-		echo "<br> creating new table <br>";
-		executePlainSQL("CREATE TABLE Request (request_id varchar (10) PRIMARY KEY, 
-												user_id char (10),
-												post_id varchar (10),
-												content clob,
-												availability clob,
-												status varchar (8) DEFAULT 'Pending' CHECK (status IN ('Pending', 'Declined', 'Accepted')),
-												requested_at date
-												)");
-		executePlainSQL("CREATE TABLE Post (post_id varchar (10) PRIMARY KEY,
-											user_id varchar (10) NULL,
-											availability clob NULL,
-											learning_language varchar (50) NULL,
-											teaching_language varchar (50) NULL,
-											content clob NULL,
-											created_at date NULL,
-											accepted_at date NULL,
-											status varchar (9) DEFAULT 'Open' CHECK (status IN ('Open', 'Cancelled', 'Accepted'))
-											)");
-		insertSampleRequestData();
-		oci_commit($db_conn);
+		resetRequestTable();
+		resetPostTable();
 	}
 
 	function insertSampleRequestData()

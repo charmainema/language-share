@@ -3,6 +3,15 @@ ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
+$db_conn = NULL;	// login credentials are used in connectToDB()
+$success = true;	// keep track of errors so page redirects only if there are no errors
+$show_debug_alert_messages = False; // show which methods are being triggered (see debugAlertMessage())
+
+include('db-connection.php');
+include('reset-tables.php');
+connectToDB();
+
+
 // The next tag tells the web server to stop parsing the text as PHP. Use the
 // pair of tags wherever the content switches to PHP
 ?>
@@ -68,8 +77,6 @@ error_reporting(E_ALL);
 
 	<?php
 	// The following code will be parsed as PHP
-	include('db-connection.php');
-	connectToDB();
 
 	function printResult($result)
 	{ //prints results from a select statement
@@ -83,34 +90,7 @@ error_reporting(E_ALL);
 
 	function handleResetRequest()
 	{
-		global $db_conn;
-		// Drop old table
-		$checkResult = executePlainSQL("SELECT table_name FROM user_tables WHERE table_name = 'USERS'");
-		$tableExists = false;
-		while (($row = oci_fetch_row($checkResult)) != false) {
-			if ($row[0] == 'USERS') {
-				$tableExists = true;
-				break;
-			}
-		}
-		if ($tableExists) {
-			executePlainSQL("DROP TABLE Users");
-			echo "<br>Dropped existing Users table<br>";
-		}
-
-		// Create new table
-		echo "<br> creating new table <br>";
-		executePlainSQL("CREATE TABLE Users (user_id varchar (10) PRIMARY KEY,
-											name varchar (40) NULL,
-											email varchar (40) NULL,
-											country varchar (40) NULL,
-											city varchar (40) NULL,
-											age int NULL,
-											gender char (1) NULL,
-											bio clob NULL 
-											)");
-		insertSampleUserData();
-		oci_commit($db_conn);
+		resetUsersTable();
 	}
 
 	function insertSampleUserData()

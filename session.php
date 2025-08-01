@@ -7,6 +7,10 @@ $db_conn = NULL;	// login credentials are used in connectToDB()
 $success = true;	// keep track of errors so page redirects only if there are no errors
 $show_debug_alert_messages = False; // show which methods are being triggered (see debugAlertMessage())
 
+include('db-connection.php');
+include('reset-tables.php');
+connectToDB();
+
 // The next tag tells the web server to stop parsing the text as PHP. Use the
 // pair of tags wherever the content switches to PHP
 ?>
@@ -168,64 +172,12 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 
 	<?php
 	// The following code will be parsed as PHP
-	include('db-connection.php');
-	connectToDB();
-
 
 	function handleResetRequest()
 	{
-		global $db_conn;
-		// Drop old table
-		$CheckResult = executePlainSQL("SELECT table_name FROM user_tables WHERE table_name IN ('ONLINESESSION', 'TEXTSESSION', 'INPERSONSESSION')");
-		$onlineTableExists = $textTableExists = $inPersonSession = false;
-		while (($row = oci_fetch_row($CheckResult)) != false) {
-			if ($row[0] == 'ONLINESESSION') {
-				$onlineTableExists = true;
-			}
-			if ($row[0] == 'TEXTSESSION') {
-				$textTableExists = true;
-			}
-			if ($row[0] == 'INPERSONSESSION') {
-				$inPersonSession = true;
-			}
-		}
-		if ($onlineTableExists) {
-			executePlainSQL("DROP TABLE OnlineSession");
-			echo "<br>Dropped existing OnlineSession table<br>";
-		}
-		if ($textTableExists) {
-			executePlainSQL("DROP TABLE TextSession");
-			echo "<br>Dropped existing TextSession table<br>";
-		}
-		if ($inPersonSession) {
-			executePlainSQL("DROP TABLE InPersonSession");
-			echo "<br>Dropped existing InPersonSession table<br>";
-		}
-
-		// Create new table
-		echo "<br> creating new table <br>";
-		executePlainSQL("CREATE TABLE OnlineSession (session_id varchar (20) PRIMARY KEY,
-													pair_id char(20),
-													confirmed char (1) DEFAULT '0' CHECK (confirmed IN ('0', '1')) NOT NULL,
-													time TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP,
-													access_link varchar (255)
-													)");
-		executePlainSQL("CREATE TABLE TextSession (session_id varchar (20) PRIMARY KEY,
-													pair_id char(20),
-													confirmed char (1) DEFAULT '0' CHECK (confirmed IN ('0', '1')) NOT NULL,
-													time TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP,
-													record clob
-													)");
-		executePlainSQL("CREATE TABLE InPersonSession (session_id varchar (20) PRIMARY KEY,
-													pair_id char(20),
-													confirmed char(1) DEFAULT '0' CHECK (confirmed IN ('0', '1')) NOT NULL,
-													time TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP,
-													country varchar (40),
-													city varchar (40),
-													address varchar (60)
-													)");									
-		insertSampleUserData();
-		oci_commit($db_conn);
+		resetTextSessionTable();
+		resetOnlineSessionTable();
+		resetInPersonSessionTable();
 	}
 
 	function insertSampleUserData()
