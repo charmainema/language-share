@@ -67,6 +67,15 @@ body {
     justify-self: center;
 }
 
+.start-button:hover {
+    background-color: rgba(203, 203, 203, 1);
+}
+
+.quiz-button {
+    text-decoration: none;
+    color: black;
+}
+
 #grade {
     grid-column: 2 / 3;
     justify-self: center;

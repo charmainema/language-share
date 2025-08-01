@@ -5,7 +5,7 @@
         <title>Language Exchange</title>
 
         <!-- style sheets -->
-        <link href="style/quiz-style.css" rel="stylesheet">
+        <link href="style/quiz.css" rel="stylesheet">
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     </head>
@@ -19,7 +19,9 @@
                     <h2 id="quiz-name">English Quiz</h2>
                     <img id="thumbnail" src="https://media.istockphoto.com/id/683574842/photo/exam.jpg?s=612x612&w=0&k=20&c=FPqiMU0CrZt32cCsNyUZs7YghiBuzvOLoBfdKbx5Bik=">
                     <div class="quiz-nav">
-                        <button class="start-button">Start Quiz</button>
+                        <button class="start-button">
+                            <a class="quiz-button" href="quizzes/english-quiz.php">Start Quiz</a>
+                        </button>
                         <h3 id="grade">Grade:</h3>
                     </div>
                 </div>
