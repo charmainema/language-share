@@ -143,7 +143,7 @@ connectToDB();
 			echo '<div class="spinner-border text-success me-2" role="status" aria-hidden="true"></div>';
 			echo '<div>User ID and Email are available. Please continue to the next step to complete your registration.</div>';
 			echo '</div>';
-			echo "<script> setTimeout(function() {window.location.href = 'index.php';}, 3000);</script>";
+			echo "<script> setTimeout(function() {window.location.href = 'index.php';}, 1000);</script>";
 			exit;
 		}
 		else {
