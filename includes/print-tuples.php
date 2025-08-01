@@ -1,5 +1,5 @@
 <?php
-include_once('db-connection.php');
+include_once('includes/db-connection.php');
 connectToDB();
 
 function printUsers()

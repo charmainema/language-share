@@ -7,10 +7,10 @@ $db_conn = NULL;	// login credentials are used in connectToDB()
 $success = true;	// keep track of errors so page redirects only if there are no errors
 $show_debug_alert_messages = False; // show which methods are being triggered (see debugAlertMessage())
 
-include('db-connection.php');
-include('reset-tables.php');
-include('create-tuples.php');
-include('print-tuples.php');
+include('includes/db-connection.php');
+include('includes/reset-tables.php');
+include('includes/create-tuples.php');
+include('includes/print-tuples.php');
 connectToDB();
 
 
