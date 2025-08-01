@@ -2,7 +2,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width", initial-scale="1.0">
-        <title>Language Quiz</title>
+        <title>Language Exchange</title>
 
         <!-- style sheets -->
         <link href="style/quiz-style.css" rel="stylesheet">
