@@ -3,6 +3,17 @@ ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
+$db_conn = NULL;	// login credentials are used in connectToDB()
+$success = true;	// keep track of errors so page redirects only if there are no errors
+$show_debug_alert_messages = False; // show which methods are being triggered (see debugAlertMessage())
+
+
+include('includes/db-connection.php');
+include('includes/reset-tables.php');
+include('includes/create-tuples.php');
+include('includes/print-tuples.php');
+connectToDB();
+
 // The next tag tells the web server to stop parsing the text as PHP. Use the
 // pair of tags wherever the content switches to PHP
 ?>
@@ -62,90 +73,16 @@ error_reporting(E_ALL);
 
 	<?php
 	// The following code will be parsed as PHP
-	include('db-connection.php');
-	connectToDB();
-
-	function printResult($result)
-	{ //prints results from a select statement
-		echo "<br>Retrieved data from table demoTable:<br>";
-		echo "<table>";
-		echo "<tr><th>ID</th><th>Name</th></tr>";
-		while ($row = OCI_Fetch_Array($result, OCI_ASSOC))
-			echo "<tr><td>" . $row["USER_ID"] . "</td><td>" . $row["EMAIL"] . "</td></tr>"; //or just use "echo $row[0]"
-		echo "</table>";
-	}
 
 	function handleResetRequest()
 	{
-		global $db_conn;
-		// Drop old table
-		$checkResult = executePlainSQL("SELECT table_name FROM user_tables WHERE table_name = 'USERS'");
-		$tableExists = false;
-		while (($row = oci_fetch_row($checkResult)) != false) {
-			if ($row[0] == 'USERS') {
-				$tableExists = true;
-				break;
-			}
-		}
-		if ($tableExists) {
-			executePlainSQL("DROP TABLE Users");
-			echo "<br>Dropped existing Users table<br>";
-		}
-		// Create new table
-		echo "<br> creating new table <br>";
-		executePlainSQL("CREATE TABLE Users (user_id varchar (10) PRIMARY KEY,
-											name varchar (40) NULL,
-											email varchar (40) NULL,
-											country varchar (40) NULL,
-											city varchar (40) NULL,
-											age int NULL,
-											gender char (1) NULL,
-											bio clob NULL 
-											)");
-		insertSampleUserDate();						
-		oci_commit($db_conn);
-	}
-
-	function insertSampleUserDate()
-	{
-		global $db_conn;
-		executePlainSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio) VALUES 
-			('u001', 'Alice', 'alice@example.com', 'Canada', 'Vancouver', 25, 'F', 'Bio of Alice')");
-		executePlainSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio) VALUES 
-			('u002', 'Bob', 'bob@example.com', 'Canada', 'Burnaby', 30, 'M', 'Bio of Bob')");
-		executePlainSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio) VALUES 
-			('u003', 'Charlie', 'charlie@example.com', 'Canada', 'Richmond', 28, 'M', 'Bio of Charlie')");
-		oci_commit($db_conn);
-	}
-
-	function handleInsertRequest()
-	{
-		global $db_conn;
-		//Getting the values from user and insert data into the table
-		$tuple = array(
-			":bind1" => $_POST['user_id'],
-			":bind2" => $_POST['email']
-		);
-		$alltuples = array(
-			$tuple
-		);
-		executeBoundSQL("insert into Users (user_id, email) values (:bind1, :bind2)", $alltuples);
-		oci_commit($db_conn);
-	}
-
-	function handleCountRequest()
-	{
-		global $db_conn;
-		$result = executePlainSQL("SELECT Count(*) FROM Users");
-		if (($row = oci_fetch_row($result)) != false) 
-			echo "<br> The number of tuples in users: " . $row[0] . "<br>";
+		resetUsersTable();
+		insertUsersData();
 	}
 
 	function handleDisplayRequest()
 	{
-		global $db_conn;
-		$result = executePlainSQL("SELECT * FROM Users");
-		printResult($result);
+		printUsers();
 	}
 
 	// HANDLE ALL POST ROUTES
@@ -155,8 +92,6 @@ error_reporting(E_ALL);
 		if (connectToDB()) {
 			if (array_key_exists('resetTablesRequest', $_POST))
 				handleResetRequest();
-			else if (array_key_exists('insertSubmit', $_POST)) 
-				handleInsertRequest();
 			disconnectFromDB();
 		}
 	}
