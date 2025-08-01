@@ -1,0 +1,32 @@
+#page {
+    margin: 5%;
+}
+
+.question-box {
+    grid-template-columns: 5;
+    grid-template-rows: 3;
+    justify-self: center;
+    align-self: center;
+    box-shadow: 0 5px 8px 0 rgba(0, 0, 0, 0.2), 0 3px 8px rgba(0, 0, 0, 0.1);
+    width: 50%;
+}
+
+#question-number {
+    margin-top: 25%;
+}
+
+.checkbox-question {
+    grid-template-rows: 4;
+    margin: 2%;
+}
+
+.next-button {
+   justify-content: right; 
+   align-self: flex-end;
+   margin: 5%;
+}
+
+.thumbnail {
+    justify-self: center;
+    align-self: center;
+}

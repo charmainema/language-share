@@ -24,7 +24,7 @@
                         <div class="card-body d-flex flex-column">
                             <h5 class="card-title">English Quiz</h5>
                             <div class="mt-auto d-flex justify-content-between align-items-center">
-                            <a href="english-quiz.php" class="btn btn-primary">Start Quiz</a>
+                            <a href="english-quiz-1.php" class="btn btn-primary">Start Quiz</a>
                             <span class="badge bg-secondary">Grade: </span>
                             </div>
                         </div>
