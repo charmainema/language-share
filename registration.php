@@ -87,11 +87,11 @@ connectToDB();
 				<div class="col-md-6 mb-3">
 					<label class="form-label">Gender</label><br>
 					<div class="form-check form-check-inline">
-						<input class="form-check-input" type="radio" name="gender" id="male" value="male" required>
+						<input class="form-check-input" type="radio" name="gender" id="male" value="M" required>
 						<label class="form-check-label" for="male">Male</label>
 					</div>
 					<div class="form-check form-check-inline">
-						<input class="form-check-input" type="radio" name="gender" id="female" value="female">
+						<input class="form-check-input" type="radio" name="gender" id="female" value="F">
 						<label class="form-check-label" for="female">Female</label>
 					</div>
 				</div>
@@ -132,7 +132,7 @@ connectToDB();
 				value="<?= htmlspecialchars($email) ?>" readonly>
 		</div>
 
-		<button type="submit" class="btn btn-primary px-4">Submit</button>
+		<button type="submit" class="btn btn-primary px-4" name="submit_profile">Submit</button>
 	</form>
 
 
@@ -184,6 +184,36 @@ connectToDB();
 		printUsers();
 	}
 
+	function handleProfileSubmission()
+	{
+		global $db_conn;
+		$tuple = array(
+			":bind1" => $_POST['user_id'],
+			":bind2" => $_POST['user_name'],
+			":bind3" => $_POST['email'],
+			":bind4" => $_POST['country'],
+			":bind5" => $_POST['city'],
+			":bind6" => $_POST['age'],
+			":bind7" => $_POST['gender'],
+			":bind8" => $_POST['bio']
+		);
+		$alltuples = array($tuple);
+
+		try{
+			executeBoundSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio)
+						VALUES (:bind1, :bind2, :bind3, :bind4, :bind5, :bind6, :bind7, :bind8)
+						", $alltuples);
+			oci_commit($db_conn);
+			echo '<div class="alert alert-success d-flex align-items-center fixed-top w-100 justify-content-center" role="alert">';
+			echo '<div class="spinner-border text-success me-2" role="status" aria-hidden="true"></div>';
+			echo '<div>Registration successful! You will be redirected to the homepage in 5 seconds.</div>';
+			echo '</div>';
+			echo "<script> setTimeout(function() {window.location.href = 'index.php';}, 5000);  // Redirect after 3 seconds</script>";
+		} catch (Exception $e) {
+			echo "<p>Error: " . htmlspecialchars($e->getMessage()) . "</p>";
+		}
+	}
+
 	// HANDLE ALL POST ROUTES
 	// A better coding practice is to have one method that reroutes your requests accordingly. It will make it easier to add/remove functionality.
 	function handlePOSTRequest()
@@ -191,6 +221,8 @@ connectToDB();
 		if (connectToDB()) {
 			if (array_key_exists('resetTablesRequest', $_POST))
 				handleResetRequest();
+			if (array_key_exists('submit_profile', $_POST))
+				handleProfileSubmission();
 			disconnectFromDB();
 		}
 	}
@@ -206,11 +238,12 @@ connectToDB();
 		}
 	}
 
-	if (isset($_POST['reset']))
+	if (isset($_POST['reset']) || isset($_POST['submit_profile']))
 		handlePOSTRequest();
 	else if (isset($_GET['displayTuplesRequest']))
 		handleGETRequest();
-	
+
+
 	// End PHP parsing and send the rest of the HTML content
 	?>
 </body>

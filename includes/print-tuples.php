@@ -21,13 +21,11 @@ function printUsers()
 	echo "</table>";
 }
 
-
 function printOnlineSession()
 { //prints results from a select statement
 	global $db_conn;
 	$result = executePlainSQL("SELECT * FROM OnlineSession");
 	echo "<br>Retrieved data from table OnlineSession:<br>";
-	echo "<table>";
 	echo "<table border='1'>";
 	echo "<thead><tr>
 		<th>Session ID</th>
@@ -48,6 +46,7 @@ function printOnlineSession()
 	}
 	echo "</tbody></table>";
 }
+
 function printTextSession()
 {
 	global $db_conn;
