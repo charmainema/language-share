@@ -86,22 +86,41 @@ connectToDB();
 		insertUsersData();
 	}
 
+	function showAlertAndFade($id, $message) {
+		echo '<div id="' . htmlspecialchars($id) . '" class="alert alert-danger d-flex align-items-center fixed-top w-100 justify-content-center" role="alert">';
+		echo '<div>' . htmlspecialchars($message) . '</div>';
+		echo '</div>';
+		echo <<<EOT
+		<script>
+		setTimeout(function() {
+			const alert = document.getElementById('$id');
+			if (alert) {
+				alert.style.transition = 'opacity 0.5s ease-out';
+				alert.style.opacity = '0';
+				setTimeout(() => alert.remove(), 500);
+			}
+		}, 2000);
+		</script>
+		EOT;
+	}
+
 	function checkUserIDOrEmailExists()
 	{
 		global $db_conn;
 		$user_id = $_POST['user_id'];
-    	$email = $_POST['email'];
+		$email = $_POST['email'];
 
 		$checkUser = executePlainSQL("SELECT COUNT(*) FROM Users WHERE user_id = '" . $user_id . "'");
 		$rowUser = oci_fetch_row($checkUser);
 		if ($rowUser[0] > 0) {
-			echo "<script>alert('User ID already exists. Please choose another.');</script>";
+			showAlertAndFade('userAlertMessage', 'User ID already exists. Please choose another.');
 			return true;
 		}
+
 		$checkEmail = executePlainSQL("SELECT COUNT(*) FROM Users WHERE email = '" . $email . "'");
 		$rowEmail = oci_fetch_row($checkEmail);
 		if ($rowEmail[0] > 0) {
-			echo "<script>alert('Email already exists. Please choose another.');</script>";
+			showAlertAndFade('emailAlertMessage', 'Email already exists. Please choose another.');
 			return true;
 		}
 		return false;
@@ -115,15 +134,16 @@ connectToDB();
 			":bind1" => $_POST['user_id'],
 			":bind2" => $_POST['email']
 		);
-		$alltuples = array(
-			$tuple
-		);
+		$alltuples = array($tuple);
 		if (!checkUserIDOrEmailExists()) {
 			session_start();
 			$_SESSION['user_id'] = $_POST['user_id'];
 			$_SESSION['email'] = $_POST['email'];
-			$_SESSION['error'] = 'exists';
-			header("Location: registration.php");
+			echo '<div class="alert alert-success d-flex align-items-center fixed-top w-100 justify-content-center" role="alert">';
+			echo '<div class="spinner-border text-success me-2" role="status" aria-hidden="true"></div>';
+			echo '<div>User ID and Email are available. Please continue to the next step to complete your registration.</div>';
+			echo '</div>';
+			echo "<script> setTimeout(function() {window.location.href = 'index.php';}, 3000);</script>";
 			exit;
 		}
 		else {
