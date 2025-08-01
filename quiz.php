@@ -11,6 +11,7 @@
     </head>
 
     <body id="body">
+        <?php include 'includes/header.php'; ?>
         <main id="page">
             <div class="quiz-menu">
                 <!-- English Quiz -->

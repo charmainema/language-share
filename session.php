@@ -26,7 +26,7 @@ connectToDB();
 </head>
 
 <body>
-	<?php include 'header.php'; ?>
+	<?php include 'includes/header.php'; ?>
 
 	<div class="container my-4">
 	<h2>Your Partners</h2>

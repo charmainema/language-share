@@ -133,7 +133,7 @@ function printPostFromJSON($jsonStr) {
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </head>
 <body>
-    <?php include 'header.php'; ?>
+    <?php include 'includes/header.php'; ?>
     <!-- Search Form -->
     <div class="container my-4">
         <form class="row g-3" method="GET" action="index.php">

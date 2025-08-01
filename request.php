@@ -89,7 +89,7 @@ function printRequestsFromJSON($jsonStr) {
 </head>
 
 <body>
-	<?php include 'header.php'; ?>
+	<?php include 'includes/header.php'; ?>
 	<div class="container my-4">
 
 		<!-- Nav pills -->

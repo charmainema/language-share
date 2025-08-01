@@ -30,7 +30,7 @@ connectToDB();
 </head>
 
 <body>
-	<?php include 'header.php'; ?>
+	<?php include 'includes/header.php'; ?>
 
     <form>
         <!-- Native Language -->
