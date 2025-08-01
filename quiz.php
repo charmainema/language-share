@@ -11,7 +11,9 @@
     </head>
 
     <body id="body">
+        <!-- nav bar -->
         <?php include 'includes/header.php'; ?>
+
         <main id="page">
             <div class="quiz-menu">
                 <!-- English Quiz -->
@@ -20,7 +22,7 @@
                     <img id="thumbnail" src="https://media.istockphoto.com/id/683574842/photo/exam.jpg?s=612x612&w=0&k=20&c=FPqiMU0CrZt32cCsNyUZs7YghiBuzvOLoBfdKbx5Bik=">
                     <div class="quiz-nav">
                         <button class="start-button">
-                            <a class="quiz-button" href="quizzes/english-quiz.php">Start Quiz</a>
+                            <a class="quiz-button" href="english-quiz.php">Start Quiz</a>
                         </button>
                         <h3 id="grade">Grade:</h3>
                     </div>
@@ -47,6 +49,5 @@
                 </div>
             </div>
         </main>
-        
     </body>
 </html>
