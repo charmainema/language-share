@@ -19,7 +19,9 @@
                     <h2 id="quiz-name">English Quiz</h2>
                     <img id="thumbnail" src="https://media.istockphoto.com/id/683574842/photo/exam.jpg?s=612x612&w=0&k=20&c=FPqiMU0CrZt32cCsNyUZs7YghiBuzvOLoBfdKbx5Bik=">
                     <div class="quiz-nav">
-                        <button class="start-button">Start Quiz</button>
+                        <button class="start-button">
+                            <a class="quiz-button" href="quizzes/english-quiz.php">Start Quiz</a>
+                        </button>
                         <h3 id="grade">Grade:</h3>
                     </div>
                 </div>
