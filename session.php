@@ -10,6 +10,7 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 include('db-connection.php');
 include('reset-tables.php');
 include('create-tuples.php');
+include('print-tuples.php');
 connectToDB();
 
 // The next tag tells the web server to stop parsing the text as PHP. Use the
@@ -193,85 +194,6 @@ connectToDB();
 		printTextSession($result);
 		$result = executePlainSQL("SELECT * FROM InPersonSession");
 		printInPersonSession($result);
-	}
-
-	function printOnlineSession($result)
-	{ //prints results from a select statement
-		echo "<br>Retrieved data from table OnlineSession:<br>";
-		echo "<table>";
-		echo "<table border='1'>";
-		echo "<thead><tr>
-			<th>Session ID</th>
-			<th>Pair ID</th>
-			<th>Confirmed</th>
-			<th>Time</th>
-			<th>Access Link</th>
-		</tr></thead>";
-		echo "<tbody>";
-		while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
-			echo "<tr>";
-			echo "<td>" . $row["SESSION_ID"] . "</td>";
-			echo "<td>" . $row["PAIR_ID"] . "</td>";
-			echo "<td>" . $row["CONFIRMED"] . "</td>";
-			echo "<td>" . $row["TIME"] . "</td>";
-			echo "<td>" . $row["ACCESS_LINK"] . "</td>";
-			echo "</tr>";
-		}
-		echo "</tbody></table>";
-	}
-	function printTextSession($result)
-	{
-		echo "<br>Retrieved data from table TextSession:<br>";
-		echo "<table border='1'>";
-		echo "<thead><tr>
-			<th>Session ID</th>
-			<th>Pair ID</th>
-			<th>Confirmed</th>
-			<th>Time</th>
-			<th>Record</th>
-		</tr></thead><tbody>";
-		while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
-			echo "<tr>";
-			echo "<td>" . $row["SESSION_ID"] . "</td>";
-			echo "<td>" . $row["PAIR_ID"] . "</td>";
-			echo "<td>" . $row["CONFIRMED"] . "</td>";
-			echo "<td>" . $row["TIME"] . "</td>";
-			// handle CLOB data type
-			if (is_object($row["RECORD"]) && get_class($row["RECORD"]) == "OCILob") {
-				echo "<td>" . $row["RECORD"]->load() . "</td>";
-			} else {
-				echo "<td>" . $row["RECORD"] . "</td>";
-			}
-			echo "</tr>";
-		}
-		echo "</tbody></table>";
-	}
-
-	function printInPersonSession($result)
-	{
-		echo "<br>Retrieved data from table InPersonSession:<br>";
-		echo "<table border='1'>";
-		echo "<thead><tr>
-			<th>Session ID</th>
-			<th>Pair ID</th>
-			<th>Confirmed</th>
-			<th>Time</th>
-			<th>Country</th>
-			<th>City</th>
-			<th>Address</th>
-		</tr></thead><tbody>";
-		while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
-			echo "<tr>";
-			echo "<td>" . $row["SESSION_ID"] . "</td>";
-			echo "<td>" . $row["PAIR_ID"] . "</td>";
-			echo "<td>" . $row["CONFIRMED"] . "</td>";
-			echo "<td>" . $row["TIME"] . "</td>";
-			echo "<td>" . $row["COUNTRY"] . "</td>";
-			echo "<td>" . $row["CITY"] . "</td>";
-			echo "<td>" . $row["ADDRESS"] . "</td>";
-			echo "</tr>";
-		}
-		echo "</tbody></table>";
 	}
 
 	// HANDLE ALL POST ROUTES

@@ -10,6 +10,7 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 include('db-connection.php');
 include('reset-tables.php');
 include('create-tuples.php');
+include('print-tuples.php');
 connectToDB();
 
 
@@ -79,16 +80,6 @@ connectToDB();
 	<?php
 	// The following code will be parsed as PHP
 
-	function printResult($result)
-	{ //prints results from a select statement
-		echo "<br>Retrieved data from table demoTable:<br>";
-		echo "<table>";
-		echo "<tr><th>ID</th><th>Name</th></tr>";
-		while ($row = OCI_Fetch_Array($result, OCI_ASSOC))
-			echo "<tr><td>" . $row["USER_ID"] . "</td><td>" . $row["EMAIL"] . "</td></tr>"; //or just use "echo $row[0]"
-		echo "</table>";
-	}
-
 	function handleResetRequest()
 	{
 		resetUsersTable();
@@ -143,9 +134,7 @@ connectToDB();
 
 	function handleDisplayRequest()
 	{
-		global $db_conn;
-		$result = executePlainSQL("SELECT * FROM Users");
-		printResult($result);
+		printUsers();
 	}
 
 	// HANDLE ALL POST ROUTES
