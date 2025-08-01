@@ -14,40 +14,55 @@
         <!-- nav bar -->
         <?php include 'includes/header.php'; ?>
 
-        <main id="page">
-            <div class="quiz-menu">
-                <!-- English Quiz -->
-                <div class="quiz">
-                    <h2 id="quiz-name">English Quiz</h2>
-                    <img id="thumbnail" src="https://media.istockphoto.com/id/683574842/photo/exam.jpg?s=612x612&w=0&k=20&c=FPqiMU0CrZt32cCsNyUZs7YghiBuzvOLoBfdKbx5Bik=">
-                    <div class="quiz-nav">
-                        <button class="start-button">
-                            <a class="quiz-button" href="english-quiz.php">Start Quiz</a>
-                        </button>
-                        <h3 id="grade">Grade:</h3>
+        <main class="py-5 bg-body-tertiary">
+            <div class="container">
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4">
+                    <!-- English Quiz Card -->
+                    <div class="col">
+                        <div class="card shadow-sm h-100">
+                        <img src="https://media.istockphoto.com/id/683574842/photo/exam.jpg?s=612x612&w=0&k=20&c=FPqiMU0CrZt32cCsNyUZs7YghiBuzvOLoBfdKbx5Bik=" class="card-img-top" alt="English Quiz">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">English Quiz</h5>
+                            <div class="mt-auto d-flex justify-content-between align-items-center">
+                            <a href="english-quiz.php" class="btn btn-primary">Start Quiz</a>
+                            <span class="badge bg-secondary">Grade: </span>
+                            </div>
+                        </div>
+                        </div>
                     </div>
-                </div>
 
-                <!-- French Quiz -->
-                <div class="quiz">
-                    <h2 id="quiz-name">French Quiz</h2>
-                    <img id="thumbnail" src="https://storage.letudiant.fr/mediatheque/letudiant/6/3/2538763-adobestock-176536940-766x438.jpeg">
-                    <div class="quiz-nav">
-                        <button class="start-button">Start Quiz</button>
-                        <h3 id="grade">Grade:</h3>
+                    <!-- French Quiz Card -->
+                    <div class="col">
+                        <div class="card shadow-sm h-100">
+                        <img src="https://storage.letudiant.fr/mediatheque/letudiant/6/3/2538763-adobestock-176536940-766x438.jpeg" class="card-img-top" alt="French Quiz">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">French Quiz</h5>
+                            <div class="mt-auto d-flex justify-content-between align-items-center">
+                            <button class="btn btn-primary">Start Quiz</button>
+                            <span class="badge bg-secondary">Grade: </span>
+                            </div>
+                        </div>
+                        </div>
                     </div>
-                </div>
 
-                <!-- Spanish Quiz -->
-                <div class="quiz">
-                    <h2 id="quiz-name">Spanish Quiz</h2>
-                    <img id="thumbnail" src="https://external-preview.redd.it/i-took-a-quiz-out-of-curiosity-of-how-many-spanish-words-i-v0-JQtRCA7xezUjgiyjSQKP8_PwweNXEKgeJ1EbbNK3Pr0.jpg?width=640&crop=smart&auto=webp&s=c59eac3bc0c0d7ea5101f08770123c33884b97b6">
-                    <div class="quiz-nav">
-                        <button class="start-button">Start Quiz</button>
-                        <h3 id="grade">Grade:</h3>
+                    <!-- Spanish Quiz Card -->
+                    <div class="col">
+                        <div class="card shadow-sm h-100">
+                        <img src="https://external-preview.redd.it/i-took-a-quiz-out-of-curiosity-of-how-many-spanish-words-i-v0-JQtRCA7xezUjgiyjSQKP8_PwweNXEKgeJ1EbbNK3Pr0.jpg?width=640&crop=smart&auto=webp&s=c59eac3bc0c0d7ea5101f08770123c33884b97b6" class="card-img-top" alt="Spanish Quiz">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">Spanish Quiz</h5>
+                            <div class="mt-auto d-flex justify-content-between align-items-center">
+                            <button class="btn btn-primary">Start Quiz</button>
+                            <span class="badge bg-secondary">Grade: </span>
+                            </div>
+                        </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </main>
     </body>
 </html>
+
+
+
