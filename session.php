@@ -9,6 +9,7 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 
 include('db-connection.php');
 include('reset-tables.php');
+include('create-tuples.php');
 connectToDB();
 
 // The next tag tells the web server to stop parsing the text as PHP. Use the
@@ -178,30 +179,9 @@ connectToDB();
 		resetTextSessionTable();
 		resetOnlineSessionTable();
 		resetInPersonSessionTable();
-	}
-
-	function insertSampleUserData()
-	{
-		global $db_conn;
-		// Insert 5 online session sample tuples
-		executePlainSQL("INSERT INTO OnlineSession VALUES ('SID001', 'PAIR_A', '1', SYSTIMESTAMP, 'https://link1.com')");
-		executePlainSQL("INSERT INTO OnlineSession VALUES ('SID002', 'PAIR_B', '0', SYSTIMESTAMP, 'https://link2.com')");
-		executePlainSQL("INSERT INTO OnlineSession VALUES ('SID003', 'PAIR_C', '1', SYSTIMESTAMP, 'https://link3.com')");
-		executePlainSQL("INSERT INTO OnlineSession VALUES ('SID004', 'PAIR_D', '0', SYSTIMESTAMP, 'https://link4.com')");
-		executePlainSQL("INSERT INTO OnlineSession VALUES ('SID005', 'PAIR_E', '1', SYSTIMESTAMP, 'https://link5.com')");
-		// Insert 5 text session sample tuples
-		executePlainSQL("INSERT INTO TextSession VALUES ('TS001', 'EP001', '1', TIMESTAMP '2025-07-20 10:00:00 +00:00', 'Hola, soy Carlos')");
-		executePlainSQL("INSERT INTO TextSession VALUES ('TS002', 'EP002', '0', TIMESTAMP '2025-07-21 15:30:00 +08:00', 'Bonjour, je m''appelle Marie')");
-		executePlainSQL("INSERT INTO TextSession VALUES ('TS003', 'EP003', '1', TIMESTAMP '2025-07-22 09:45:00 -07:00', 'こんにちは')");
-		executePlainSQL("INSERT INTO TextSession VALUES ('TS004', 'EP004', '0', TIMESTAMP '2025-07-23 20:15:00 +01:00', '안녕하세요')");
-		executePlainSQL("INSERT INTO TextSession VALUES ('TS005', 'EP005', '1', TIMESTAMP '2025-07-24 18:00:00 +09:00', 'Hallo, ich heiße Anna')");
-		// Insert 5 in-person session sample tuples
-		executePlainSQL("INSERT INTO InPersonSession VALUES ('IPS001', 'EP001', '1', TIMESTAMP '2025-07-20 10:00:00 +00:00', 'Canada', 'Vancouver', '123 West St.')");
-		executePlainSQL("INSERT INTO InPersonSession VALUES ('IPS002', 'EP002', '0', TIMESTAMP '2025-07-21 14:30:00 -07:00', 'USA', 'Seattle', '456 East Ave.')");
-		executePlainSQL("INSERT INTO InPersonSession VALUES ('IPS003', 'EP003', '1', TIMESTAMP '2025-07-22 09:15:00 +08:00', 'China', 'Beijing', '789 Central Rd.')");
-		executePlainSQL("INSERT INTO InPersonSession VALUES ('IPS004', 'EP004', '0', TIMESTAMP '2025-07-23 19:45:00 +01:00', 'UK', 'London', '101 North St.')");
-		executePlainSQL("INSERT INTO InPersonSession VALUES ('IPS005', 'EP005', '1', TIMESTAMP '2025-07-24 18:00:00 +09:00', 'Japan', 'Tokyo', '202 South Blvd.')");
-		oci_commit($db_conn);
+		insertTextSessionData();
+		insertOnlineSessionData();
+		insertInPersonSessionData();
 	}
 
 	function handleDisplayRequest()
@@ -215,7 +195,7 @@ connectToDB();
 		printInPersonSession($result);
 	}
 
-		function printOnlineSession($result)
+	function printOnlineSession($result)
 	{ //prints results from a select statement
 		echo "<br>Retrieved data from table OnlineSession:<br>";
 		echo "<table>";

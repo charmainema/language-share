@@ -9,6 +9,7 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 
 include('db-connection.php');
 include('reset-tables.php');
+include('create-tuples.php');
 connectToDB();
 
 
@@ -91,18 +92,7 @@ connectToDB();
 	function handleResetRequest()
 	{
 		resetUsersTable();
-	}
-
-	function insertSampleUserData()
-	{
-		global $db_conn;
-		executePlainSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio) VALUES 
-			('U001', 'Alice', 'alice@example.com', 'Canada', 'Vancouver', 25, 'F', 'Bio of Alice')");
-		executePlainSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio) VALUES 
-			('U002', 'Bob', 'bob@example.com', 'Canada', 'Burnaby', 30, 'M', 'Bio of Bob')");
-		executePlainSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio) VALUES 
-			('U003', 'Charlie', 'charlie@example.com', 'Canada', 'Richmond', 28, 'M', 'Bio of Charlie')");
-		oci_commit($db_conn);
+		insertUsersData();
 	}
 
 	function checkUserIDOrEmailExists()
@@ -117,7 +107,6 @@ connectToDB();
 			echo "<script>alert('User ID already exists. Please choose another.');</script>";
 			return true;
 		}
-		
 		$checkEmail = executePlainSQL("SELECT COUNT(*) FROM Users WHERE email = '" . $email . "'");
 		$rowEmail = oci_fetch_row($checkEmail);
 		if ($rowEmail[0] > 0) {

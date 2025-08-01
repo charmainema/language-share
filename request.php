@@ -10,6 +10,7 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 
 include('db-connection.php');
 include('reset-tables.php');
+include('create-tuples.php');
 connectToDB();
 
 
@@ -192,41 +193,8 @@ function printRequestsFromJSON($jsonStr) {
 	{
 		resetRequestTable();
 		resetPostTable();
-	}
-
-	function insertSampleRequestData()
-	{
-		global $db_conn;
-		// Insert into Request table
-		executePlainSQL("INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) 
-			VALUES ('R001', 'U001', 'P001', 'Hi Bob, I''d like to collaborate on your project starting next week. My availability is weekdays after 6 PM.', 'Weekdays after 6 PM', 'Pending', DATE '2025-07-10')");
-		executePlainSQL("INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) 
-			VALUES ('R002', 'U002', 'P003', 'Hello, I am interested in learning and am available on weekends.', 'Weekends', 'Declined', DATE '2025-07-11')");
-		executePlainSQL("INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) 
-			VALUES ('R006', 'U002', 'P003', 'Hello, I am interested in learning and am available on weekends.', 'Weekends', 'Accepted', DATE '2025-07-11')");
-		executePlainSQL("INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) 
-			VALUES ('R007', 'U002', 'P003', 'Hello, I am interested in learning and am available on weekends.', 'Weekends', 'Pending', DATE '2025-07-11')");
-		executePlainSQL("INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) 
-			VALUES ('R003', 'U003', 'P003', 'I am a serious learner eager to improve my skills during mornings.', 'Mornings', 'Accepted', DATE '2025-07-12')");
-		executePlainSQL("INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) 
-			VALUES ('R004', 'U004', 'P004', 'I need help with pronunciation and am flexible with my schedule.', 'Flexible', 'Pending', DATE '2025-07-13')");
-		executePlainSQL("INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) 
-			VALUES ('R005', 'U005', 'P005', 'I can offer conversation practice during evenings.', 'Evenings', 'Pending', DATE '2025-07-14')");
-		echo "<br>Inserted sample Request records<br>";
-
-		// Insert into Post table (each INSERT separately)
-		executePlainSQL("INSERT INTO Post (post_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status)
-			VALUES ('P001', 'U001', 'Evenings', 'Spanish', 'English', 'Looking for Spanish speakers.', DATE '2025-07-01', NULL, 'Open')");
-		executePlainSQL("INSERT INTO Post (post_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status)
-			VALUES ('P002', 'U002', 'Weekends', 'French', 'English', 'Can teach English in exchange.', DATE '2025-07-02', NULL, 'Cancelled')");
-		executePlainSQL("INSERT INTO Post (post_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status)
-			VALUES ('P003', 'U003', 'Mornings', 'Mandarin', 'English', 'Serious learner looking for native Mandarin speakers.', DATE '2025-07-03', DATE '2025-07-05', 'Accepted')");
-		executePlainSQL("INSERT INTO Post (post_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status)
-			VALUES ('P004', 'U004', 'Flexible', 'Japanese', 'English', 'Beginner level, want help with pronunciation.', DATE '2025-07-04', NULL, 'Open')");
-		executePlainSQL("INSERT INTO Post (post_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status)
-			VALUES ('P005', 'U005', 'Evenings', 'English', 'Spanish', 'Native Spanish speaker offering conversation practice.', DATE '2025-07-05', NULL, 'Open')");
-		echo "<br>Inserted sample Post records<br>";
-		oci_commit($db_conn);
+		insertPostData();
+		insertRequestData();
 	}
 
 	function handleDisplayRequest()
