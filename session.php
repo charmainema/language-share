@@ -187,13 +187,9 @@ connectToDB();
 
 	function handleDisplayRequest()
 	{
-		global $db_conn;
-		$result = executePlainSQL("SELECT * FROM OnlineSession");
-		printOnlineSession($result);
-		$result = executePlainSQL("SELECT * FROM TextSession");
-		printTextSession($result);
-		$result = executePlainSQL("SELECT * FROM InPersonSession");
-		printInPersonSession($result);
+		printOnlineSession();
+		printTextSession();
+		printInPersonSession();
 	}
 
 	// HANDLE ALL POST ROUTES

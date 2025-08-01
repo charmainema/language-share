@@ -22,8 +22,10 @@ function printUsers()
 }
 
 
-function printOnlineSession($result)
+function printOnlineSession()
 { //prints results from a select statement
+	global $db_conn;
+	$result = executePlainSQL("SELECT * FROM OnlineSession");
 	echo "<br>Retrieved data from table OnlineSession:<br>";
 	echo "<table>";
 	echo "<table border='1'>";
@@ -46,8 +48,10 @@ function printOnlineSession($result)
 	}
 	echo "</tbody></table>";
 }
-function printTextSession($result)
+function printTextSession()
 {
+	global $db_conn;
+	$result = executePlainSQL("SELECT * FROM TextSession");
 	echo "<br>Retrieved data from table TextSession:<br>";
 	echo "<table border='1'>";
 	echo "<thead><tr>
@@ -74,8 +78,10 @@ function printTextSession($result)
 	echo "</tbody></table>";
 }
 
-function printInPersonSession($result)
+function printInPersonSession()
 {
+	global $db_conn;
+	$result = executePlainSQL("SELECT * FROM InPersonSession");
 	echo "<br>Retrieved data from table InPersonSession:<br>";
 	echo "<table border='1'>";
 	echo "<thead><tr>

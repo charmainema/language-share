@@ -14,6 +14,9 @@ $success = true;	// keep track of errors so page redirects only if there are no 
 $show_debug_alert_messages = False; // show which methods are being triggered (see debugAlertMessage())
 
 include('includes/db-connection.php');
+include('includes/reset-tables.php');
+include('includes/create-tuples.php');
+include('includes/print-tuples.php');
 connectToDB();
 
 
@@ -32,56 +35,107 @@ connectToDB();
 <body>
 	<?php include 'includes/header.php'; ?>
 
-    <form>
-        <!-- Native Language -->
-        <div class="mb-3">
-            <label for="nativeLanguage" class="form-label">Native Language</label>
-            <select name="form-select" id="nativeLanguage">
-                <option selected disabled value="">Choose...</option>
-                <option>English</option>
-            </select>
-        </div>
-        <!-- Language to Practice -->
-        <div lass="mb-3">
-            <label for="languagePractice" class="form-label">Language to Practice</label>
-            <select id="languagePractice" class="form-select" required>
-                <option selected disabled value="">Choose...</option>
-                <option>English</option>
-            </select>
-        </div>
-        <!-- Type of Exchange Wanted -->
-        <fieldset class="mb-3">
-            <legend>Type of Exchange Wanted</legend>
-            <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" id="textChatToggle" checked>
-                <label class="form-check-label" for="textChatToggle">Text Chat</label>
-            </div>
-            <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" id="onlineToggle" checked>
-                <label class="form-check-label" for="onlineToggle">Online</label>
-            </div>
-            <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" id="inPersonToggle" checked>
-                <label class="form-check-label" for="inPersonToggle">In-Person</label>
-            </div>
-        </fieldset>
-        <div class="mb-3">
-            <label for="bio" class="form-label">Biography</label>
-            <small class="form-text text muted">Do not write you email</small class>
-            <textarea class="form-control" name="bio" id="bio" rows="4" required></textarea>
-        </div>
-        <!-- UserID and Email-->
-        <div class="mb-3">
-            <label for="user_id" class="form-label">User ID</label>
-            <input type="text" class="form-control" id="user_id" name="user_id" required value="<?= htmlspecialchars($user_id) ?>" readonly>
-        </div>
-        <div class="mb-3">
-            <label for="email" class="form-control">Email Address</label>
-            <input type="email" class="form-control" id="email" name="email" required value="<?= htmlspecialchars($email) ?>" readonly>
-        </div>
+    <form method="POST" class="container mt-4">
+		<!-- Language Section -->
+		<fieldset class="mb-4 p-4 border rounded shadow-sm">
+			<legend class="w-auto px-2 fw-bold">Languages</legend>
 
-        <button type="submit" class="btn btn-primary">Submit</button>
-    </form>
+			<div class="mb-3">
+				<label for="nativeLanguage" class="form-label">Native Language</label>
+				<select class="form-select" name="nativeLanguage" id="nativeLanguage" required>
+					<option selected disabled value="">Choose...</option>
+					<option>English</option>
+				</select>
+			</div>
+
+			<div class="mb-3">
+				<label for="languagePractice" class="form-label">Language to Practice</label>
+				<select class="form-select" name="languagePractice" id="languagePractice" required>
+					<option selected disabled value="">Choose...</option>
+					<option>English</option>
+				</select>
+			</div>
+		</fieldset>
+
+		<!-- Exchange Type Section -->
+		<fieldset class="mb-4 p-4 border rounded shadow-sm">
+			<legend class="w-auto px-2 fw-bold">Type of Exchange Wanted</legend>
+			<div class="form-check form-switch mb-2">
+				<input class="form-check-input" type="checkbox" id="textChatToggle" name="exchange[]" value="text" checked>
+				<label class="form-check-label" for="textChatToggle">Text Chat</label>
+			</div>
+			<div class="form-check form-switch mb-2">
+				<input class="form-check-input" type="checkbox" id="onlineToggle" name="exchange[]" value="online" checked>
+				<label class="form-check-label" for="onlineToggle">Online</label>
+			</div>
+			<div class="form-check form-switch">
+				<input class="form-check-input" type="checkbox" id="inPersonToggle" name="exchange[]" value="inperson" checked>
+				<label class="form-check-label" for="inPersonToggle">In-Person</label>
+			</div>
+		</fieldset>
+
+		<!-- Basic Info Section -->
+		<fieldset class="mb-4 p-4 border rounded shadow-sm">
+			<legend class="w-auto px-2 fw-bold">Basic Info</legend>
+
+			<div class="mb-3">
+				<label for="user_name" class="form-label">Name</label>
+				<input type="text" class="form-control" id="user_name" name="user_name" required>
+			</div>
+
+			<div class="row">
+				<div class="col-md-6 mb-3">
+					<label class="form-label">Gender</label><br>
+					<div class="form-check form-check-inline">
+						<input class="form-check-input" type="radio" name="gender" id="male" value="male" required>
+						<label class="form-check-label" for="male">Male</label>
+					</div>
+					<div class="form-check form-check-inline">
+						<input class="form-check-input" type="radio" name="gender" id="female" value="female">
+						<label class="form-check-label" for="female">Female</label>
+					</div>
+				</div>
+				<div class="col-md-6 mb-3">
+					<label for="age" class="form-label">Age</label>
+					<input type="number" class="form-control" id="age" name="age" required>
+				</div>
+			</div>
+
+			<div class="row">
+				<div class="col-md-6 mb-3">
+					<label for="country" class="form-label">Country</label>
+					<input type="text" class="form-control" id="country" name="country" required>
+				</div>
+				<div class="col-md-6 mb-3">
+					<label for="city" class="form-label">City</label>
+					<input type="text" class="form-control" id="city" name="city" required>
+				</div>
+			</div>
+
+			<div class="mb-3">
+				<label for="bio" class="form-label">Biography</label>
+				<small class="form-text text-muted d-block mb-1">Do not write your email</small>
+				<textarea class="form-control" name="bio" id="bio" rows="4" required></textarea>
+			</div>
+		</fieldset>
+
+		<!-- Readonly Info -->
+		<div class="mb-3">
+			<label for="user_id" class="form-label">User ID</label>
+			<input type="text" class="form-control" id="user_id" name="user_id" required 
+				value="<?= htmlspecialchars($user_id) ?>" readonly>
+		</div>
+
+		<div class="mb-4">
+			<label for="email" class="form-label">Email Address</label>
+			<input type="email" class="form-control" id="email" name="email" required 
+				value="<?= htmlspecialchars($email) ?>" readonly>
+		</div>
+
+		<button type="submit" class="btn btn-primary px-4">Submit</button>
+	</form>
+
+
 
 	<h2>Reset</h2>
 	<p>If you wish to reset the table press on the reset button. If this is the first time you're running this page, you MUST use reset</p>
@@ -103,26 +157,11 @@ connectToDB();
 
 	<?php
 	// The following code will be parsed as PHP
-	
-	function printResult($result)
-	{ //prints results from a select statement
-		echo "<br>Retrieved data from table demoTable:<br>";
-		echo "<table>";
-		echo "<tr><th>ID</th><th>Name</th></tr>";
-		while ($row = OCI_Fetch_Array($result, OCI_ASSOC))
-			echo "<tr><td>" . $row["ID"] . "</td><td>" . $row["NAME"] . "</td></tr>"; //or just use "echo $row[0]"
-		echo "</table>";
-	}
 
 	function handleResetRequest()
 	{
-		global $db_conn;
-		// Drop old table
-		executePlainSQL("DROP TABLE Users");
-		// Create new table
-		echo "<br> creating new table <br>";
-		executePlainSQL("CREATE TABLE Users (id int PRIMARY KEY, name char(30))");
-		oci_commit($db_conn);
+		resetUsersTable();
+		insertUsersData();
 	}
 
 	function handleInsertRequest()
@@ -140,19 +179,9 @@ connectToDB();
 		oci_commit($db_conn);
 	}
 
-	function handleCountRequest()
-	{
-		global $db_conn;
-		$result = executePlainSQL("SELECT Count(*) FROM demoTable");
-		if (($row = oci_fetch_row($result)) != false)
-			echo "<br> The number of tuples in Users: " . $row[0] . "<br>";
-	}
-
 	function handleDisplayRequest()
 	{
-		global $db_conn;
-		$result = executePlainSQL("SELECT * FROM Users");
-		printResult($result);
+		printUsers();
 	}
 
 	// HANDLE ALL POST ROUTES

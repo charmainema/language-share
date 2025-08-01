@@ -9,6 +9,8 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 
 include('includes/db-connection.php');
 include('includes/reset-tables.php');
+include('includes/create-tuples.php');
+include('includes/print-tuples.php');
 connectToDB();
 
 
