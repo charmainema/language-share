@@ -16,6 +16,7 @@ include('includes/db-connection.php');
 include('handlers/reset-tables.php');
 include('handlers/create-tuples.php');
 include('handlers/print-tuples.php');
+include('handlers/select-query.php');
 connectToDB();
 
 
@@ -37,15 +38,9 @@ connectToDB();
  * header('Content-Type: application/json');
  * echo getRequestDataByUser('U002');
  */
-function getRequestDataByUser($current_user_id) {
+function getRequestDataByUser($user_id) {
 	global $db_conn;
-	$cmdStr = 	"SELECT R.*, U.user_id as poster_id, U.name as poster_name
-				FROM Request R 
-				JOIN Post P ON R.post_id = P.post_id
-				JOIN Users U ON P.user_id = U.user_id
-				WHERE R.user_id = '" . $current_user_id . "'";
-	#echo "<p>SQL syntax $cmdStr</p>";
-	$statement = executePlainSQL($cmdStr);
+	$statement = executePlainSQL(getRequestQueryByUser($user_id));
 	$resultArray = [];
 	while ($row = oci_fetch_assoc($statement)) {
 		$row['CONTENT'] = is_object($row['CONTENT']) ? $row['CONTENT']->load() : $row['CONTENT'];

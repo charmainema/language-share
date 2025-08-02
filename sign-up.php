@@ -11,6 +11,7 @@ include('includes/db-connection.php');
 include('handlers/reset-tables.php');
 include('handlers/create-tuples.php');
 include('handlers/print-tuples.php');
+include('handlers/select-query.php');
 include('includes/alerts.php');
 connectToDB();
 
@@ -90,17 +91,13 @@ connectToDB();
 	function checkUserIDOrEmailExists()
 	{
 		global $db_conn;
-		$user_id = $_POST['user_id'];
-		$email = $_POST['email'];
-
-		$checkUser = executePlainSQL("SELECT COUNT(*) FROM Users WHERE user_id = '" . $user_id . "'");
+		$checkUser = executePlainSQL(getUserCountQueryByUserID($_POST['user_id']));
 		$rowUser = oci_fetch_row($checkUser);
 		if ($rowUser[0] > 0) {
 			showAlertAndFade('userAlertMessage', 'User ID already exists. Please choose another.', 2000, 500);
 			return true;
 		}
-
-		$checkEmail = executePlainSQL("SELECT COUNT(*) FROM Users WHERE email = '" . $email . "'");
+		$checkEmail = executePlainSQL(getUserCountQueryByEmail($_POST['email']));
 		$rowEmail = oci_fetch_row($checkEmail);
 		if ($rowEmail[0] > 0) {
 			showAlertAndFade('emailAlertMessage', 'Email already exists. Please choose another.', 2000, 500);

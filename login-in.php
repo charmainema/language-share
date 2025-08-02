@@ -11,6 +11,7 @@ include('includes/db-connection.php');
 include('handlers/reset-tables.php');
 include('handlers/create-tuples.php');
 include('handlers/print-tuples.php');
+include('handlers/select-query.php');
 include('includes/alerts.php');
 connectToDB();
 
@@ -81,7 +82,7 @@ connectToDB();
 	function handleLoginRequest()
 	{
 		global $db_conn;
-		$cmdStr = "SELECT COUNT(*) FROM Users WHERE user_id = '" . $_POST['user_id'] . "' AND email = '" . $_POST['email'] . "'";
+		$cmdStr = getUserCountQueryByUserIDAndEmail($_POST['user_id'], $_POST['email']);
 		#echo "<p>SQL syntax $cmdStr</p>";
 		$result = executePlainSQL($cmdStr);
 		if (($row = oci_fetch_row($result)) != false) {

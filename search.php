@@ -11,6 +11,7 @@ include('includes/db-connection.php');
 include('handlers/reset-tables.php');
 include('handlers/create-tuples.php');
 include('handlers/print-tuples.php');
+include('handlers/select-query.php');
 connectToDB();
 
 
@@ -66,14 +67,7 @@ function loadColumnDistinctTuples($table, $column)
 function searchPostbyLanguage($teachingLanguage, $learningLanguage) 
 {
     global $db_conn;
-    $cmdStr = "SELECT * 
-                FROM Post P
-                JOIN Users U ON P.user_id = U.user_id 
-                WHERE teaching_language = '" . $teachingLanguage . "' 
-                AND learning_language = '" . $learningLanguage . "'
-                AND status IN ('Open')";
-    #echo "<p>SQL syntax $cmdStr</p>";
-    $statement = executePlainSQL($cmdStr);
+    $statement = executePlainSQL(getPostsQueryByLanguages($teachingLanguage, $learningLanguage));
     $resultArray = [];
     while ($row = oci_fetch_assoc($statement)) {
         $row['CONTENT'] = is_object($row['CONTENT']) ? $row['CONTENT']->load() : $row['CONTENT'];
@@ -100,11 +94,7 @@ function searchPostbyLanguage($teachingLanguage, $learningLanguage)
 function getReviewsByUsers($user_id)
 {
     global $db_conn;
-    $cmdStr = "SELECT *
-                FROM Review
-                JOIN Users ON Users.user_id = Review.reviewee_id
-                WHERE reviewee_id = '" . $user_id . "'";
-    $result = executePlainSQL($cmdStr);
+    $result = executePlainSQL(getReviewQueryByReviewee($user_id));
     $resultArray = [];
     while ($row = oci_fetch_assoc($result)) {
         $row['REVIEW_COMMENT'] = is_object($row['REVIEW_COMMENT']) ? $row['REVIEW_COMMENT']->load() : $row['REVIEW_COMMENT'];
