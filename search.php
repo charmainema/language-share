@@ -21,32 +21,21 @@ connectToDB();
  * @param string $column The name of the column to select distinct values from.
  * @return string JSON-encoded array of distinct column values.
  * Example usage:
- * echo loadColumnTupleJSON('POST', 'TEACHING_LANGUAGE');
+ * echo loadColumnTuple('POST', 'TEACHING_LANGUAGE');
  */
-function loadColumnTupleJSON($table, $column) 
+function loadColumnDistinctTuples($table, $column) 
 {
     global $db_conn;
     $cmdStr = "SELECT DISTINCT $column FROM $table";
     $statement = oci_parse($db_conn, $cmdStr);
 	oci_execute($statement);
 
-    $languages = [];
+    $values = [];
     while ($row = oci_fetch_assoc($statement)) {
         if (!empty($row[$column]))
-            $languages[] = $row[$column];
+            $values[] = $row[$column];
     }
-    return printColumnTuplesFromJSON(json_encode($languages, JSON_UNESCAPED_UNICODE));
-}
-
-function printColumnTuplesFromJSON($jsonStr) 
-{
-    $requests = json_decode($jsonStr, true);
-    if (!$requests) {
-        echo "No requests found or invalid JSON.";
-        return;
-    }
-    foreach ($requests as $lang)
-        echo "<div>Teaching Language: " . htmlspecialchars($lang) . "</div><hr>";
+    return $values;
 }
 
 /**
@@ -140,18 +129,30 @@ function getReviewsByUsers($user_id)
     <!-- Search Form -->
     <div class="container my-4">
         <form class="row g-3" method="GET" action="index.php">
-            <div class="col-md-3">
+            <?php
+            
+            echo '<div class="col-md-3">
                 <label class="form-label">Native Language</label>
                 <select class="form-select" name="native_language">
-                <option selected disabled>Select...</option>
-                </select>
+                <option selected disabled>Select...</option>';
+                $languages = loadColumnDistinctTuples('POST', 'TEACHING_LANGUAGE');
+                foreach ($languages as $lang) {
+                    echo '<option value="' . htmlspecialchars($lang) . '">' . htmlspecialchars($lang) . '</option>';
+                }
+                echo '</select>
             </div>
             <div class="col-md-3">
                 <label class="form-label">Target Language</label>
                 <select class="form-select" name="target_language">
-                <option selected disabled>Select...</option>
-                </select>
+                <option selected disabled>Select...</option>';
+                $languages = loadColumnDistinctTuples('POST', 'LEARNING_LANGUAGE');
+                foreach ($languages as $lang) {
+                    echo '<option value="' . htmlspecialchars($lang) . '">' . htmlspecialchars($lang) . '</option>';
+                }
+                echo '</select>
             </div>
+            ';
+            ?>
             <div class="col-md-3 align-self-end">
                 <button type="submit" class="btn btn-primary w-100">Search Partner</button>
             </div>
