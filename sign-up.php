@@ -106,7 +106,7 @@ connectToDB();
 		return false;
 	}
 
-	function handleInsertRequest()
+	function handlePendingSignup()
 	{
 		global $db_conn;
 		//Getting the values from user and insert data into the table
@@ -143,7 +143,7 @@ connectToDB();
 			if (array_key_exists('resetTablesRequest', $_POST))
 				handleResetRequest();
 			else if (array_key_exists('insertSubmit', $_POST))
-				handleInsertRequest();
+				handlePendingSignup();
 			disconnectFromDB();
 		}
 	}
