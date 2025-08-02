@@ -166,30 +166,39 @@ function getReviewsByUsers($user_id)
         echo '<ul class="list-group">';
         foreach ($posts as $post) {
             echo '<li class="list-group-item">
-                    <div class="row">
-                        <div class="col-md-9">
-                            <strong>Name:</strong> ' . $post['NAME'] . '<br>
-                            <strong>Age:</strong> ' . $post['AGE'] . '<br>
-                            <strong>Gender:</strong> ' . $post['GENDER'] . '<br>
-                            <strong>From At:</strong> ' . $post['CITY'] . ' ' . $post['COUNTRY'] . '<br>
-                            <strong>Availability:</strong> ' . $post['AVAILABILITY'] . '<br>
-                            <strong>Content:</strong> ' . $post['CONTENT'] . '<br>
+                    <div class="row align-items-center g-0">
+                        <div class="col-md-2 text-start d-flex flex-column align-items-start">
+                            <img src="https://www.gravatar.com/avatar/?d=mp&s=100" class="rounded-circle mb-2" alt="default avatar" style="width: 80px; height: 80px;">
+                            <a href="#" class="btn btn-sm btn-outline-primary mb-2 w-75">Send Request</a>
+                            <a href="#" class="btn btn-sm btn-outline-secondary w-75">View Reviews</a>
                         </div>
-                        <div class="col-md-3 text-end">
-                            <a href="#" class="btn btn-sm btn-outline-primary mb-2 w-100">Send Request</a>
-                            <a href="#" class="btn btn-sm btn-outline-secondary w-100">View Reviews</a>
+
+                        <div class="col-md-3">
+                            <div><strong>Name:</strong> ' . htmlspecialchars($post['NAME']) . '</div>
+                            <div><strong>Age:</strong> ' . htmlspecialchars($post['AGE']) . ' &nbsp;&nbsp; <strong>Gender:</strong> ' . htmlspecialchars($post['GENDER']) . '</div>
+                            <div class="mb-2"><strong>From:</strong> ' . htmlspecialchars($post['CITY']) . ', ' . htmlspecialchars($post['COUNTRY']) . '</div>
+                            <div class="mb-2"><strong>Availability:</strong> ' . htmlspecialchars($post['AVAILABILITY']) . '</div>
+                        </div>
+
+                        <div class="col-md-7">
+                            <div><strong>Content:</strong> ' . htmlspecialchars($post['CONTENT']) . '</div>
+                            <hr>
+                            <div><strong>Biography:</strong></div>
+                            <p>' . nl2br(htmlspecialchars($post['BIO'])) . '</p>
                         </div>
                     </div>
-                  </li>';
+                </li>';
         }
         echo '</ul>';
         ?>
     </div>
 
+
+
         
     <!-- Matching Results Placeholder -->
     <div class="container mb-5">
-        <h4 class="mb-3">Matching Partners</h4>
+        <h4 class="mb-3"> </h4>
         <?php
         /*
         $reviews = getReviewsByUsers("U001");
