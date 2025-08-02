@@ -18,6 +18,7 @@ session_start();
           <li><a href="request.php" class="nav-link px-2 text-white">Request</a></li>
           <li><a href="session.php" class="nav-link px-2 text-white">Session</a></li>
           <li><a href="quiz.php" class="nav-link px-2 text-white">Quiz</a></li>
+          <li><a href="review.php" class="nav-link px-2 text-white">Review</a></li>
           <li><a href="registration.php" class="nav-link px-2 text-white">Registration</a></li>
         </ul>
 
@@ -55,6 +56,7 @@ session_start();
           <li><a href="request.php" class="nav-link px-2 text-white">Request</a></li>
           <li><a href="session.php" class="nav-link px-2 text-white">Session</a></li>
           <li><a href="quiz.php" class="nav-link px-2 text-white">Quiz</a></li>
+          <li><a href="review.php" class="nav-link px-2 text-white">Review</a></li>
           <li><a href="registration.php" class="nav-link px-2 text-white">Registration</a></li>
         </ul>
 
