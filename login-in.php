@@ -7,13 +7,13 @@ $db_conn = NULL;	// login credentials are used in connectToDB()
 $success = true;	// keep track of errors so page redirects only if there are no errors
 $show_debug_alert_messages = False; // show which methods are being triggered (see debugAlertMessage())
 
-
 include('includes/db-connection.php');
-include('includes/reset-tables.php');
-include('includes/create-tuples.php');
-include('includes/print-tuples.php');
+include('handlers/reset-tables.php');
+include('handlers/create-tuples.php');
+include('handlers/print-tuples.php');
 include('includes/alerts.php');
 connectToDB();
+
 
 // The next tag tells the web server to stop parsing the text as PHP. Use the
 // pair of tags wherever the content switches to PHP
