@@ -119,9 +119,10 @@ connectToDB();
 		);
 		$alltuples = array($tuple);
 		if (!checkUserIDOrEmailExists()) {
-			session_start();
-			$_SESSION['user_id'] = $_POST['user_id'];
-			$_SESSION['email'] = $_POST['email'];
+			if (session_status() === PHP_SESSION_NONE)
+				session_start();
+			$_SESSION['pending_user_id'] = $_POST['user_id'];
+			$_SESSION['pending_email'] = $_POST['email'];
 			echo '<div class="alert alert-success d-flex align-items-center fixed-top w-100 justify-content-center" role="alert">';
 			echo '<div class="spinner-border text-success me-2" role="status" aria-hidden="true"></div>';
 			echo '<div>User ID and Email are available. Please continue to the next step to complete your registration.</div>';

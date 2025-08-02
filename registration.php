@@ -5,9 +5,8 @@ error_reporting(E_ALL);
 
 // parameters
 session_start();
-$user_id = $_SESSION['user_id'] ?? '';
-$email = $_SESSION['email'] ?? '';
-$error = $_SESSION['error'] ?? '';
+$user_id = $_SESSION['pending_user_id'] ?? '';
+$email = $_SESSION['pending_email'] ?? '';
 
 $db_conn = NULL;	// login credentials are used in connectToDB()
 $success = true;	// keep track of errors so page redirects only if there are no errors
