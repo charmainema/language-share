@@ -16,6 +16,7 @@ include('includes/db-connection.php');
 include('handlers/reset-tables.php');
 include('handlers/create-tuples.php');
 include('handlers/print-tuples.php');
+include('handlers/insert-query.php');
 connectToDB();
 
 
@@ -158,19 +159,6 @@ connectToDB();
 		insertUsersData();
 	}
 
-	function handleInsertRequest()
-	{
-		global $db_conn;
-		//Getting the values from user and insert data into the table
-		$tuple = array(
-			":bind1" => $_POST['insNo'],
-			":bind2" => $_POST['insName']
-		);
-		$alltuples = array($tuple);
-		executeBoundSQL("insert into Users values (:bind1, :bind2)", $alltuples);
-		oci_commit($db_conn);
-	}
-
 	function handleDisplayRequest()
 	{
 		printUsers();
@@ -178,7 +166,6 @@ connectToDB();
 
 	function handleProfileSubmission()
 	{
-		global $db_conn;
 		$tuple = array(
 			":bind1" => $_POST['user_id'],
 			":bind2" => $_POST['user_name'],
@@ -190,12 +177,8 @@ connectToDB();
 			":bind8" => $_POST['bio']
 		);
 		$alltuples = array($tuple);
-
 		try{
-			executeBoundSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio)
-						VALUES (:bind1, :bind2, :bind3, :bind4, :bind5, :bind6, :bind7, :bind8)
-						", $alltuples);
-			oci_commit($db_conn);
+			insertUser($alltuples);
 			echo '<div class="alert alert-success d-flex align-items-center fixed-top w-100 justify-content-center" role="alert">';
 			echo '<div class="spinner-border text-success me-2" role="status" aria-hidden="true"></div>';
 			echo '<div>Registration successful! You will be redirected to the homepage in 5 seconds.</div>';
