@@ -26,7 +26,7 @@ connectToDB();
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </head>
 
-<body class="bg-body-tertiary py-4">
+<body>
 	<?php include 'includes/header.php'; ?>
 
     <main class="d-flex flex-column justify-content-center align-items-center" style="min-height: 60vh;">

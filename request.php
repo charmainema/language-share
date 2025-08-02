@@ -52,27 +52,6 @@ function getRequestDataByUser($current_user_id) {
 	return $resultArray;
 }
 
-function printRequestsFromJSON($jsonStr) {
-    $requests = json_decode($jsonStr, true);
-    if (!$requests) {
-        echo "No requests found or invalid JSON.";
-        return;
-    }
-    foreach ($requests as $req) {
-        echo "<div>";
-        echo "Request ID: " . htmlspecialchars($req['REQUEST_ID']) . "<br>";
-		echo "User ID: " . htmlspecialchars($req['USER_ID']) . "<br>";
-		echo "Post ID: " . htmlspecialchars($req['POST_ID']) . "<br>";
-		echo "Poster ID: " . htmlspecialchars($req['POSTER_ID']) . "<br>";
-		echo "Poster Name: " . htmlspecialchars($req['POSTER_NAME']) . "<br>";
-		echo "Content: " . htmlspecialchars($req['CONTENT']) . "<br>";
-		echo "Availability: " . htmlspecialchars($req['AVAILABILITY']) . "<br>";
-		echo "Status: " . htmlspecialchars($req['STATUS']) . "<br>";
-		echo "Requested At: " . htmlspecialchars($req['REQUESTED_AT']) . "<br>";
-        echo "</div><hr>";
-    }
-}
-
 
 // The next tag tells the web server to stop parsing the text as PHP. Use the
 // pair of tags wherever the content switches to PHP

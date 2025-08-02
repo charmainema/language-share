@@ -29,7 +29,6 @@ function loadColumnDistinctTuples($table, $column)
     $cmdStr = "SELECT DISTINCT $column FROM $table";
     $statement = oci_parse($db_conn, $cmdStr);
 	oci_execute($statement);
-
     $values = [];
     while ($row = oci_fetch_assoc($statement)) {
         if (!empty($row[$column]))
