@@ -2,7 +2,7 @@
 if (session_status() === PHP_SESSION_NONE)
     session_start();
 ?>
-<?php if (isset($_SESSION['user_id'])): ?>
+<?php if (isset($_SESSION['logged_in_user_id'])): ?>
 
   <header class="p-3 text-bg-dark">
     <div class="container">
