@@ -55,6 +55,49 @@ function insertRequestData()
 	oci_commit($db_conn);
 }
 
+function insertReviewData()
+{
+	global $db_conn;
+    $reviews = [
+        // U001
+        ["EP004", "U001", "2025-07-20", 5, "Very friendly and easy to talk to."],
+        ["EP005", "U001", "2025-07-18", 3, "It was okay, but could be more prepared."],
+        ["EP006", "U001", "2025-07-15", 4, "Solid conversation, a bit quiet."],
+        ["EP007", "U001", "2025-07-10", 5, "Loved chatting with them!"],
+        // U002
+        ["EP008", "U002", "2025-07-22", 4, "Helpful with my pronunciation."],
+        ["EP009", "U002", "2025-07-21", 5, "Super patient and encouraging."],
+        ["EP010", "U002", "2025-07-19", 3, "Sometimes distracted but nice overall."],
+        ["EP011", "U002", "2025-07-14", 5, "Best partner I’ve had!"],
+        // U003
+        ["EP012", "U003", "2025-07-22", 2, "Didn’t really engage much."],
+        ["EP013", "U003", "2025-07-20", 3, "Average experience."],
+        ["EP014", "U003", "2025-07-19", 4, "Better than last time!"],
+        ["EP015", "U003", "2025-07-18", 5, "Surprisingly fun conversation."],
+        // U004
+        ["EP016", "U004", "2025-07-23", 1, "Did not show up again."],
+        ["EP017", "U004", "2025-07-22", 3, "Better than before, but not great."],
+        ["EP018", "U004", "2025-07-20", 4, "Finally on time, and helpful."],
+        ["EP019", "U004", "2025-07-19", 2, "Didn’t listen much."],
+        // U005
+        ["EP020", "U005", "2025-07-22", 5, "Always a pleasure!"],
+        ["EP021", "U005", "2025-07-21", 4, "Very understanding and kind."],
+        ["EP022", "U005", "2025-07-20", 5, "Fantastic and fun partner."],
+        ["EP023", "U005", "2025-07-18", 5, "One of the best conversations I’ve had."],
+    ];
+    foreach ($reviews as $r) {
+        // Escape single quotes in comments
+        $escapedComment = str_replace("'", "''", $r[4]);
+
+        $sql = "INSERT INTO Review (pair_id, reviewee_id, reviewed_at, rating, review_comment) VALUES (
+            '{$r[0]}', '{$r[1]}', DATE '{$r[2]}', {$r[3]}, '{$escapedComment}')";
+        executePlainSQL($sql);
+    }
+    oci_commit($db_conn);
+    echo "<br>Inserted sample Review records<br>";
+}
+
+
 
 function insertTextSessionData() {
 	global $db_conn;

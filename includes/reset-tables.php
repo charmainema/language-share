@@ -24,6 +24,23 @@ function resetTable($table) {
 	}
 }
 
+function resetUsersTable() {
+    global $db_conn;
+	$table = "USERS";
+	resetTable($table);
+	executePlainSQL("CREATE TABLE Users (user_id varchar (10) PRIMARY KEY,
+                                        name varchar (40) NULL,
+                                        email varchar (40) NULL,
+                                        country varchar (40) NULL,
+                                        city varchar (40) NULL,
+                                        age int NULL,
+                                        gender char (1) NULL,
+                                        bio clob NULL 
+                                        )");
+	echo "<br>$table Table created successfully.<br>";
+    oci_commit($db_conn);
+}
+
 function resetRequestTable() {
 	global $db_conn;
 	$table = "REQUEST";
@@ -60,19 +77,18 @@ function resetPostTable() {
     oci_commit($db_conn);
 }
 
-function resetUsersTable() {
-    global $db_conn;
-	$table = "USERS";
+
+function resetReviewTable() {
+	global $db_conn;
+	$table = "REVIEW";
 	resetTable($table);
-	executePlainSQL("CREATE TABLE Users (user_id varchar (10) PRIMARY KEY,
-                                        name varchar (40) NULL,
-                                        email varchar (40) NULL,
-                                        country varchar (40) NULL,
-                                        city varchar (40) NULL,
-                                        age int NULL,
-                                        gender char (1) NULL,
-                                        bio clob NULL 
-                                        )");
+	executePlainSQL("CREATE TABLE Review (
+        pair_id varchar(20),
+        reviewee_id varchar(10) NULL,
+        reviewed_at date NULL,
+		rating INT DEFAULT 3 CHECK(rating >= 0 AND rating <=5),
+        review_comment clob
+    )");
 	echo "<br>$table Table created successfully.<br>";
     oci_commit($db_conn);
 }

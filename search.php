@@ -23,7 +23,8 @@ connectToDB();
  * Example usage:
  * echo loadColumnTupleJSON('POST', 'TEACHING_LANGUAGE');
  */
-function loadColumnTupleJSON($table, $column) {
+function loadColumnTupleJSON($table, $column) 
+{
     global $db_conn;
     $cmdStr = "SELECT DISTINCT $column FROM $table";
     $statement = oci_parse($db_conn, $cmdStr);
@@ -37,7 +38,8 @@ function loadColumnTupleJSON($table, $column) {
     return printColumnTuplesFromJSON(json_encode($languages, JSON_UNESCAPED_UNICODE));
 }
 
-function printColumnTuplesFromJSON($jsonStr) {
+function printColumnTuplesFromJSON($jsonStr) 
+{
     $requests = json_decode($jsonStr, true);
     if (!$requests) {
         echo "No requests found or invalid JSON.";
@@ -72,7 +74,8 @@ function printColumnTuplesFromJSON($jsonStr) {
  * Example usage:
  * $json = searchPostbyLanguage("English", "Spanish");
  */
-function searchPostbyLanguage($teachingLanguage, $learningLanguage) {
+function searchPostbyLanguage($teachingLanguage, $learningLanguage) 
+{
     global $db_conn;
     $cmdStr = "SELECT * 
                 FROM Post P
@@ -80,7 +83,7 @@ function searchPostbyLanguage($teachingLanguage, $learningLanguage) {
                 WHERE teaching_language = '" . $teachingLanguage . "' 
                 AND learning_language = '" . $learningLanguage . "'
                 AND status IN ('Open')";
-    echo "<p>SQL syntax $cmdStr</p>";
+    #echo "<p>SQL syntax $cmdStr</p>";
     $statement = oci_parse($db_conn, $cmdStr);
     oci_execute($statement);
 
@@ -89,14 +92,15 @@ function searchPostbyLanguage($teachingLanguage, $learningLanguage) {
         if (is_object($row['CONTENT']))         $row['CONTENT'] = $row['CONTENT']->load();
         if (is_object($row['AVAILABILITY']))    $row['AVAILABILITY'] = $row['AVAILABILITY']->load();
         if (is_object($row['BIO']))             $row['BIO'] = $row['BIO']->load();
-        echo "<p>tuple：</p><pre>" . print_r($row, true) . "</pre>";
+        #echo "<p>tuple：</p><pre>" . print_r($row, true) . "</pre>";
         $resultArray[] = $row;
     }
     oci_commit($db_conn);
 	return $jsonStr = json_encode($resultArray, JSON_UNESCAPED_UNICODE);
 }
 
-function printPostFromJSON($jsonStr) {
+function printPostFromJSON($jsonStr) 
+{
     $requests = json_decode($jsonStr, true);
     if (!$requests) {
         echo "No requests found or invalid JSON.";
@@ -120,6 +124,53 @@ function printPostFromJSON($jsonStr) {
 		echo "Created At: " . htmlspecialchars($req['CREATED_AT']) . "<br>";
 		echo "Accepted At: " . htmlspecialchars($req['ACCEPTED_AT'] ?? '') . "<br>";
 		echo "Status: " . htmlspecialchars($req['STATUS']) . "<br>";
+        echo "</div><hr>";
+    }
+}
+
+
+/**
+ * Retrieves all reviews for a specified user (reviewee),
+ * and returns the results as a JSON-encoded string.
+ * @param string $user_id The user_id of the reviewee whose reviews are being fetched.
+ * @return string JSON-encoded array of review records. Each record is an associative array:
+ * - PAIR_ID        the review pair ID,
+ * - REVIEWEE_ID    the user ID being reviewed,
+ * - REVIEWED_AT    the date of the review (string format),
+ * - RATING         the rating as an integer,
+ * - REVIEW_COMMENT the review comment as a string
+ * @throws Exception If the database query fails or connection issues occur (depending on executePlainSQL implementation).
+ */
+function getReviewsByUsers($user_id)
+{
+    global $db_conn;
+    $cmdStr = "SELECT * FROM Review WHERE reviewee_id = '" . $user_id . "'";
+    $result = executePlainSQL($cmdStr);
+
+    $resultArray = [];
+    while ($row = oci_fetch_assoc($result)) {
+        if (is_object($row['REVIEW_COMMENT']))
+            $row['REVIEW_COMMENT'] = $row['REVIEW_COMMENT']->load();
+        $resultArray[] = $row;
+    }
+    oci_commit($db_conn);
+    return $jsonStr = json_encode($resultArray, JSON_UNESCAPED_UNICODE);
+}
+
+function printReviewFromJSON($jsonStr)
+{
+    $reviews = json_decode($jsonStr, true);
+    if (!$reviews) {
+        echo "No reviews found or invalid JSON.";
+        return;
+    }
+    foreach ($reviews as $req) {
+        echo "<div>";
+        echo "Pair ID: " . htmlspecialchars($req['PAIR_ID']) . "<br>";
+		echo "Reviewee ID: " . htmlspecialchars($req['REVIEWEE_ID']) . "<br>";
+        echo "Reviewed At: " . htmlspecialchars($req['REVIEWED_AT']) . "<br>";
+        echo "Rating: " . htmlspecialchars($req['RATING']) . "<br>";
+        echo "Comment: " . htmlspecialchars($req['REVIEW_COMMENT']) . "<br>";
         echo "</div><hr>";
     }
 }

@@ -135,8 +135,6 @@ connectToDB();
 		<button type="submit" class="btn btn-primary px-4" name="submit_profile">Submit</button>
 	</form>
 
-
-
 	<h2>Reset</h2>
 	<p>If you wish to reset the table press on the reset button. If this is the first time you're running this page, you MUST use reset</p>
 
@@ -147,7 +145,6 @@ connectToDB();
 	</form>
 
 	<hr />
-
 	<h2>Display Tuples in Users</h2>
 	<form method="GET" action="registration.php">
 		<input type="hidden" id="displayTuplesRequest" name="displayTuplesRequest">
@@ -172,9 +169,7 @@ connectToDB();
 			":bind1" => $_POST['insNo'],
 			":bind2" => $_POST['insName']
 		);
-		$alltuples = array(
-			$tuple
-		);
+		$alltuples = array($tuple);
 		executeBoundSQL("insert into Users values (:bind1, :bind2)", $alltuples);
 		oci_commit($db_conn);
 	}
