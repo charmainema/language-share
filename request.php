@@ -41,18 +41,15 @@ function getRequestDataByUser($current_user_id) {
 				JOIN Users U ON P.user_id = U.user_id
 				WHERE R.user_id = '" . $current_user_id . "'";
 	#echo "<p>SQL syntax $cmdStr</p>";
-	$statement = oci_parse($db_conn, $cmdStr);
-	oci_execute($statement);
-
+	$statement = executePlainSQL($cmdStr);
 	$resultArray = [];
 	while ($row = oci_fetch_assoc($statement)) {
-		if (is_object($row['CONTENT']))			$row['CONTENT'] = $row['CONTENT']->load();
-		if (is_object($row['AVAILABILITY']))	$row['AVAILABILITY'] = $row['AVAILABILITY']->load();
+		$row['CONTENT'] = is_object($row['CONTENT']) ? $row['CONTENT']->load() : $row['CONTENT'];
+		$row['AVAILABILITY'] = is_object($row['AVAILABILITY']) ? $row['AVAILABILITY']->load() : $row['AVAILABILITY'];
 		#echo "<p>tuple：</p><pre>" . print_r($row, true) . "</pre>";
 		$resultArray[] = $row;
 	}
-	oci_commit($db_conn);
-	return $jsonStr = json_encode($resultArray, JSON_UNESCAPED_UNICODE);
+	return $resultArray;
 }
 
 function printRequestsFromJSON($jsonStr) {
@@ -170,23 +167,25 @@ function printRequestsFromJSON($jsonStr) {
                 <!-- handle dynamic loading of received requests -->
                 <!-- TODO: add language and request date -->
                 <?php
-                    $requests = json_decode(getRequestDataByUser("U001"));
-                    foreach ($requests as $request) {
-                        echo "<div class=\"col-md-6\">
-                                <div class=\"card mb-3\">
-                                    <div class=\"card-body\">
-                                        <h5 class=\"card-title\">Request from $request->POSTER_NAME</h5>
-                                        <p class=\"card-text\">$request->CONTENT</p>
-                                        <p><strong>Language:</strong> TODO </p>
-                                        <p><strong>Availability:</strong> $request->AVAILABILITY</p>
-                                        <button class=\"btn btn-success btn-sm me-2\">Approve</button>
-                                        <button class=\"btn btn-danger btn-sm\">Decline</button>
-                                        <p class=\"text-muted mt-2\">Requested on TODO</p>
-                                    </div>
-                                </div>
-                            </div>";
-                    }
-                ?>
+				$requests = getRequestDataByUser("U001");
+				foreach ($requests as $request) {
+					$poster      = htmlspecialchars($request['POSTER_NAME']);
+					$content     = htmlspecialchars($request['CONTENT']);
+					$availability = htmlspecialchars($request['AVAILABILITY']);
+					echo '
+					<div class="col-md-6">
+						<div class="card mb-3">
+							<div class="card-body">
+								<h5 class="card-title">Request from ' . $poster . '</h5>
+								<p class="card-text">' . $content . '</p>
+								<p><strong>Availability:</strong> ' . $availability . '</p>
+								<button class="btn btn-success btn-sm me-2">Approve</button>
+								<button class="btn btn-danger btn-sm">Decline</button>
+							</div>
+						</div>
+					</div>';
+				}
+				?>
 			</div>
 		</div>
   	</div>
