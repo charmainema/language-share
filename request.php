@@ -3,6 +3,10 @@ ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
+// parameters
+session_start();
+$logged_in_user_id = $_SESSION['logged_in_user_id'] ?? '';
+
 $db_conn = NULL;	// login credentials are used in connectToDB()
 $success = true;	// keep track of errors so page redirects only if there are no errors
 $show_debug_alert_messages = False; // show which methods are being triggered (see debugAlertMessage())
@@ -146,7 +150,7 @@ function getRequestDataByUser($current_user_id) {
                 <!-- handle dynamic loading of received requests -->
                 <!-- TODO: add language and request date -->
                 <?php
-				$requests = getRequestDataByUser("U001");
+				$requests = getRequestDataByUser($logged_in_user_id);
 				foreach ($requests as $request) {
 					$poster      = htmlspecialchars($request['POSTER_NAME']);
 					$content     = htmlspecialchars($request['CONTENT']);
