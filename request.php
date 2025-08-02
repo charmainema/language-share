@@ -140,6 +140,7 @@ function printRequestsFromJSON($jsonStr) {
 
 		<!-- Received Requests Tab -->
 		<div class="tab-pane fade" id="received" role="tabpanel" aria-labelledby="received-tab">
+            <h3>Pending Requests:</h3><br>
 			<div class="row">
 				<div class="col-md-6">
 					<div class="card mb-3">
@@ -165,6 +166,27 @@ function printRequestsFromJSON($jsonStr) {
 						</div>
 					</div>
 				</div>
+
+                <!-- handle dynamic loading of received requests -->
+                <!-- TODO: add language and request date -->
+                <?php
+                    $requests = json_decode(getRequestDataByUser("U001"));
+                    foreach ($requests as $request) {
+                        echo "<div class=\"col-md-6\">
+                                <div class=\"card mb-3\">
+                                    <div class=\"card-body\">
+                                        <h5 class=\"card-title\">Request from $request->POSTER_NAME</h5>
+                                        <p class=\"card-text\">$request->CONTENT</p>
+                                        <p><strong>Language:</strong> TODO </p>
+                                        <p><strong>Availability:</strong> $request->AVAILABILITY</p>
+                                        <button class=\"btn btn-success btn-sm me-2\">Approve</button>
+                                        <button class=\"btn btn-danger btn-sm\">Decline</button>
+                                        <p class=\"text-muted mt-2\">Requested on TODO</p>
+                                    </div>
+                                </div>
+                            </div>";
+                    }
+                ?>
 			</div>
 		</div>
   	</div>
