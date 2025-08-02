@@ -199,74 +199,9 @@ function getRequestDataByUser($user_id) {
 
 	function handleDisplayRequest()
 	{
-		global $db_conn;
-		$result = executePlainSQL("SELECT * FROM Request");
-		printResult($result);
-		displayPost();
-		displayUsers();
-	}
-
-	function printResult($result)
-	{ // Prints results from SELECT * FROM Request
-		echo "<br>Retrieved data from table Request:<br>";
-		echo "<table border='1'>";
-		echo "<tr>
-				<th>Request ID</th>
-				<th>User ID</th>
-				<th>Post ID</th>
-				<th>Content</th>
-				<th>Availability</th>
-				<th>Status</th>
-				<th>Requested At</th>
-			</tr>";
-		while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
-			echo "<tr>";
-			echo "<td>" . htmlspecialchars($row["REQUEST_ID"]) . "</td>";
-			echo "<td>" . htmlspecialchars($row["USER_ID"]) . "</td>";
-			echo "<td>" . htmlspecialchars($row["POST_ID"]) . "</td>";
-			$content = is_object($row["CONTENT"]) ? $row["CONTENT"]->load() : $row["CONTENT"];
-			$availability = is_object($row["AVAILABILITY"]) ? $row["AVAILABILITY"]->load() : $row["AVAILABILITY"];
-			echo "<td>" . htmlspecialchars($content) . "</td>";
-			echo "<td>" . htmlspecialchars($availability) . "</td>";
-			echo "<td>" . htmlspecialchars($row["STATUS"]) . "</td>";
-			echo "<td>" . htmlspecialchars($row["REQUESTED_AT"]) . "</td>";
-			echo "</tr>";
-		}
-		echo "</table>";
-	}
-
-	function displayPost()
-	{
-		global $db_conn;
-		$result = executePlainSQL("SELECT * FROM Post");
-		printPostResult($result);
-	}
-
-	function printPostResult($result)
-	{ //prints results from a select statement
-		echo "<br>Retrieved data from table Post:<br>";
-		echo "<table>";
-		echo "<tr><th>POST_ID</th><th>USER_ID</th></tr>";
-		while ($row = OCI_Fetch_Array($result, OCI_ASSOC))
-			echo "<tr><td>" . $row["POST_ID"] . "</td><td>" . $row["USER_ID"] . "</td></tr>"; //or just use "echo $row[0]"
-		echo "</table>";
-	}
-
-	function displayUsers()
-	{
-		global $db_conn;
-		$result = executePlainSQL("SELECT * FROM Users");
-		printUsersResult($result);
-	}
-
-	function printUsersResult($result)
-	{ //prints results from a select statement
-		echo "<br>Retrieved data from table Users:<br>";
-		echo "<table>";
-		echo "<tr><th>ID</th><th>Name</th></tr>";
-		while ($row = OCI_Fetch_Array($result, OCI_ASSOC))
-			echo "<tr><td>" . $row["USER_ID"] . "</td><td>" . $row["NAME"] . "</td></tr>"; //or just use "echo $row[0]"
-		echo "</table>";
+		printRequest();
+		printPost();
+		printUsers();
 	}
 
 	// HANDLE ALL POST ROUTES
