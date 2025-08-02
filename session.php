@@ -22,6 +22,7 @@ connectToDB();
 <head>
 	<title>Language Exchange</title>
 	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="style/session.css" rel="stylesheet">
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </head>
 
@@ -114,6 +115,16 @@ connectToDB();
 					<p><strong>City:</strong> <span id="partnerCity"></span></p>
 					<p><strong>Availability:</strong> <span id="partnerAvailability"></span></p>
 					<p><strong>Time Zone:</strong> <span id="partnerTimezone"></span></p>
+                    <p>Session Type:<span id="partnerTimezone"></span></p>
+                    <div class="radio-list">
+                        <input type="radio" id="in-person" name="session-type" value="in-person">
+                        <label for="in-person">In-Person</label>
+                        <input type="radio" id="online" name="session-type" value="online">
+                        <label for="online">Online</label>
+                        <input type="radio" id="text" name="session-type" value="text">
+                        <label for="text">Text</label>
+                    </div>
+
 
 					<div class="mb-3">
 						<label for="sessionDatetime" class="form-label">Session Date & Time</label>
