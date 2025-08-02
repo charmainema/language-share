@@ -16,6 +16,19 @@ function insertUsersData()
 	oci_commit($db_conn);
 }
 
+function insertPracticeModeData()
+{
+	global $db_conn;
+	executePlainSQL("INSERT INTO PracticeMode (mode_name, mode_description) VALUES
+		('Text', 'Exchange messages through text chat, such as using messaging apps or email.')");
+	executePlainSQL("INSERT INTO PracticeMode (mode_name, mode_description) VALUES
+		('Online', 'Practice speaking and listening through video or voice calls over the internet.')");
+	executePlainSQL("INSERT INTO PracticeMode (mode_name, mode_description) VALUES
+		('In-Person', 'Meet face-to-face for language exchange in a physical location.')");
+	oci_commit($db_conn);
+}
+
+
 function insertPostData()
 {
 	global $db_conn;

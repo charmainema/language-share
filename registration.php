@@ -156,17 +156,22 @@ connectToDB();
 	function handleResetRequest()
 	{
 		resetUsersTable();
+		resetPracticeModeTable();
+		resetPreferredPracticeModeTable();
 		insertUsersData();
+		insertPracticeModeData();
 	}
 
 	function handleDisplayRequest()
 	{
 		printUsers();
+		printPracticeMode();
+		printPreferredPracticeMode();
 	}
 
 	function handleProfileSubmission()
 	{
-		$tuple = array(
+		$userTuple = array(
 			":bind1" => $_POST['user_id'],
 			":bind2" => $_POST['user_name'],
 			":bind3" => $_POST['email'],
@@ -176,14 +181,25 @@ connectToDB();
 			":bind7" => $_POST['gender'],
 			":bind8" => $_POST['bio']
 		);
-		$alltuples = array($tuple);
+		$userTuples = array($userTuple);
+
+		$modeTuples = array();
+		$selectedMode = $_POST['exchange'] ?? [];
+		foreach ($selectedMode as $mode) {
+			$modeTuples[] = array(
+				":bind1" => $_POST['user_id'],
+				":bind2" => $mode
+			);
+		}
+
 		try{
-			insertUser($alltuples);
+			insertUser($userTuples);
+			insertPreferredPracticeMode($modeTuples);
 			echo '<div class="alert alert-success d-flex align-items-center fixed-top w-100 justify-content-center" role="alert">';
 			echo '<div class="spinner-border text-success me-2" role="status" aria-hidden="true"></div>';
 			echo '<div>Registration successful! You will be redirected to the homepage in 5 seconds.</div>';
 			echo '</div>';
-			echo "<script> setTimeout(function() {window.location.href = 'index.php';}, 5000);  // Redirect after 3 seconds</script>";
+			#echo "<script> setTimeout(function() {window.location.href = 'index.php';}, 5000);  // Redirect after 3 seconds</script>";
 		} catch (Exception $e) {
 			echo "<p>Error: " . htmlspecialchars($e->getMessage()) . "</p>";
 		}

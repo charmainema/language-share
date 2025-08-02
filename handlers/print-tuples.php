@@ -21,6 +21,46 @@ function printUsers()
 	echo "</table>";
 }
 
+function printPracticeMode()
+{
+	global $db_conn;
+	$table = 'PracticeMode';
+	$result = executePlainSQL("SELECT * FROM $table");
+	echo "<br>Retrieved data from table $table:<br>";
+	echo "<table>";
+	echo "<tr><th>Mode_Name</th><th>Mode_Description</th></tr>";
+	while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
+		echo "<tr>";
+		foreach ($row as $value) {
+			if (is_object($value)) 
+				$value = $value->load();
+			echo "<td>" . htmlspecialchars($value) . "</td>";
+		}
+		echo "</tr>";
+	}
+	echo "</table>";
+}
+
+function printPreferredPracticeMode()
+{
+	global $db_conn;
+	$table = 'PreferredPracticeMode';
+	$result = executePlainSQL("SELECT * FROM $table");
+	echo "<br>Retrieved data from table $table:<br>";
+	echo "<table>";
+	echo "<tr><th>User_id</th><th>Mode_Name</th></tr>";
+	while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
+		echo "<tr>";
+		foreach ($row as $value) {
+			if (is_object($value)) 
+				$value = $value->load();
+			echo "<td>" . htmlspecialchars($value) . "</td>";
+		}
+		echo "</tr>";
+	}
+	echo "</table>";
+}
+
 function printRequest()
 {
 	global $db_conn;

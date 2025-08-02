@@ -26,9 +26,9 @@ function resetTable($table) {
 
 function resetUsersTable() {
     global $db_conn;
-	$table = "USERS";
+	$table = "Users";
 	resetTable($table);
-	executePlainSQL("CREATE TABLE Users (user_id varchar (10) PRIMARY KEY,
+	executePlainSQL("CREATE TABLE $table (user_id varchar (10) PRIMARY KEY,
                                         name varchar (40) NULL,
                                         email varchar (40) NULL,
                                         country varchar (40) NULL,
@@ -41,11 +41,34 @@ function resetUsersTable() {
     oci_commit($db_conn);
 }
 
+function resetPracticeModeTable() {
+    global $db_conn;
+	$table = "PracticeMode";
+	resetTable($table);
+	executePlainSQL("CREATE TABLE $table (mode_name varchar (40) PRIMARY KEY,
+                                        mode_description varchar (500) NULL
+                                        )");
+	echo "<br>$table Table created successfully.<br>";
+    oci_commit($db_conn);
+}
+
+function resetPreferredPracticeModeTable() {
+    global $db_conn;
+	$table = "PreferredPracticeMode";
+	resetTable($table);
+	executePlainSQL("CREATE TABLE $table (user_id varchar (10),
+                                        mode_name varchar (40) NULL,
+										PRIMARY KEY  (user_id, mode_name)
+                                        )");
+	echo "<br>$table Table created successfully.<br>";
+    oci_commit($db_conn);
+}
+
 function resetRequestTable() {
 	global $db_conn;
-	$table = "REQUEST";
+	$table = "Request";
 	resetTable($table);
-	executePlainSQL("CREATE TABLE Request (
+	executePlainSQL("CREATE TABLE $table (
         request_id varchar(10) PRIMARY KEY, 
         user_id char(10),
         post_id varchar(10),
@@ -60,9 +83,9 @@ function resetRequestTable() {
 
 function resetPostTable() {
 	global $db_conn;
-	$table = "POST";
+	$table = "Post";
 	resetTable($table);
-	executePlainSQL("CREATE TABLE Post (
+	executePlainSQL("CREATE TABLE $table (
         post_id varchar(10) PRIMARY KEY,
         user_id varchar(10) NULL,
         availability clob NULL,
@@ -80,9 +103,9 @@ function resetPostTable() {
 
 function resetReviewTable() {
 	global $db_conn;
-	$table = "REVIEW";
+	$table = "Review";
 	resetTable($table);
-	executePlainSQL("CREATE TABLE Review (
+	executePlainSQL("CREATE TABLE $table (
         pair_id varchar(20),
         reviewee_id varchar(10) NULL,
         reviewed_at date NULL,
@@ -95,9 +118,9 @@ function resetReviewTable() {
 
 function resetTextSessionTable() {
     global $db_conn;
-	$table = "TEXTSESSION";
+	$table = "TextSession";
 	resetTable($table);
-	executePlainSQL("CREATE TABLE TextSession (session_id varchar (20) PRIMARY KEY,
+	executePlainSQL("CREATE TABLE $table (session_id varchar (20) PRIMARY KEY,
 													pair_id char(20),
 													confirmed char (1) DEFAULT '0' CHECK (confirmed IN ('0', '1')) NOT NULL,
 													time TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP,
@@ -109,9 +132,9 @@ function resetTextSessionTable() {
 
 function resetOnlineSessionTable() {
     global $db_conn;
-	$table = "ONLINESESSION";
+	$table = "OnlineSession";
 	resetTable($table);
-	executePlainSQL("CREATE TABLE OnlineSession (session_id varchar (20) PRIMARY KEY,
+	executePlainSQL("CREATE TABLE $table (session_id varchar (20) PRIMARY KEY,
 													pair_id char(20),
 													confirmed char (1) DEFAULT '0' CHECK (confirmed IN ('0', '1')) NOT NULL,
 													time TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP,
@@ -123,9 +146,9 @@ function resetOnlineSessionTable() {
 
 function resetInPersonSessionTable() {
     global $db_conn;
-	$table = "INPERSONSESSION";
+	$table = "InPersonSession";
 	resetTable($table);
-	executePlainSQL("CREATE TABLE InPersonSession (session_id varchar (20) PRIMARY KEY,
+	executePlainSQL("CREATE TABLE $table (session_id varchar (20) PRIMARY KEY,
 													pair_id char(20),
 													confirmed char(1) DEFAULT '0' CHECK (confirmed IN ('0', '1')) NOT NULL,
 													time TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP,

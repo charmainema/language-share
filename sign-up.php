@@ -85,7 +85,10 @@ connectToDB();
 	function handleResetRequest()
 	{
 		resetUsersTable();
+		resetPracticeModeTable();
+		resetPreferredPracticeModeTable();
 		insertUsersData();
+		insertPracticeModeData();
 	}
 
 	function checkUserIDOrEmailExists()
