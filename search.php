@@ -50,29 +50,30 @@ function printColumnTuplesFromJSON($jsonStr)
 }
 
 /**
- * Searches for open posts based on specified teaching and learning languages,
- * and processes the result into JSON format
- * @param string $teachingLanguage  The language the poster(user) offers to teach.
- * @param string $learningLanguage  The language the poster(user) wants to learn.
- *
- * @return string JSON-encoded array of matching posts.
- * Each element in the returned array is an associative array with the following fields:
- * - POST_ID:          Unique identifier of the post
- * - USER_ID:          ID of the poster
- * - NAME:             Name of the poster
- * - AGE:              Age of the poster
- * - GENDER:           Gender of the poster
- * - COUNTRY:          User's country
- * - CITY:             User's city
- * - AVAILABILITY:     Availability schedule (as a string)
- * - LEARNING_LANGUAGE: Language the poster wants to learn
- * - TEACHING_LANGUAGE: Language the poster offers to teach
- * - CONTENT:          Post content/description
- * - CREATED_AT:       Timestamp of when the post was created
- * - ACCEPTED_AT:      Timestamp of when the post was accepted (nullable)
- * - STATUS:           Status of the post must in ('Open', 'Accepted', 'Cancelled')
- * Example usage:
- * $json = searchPostbyLanguage("English", "Spanish");
+ * Searches for open language exchange posts based on specified teaching and learning languages
+ * @param string $teachingLanguage  The language the user offers to teach
+ * @param string $learningLanguage  The language the user wants to learn
+ * @return array An array of associative arrays. Each array represents a matching post with the following keys:
+ *   - POST_ID           : string   — Unique identifier of the post
+ *   - USER_ID           : string   — ID of the user who created the post
+ *   - NAME              : string   — User’s full name
+ *   - AGE               : int      — User’s age
+ *   - GENDER            : string   — User’s gender
+ *   - COUNTRY           : string   — User’s country
+ *   - CITY              : string   — User’s city
+ *   - AVAILABILITY      : string   — User’s available schedule (converted from CLOB if needed)
+ *   - LEARNING_LANGUAGE : string   — Language the user wants to learn
+ *   - TEACHING_LANGUAGE : string   — Language the user can teach
+ *   - CONTENT           : string   — Description of the post (converted from CLOB if needed)
+ *   - CREATED_AT        : string   — Post creation timestamp
+ *   - ACCEPTED_AT       : string|null — When the post was accepted (nullable)
+ *   - STATUS            : string   — Must be one of: 'Open', 'Accepted', or 'Cancelled'
+ *   - BIO               : string|null — Optional user biography (converted from CLOB if needed)
+ * @example
+ *   $posts = searchPostbyLanguage("English", "Spanish");
+ *   foreach ($posts as $post) {
+ *       echo $post['NAME'];
+ *   }
  */
 function searchPostbyLanguage($teachingLanguage, $learningLanguage) 
 {
@@ -84,97 +85,46 @@ function searchPostbyLanguage($teachingLanguage, $learningLanguage)
                 AND learning_language = '" . $learningLanguage . "'
                 AND status IN ('Open')";
     #echo "<p>SQL syntax $cmdStr</p>";
-    $statement = oci_parse($db_conn, $cmdStr);
-    oci_execute($statement);
-
+    $statement = executePlainSQL($cmdStr);
     $resultArray = [];
     while ($row = oci_fetch_assoc($statement)) {
-        if (is_object($row['CONTENT']))         $row['CONTENT'] = $row['CONTENT']->load();
-        if (is_object($row['AVAILABILITY']))    $row['AVAILABILITY'] = $row['AVAILABILITY']->load();
-        if (is_object($row['BIO']))             $row['BIO'] = $row['BIO']->load();
+        $row['CONTENT'] = is_object($row['CONTENT']) ? $row['CONTENT']->load() : $row['CONTENT'];
+        $row['AVAILABILITY'] = is_object($row['AVAILABILITY']) ? $row['AVAILABILITY']->load() : $row['AVAILABILITY'];
+        $row['BIO'] = is_object($row['BIO']) ? $row['BIO']->load() : $row['BIO'];
         #echo "<p>tuple：</p><pre>" . print_r($row, true) . "</pre>";
         $resultArray[] = $row;
     }
-    oci_commit($db_conn);
-	return $jsonStr = json_encode($resultArray, JSON_UNESCAPED_UNICODE);
+    return $resultArray;
 }
-
-function printPostFromJSON($jsonStr) 
-{
-    $requests = json_decode($jsonStr, true);
-    if (!$requests) {
-        echo "No requests found or invalid JSON.";
-        return;
-    }
-    foreach ($requests as $req) {
-        echo "<div>";
-        echo "Post ID: " . htmlspecialchars($req['POST_ID']) . "<br>";
-		echo "User ID: " . htmlspecialchars($req['USER_ID']) . "<br>";
-        echo "Name: " . htmlspecialchars($req['NAME']) . "<br>";
-        echo "Email: " . htmlspecialchars($req['EMAIL']) . "<br>";
-        echo "Age: " . htmlspecialchars($req['AGE']) . "<br>";
-        echo "Gender: " . htmlspecialchars($req['GENDER']) . "<br>";
-        echo "Country: " . htmlspecialchars($req['COUNTRY']) . "<br>";
-        echo "City: " . htmlspecialchars($req['CITY']) . "<br>";
-        echo "Bio: " . htmlspecialchars($req['BIO']) . "<br>";
-        echo "Availability: " . htmlspecialchars($req['AVAILABILITY']) . "<br>";
-		echo "Learning Language: " . htmlspecialchars($req['LEARNING_LANGUAGE']) . "<br>";
-		echo "Teaching Language: " . htmlspecialchars($req['TEACHING_LANGUAGE']) . "<br>";
-		echo "Content: " . htmlspecialchars($req['CONTENT']) . "<br>";
-		echo "Created At: " . htmlspecialchars($req['CREATED_AT']) . "<br>";
-		echo "Accepted At: " . htmlspecialchars($req['ACCEPTED_AT'] ?? '') . "<br>";
-		echo "Status: " . htmlspecialchars($req['STATUS']) . "<br>";
-        echo "</div><hr>";
-    }
-}
-
 
 /**
- * Retrieves all reviews for a specified user (reviewee),
- * and returns the results as a JSON-encoded string.
- * @param string $user_id The user_id of the reviewee whose reviews are being fetched.
- * @return string JSON-encoded array of review records. Each record is an associative array:
- * - PAIR_ID        the review pair ID,
- * - REVIEWEE_ID    the user ID being reviewed,
- * - REVIEWED_AT    the date of the review (string format),
- * - RATING         the rating as an integer,
- * - REVIEW_COMMENT the review comment as a string
- * @throws Exception If the database query fails or connection issues occur (depending on executePlainSQL implementation).
+ * Fetches all reviews written for a given user (as reviewee).
+ * @param string $user_id The user ID of the reviewee whose reviews are being retrieved.
+ * @return array An array of associative arrays, where each array represents a review and includes:
+ *   - PAIR_ID         : string — the ID of the language exchange pair
+ *   - REVIEWEE_ID     : string — the ID of the user being reviewed
+ *   - REVIEWED_AT     : string — the timestamp when the review was submitted
+ *   - RATING          : int    — the numerical rating given
+ *   - REVIEW_COMMENT  : string — the review text (CLOB is converted to string)
+ *   - BIO             : string|null — the user’s bio (CLOB is converted to string if present)
+ * @throws Exception If the SQL execution fails (based on executePlainSQL's internal error handling).
  */
 function getReviewsByUsers($user_id)
 {
     global $db_conn;
-    $cmdStr = "SELECT * FROM Review WHERE reviewee_id = '" . $user_id . "'";
+    $cmdStr = "SELECT *
+                FROM Review
+                JOIN Users ON Users.user_id = Review.reviewee_id
+                WHERE reviewee_id = '" . $user_id . "'";
     $result = executePlainSQL($cmdStr);
-
     $resultArray = [];
     while ($row = oci_fetch_assoc($result)) {
-        if (is_object($row['REVIEW_COMMENT']))
-            $row['REVIEW_COMMENT'] = $row['REVIEW_COMMENT']->load();
+        $row['REVIEW_COMMENT'] = is_object($row['REVIEW_COMMENT']) ? $row['REVIEW_COMMENT']->load() : $row['REVIEW_COMMENT'];
+        $row['BIO'] = is_object($row['BIO']) ? $row['BIO']->load() : $row['BIO'];
         $resultArray[] = $row;
     }
-    oci_commit($db_conn);
-    return $jsonStr = json_encode($resultArray, JSON_UNESCAPED_UNICODE);
+    return $resultArray;
 }
-
-function printReviewFromJSON($jsonStr)
-{
-    $reviews = json_decode($jsonStr, true);
-    if (!$reviews) {
-        echo "No reviews found or invalid JSON.";
-        return;
-    }
-    foreach ($reviews as $req) {
-        echo "<div>";
-        echo "Pair ID: " . htmlspecialchars($req['PAIR_ID']) . "<br>";
-		echo "Reviewee ID: " . htmlspecialchars($req['REVIEWEE_ID']) . "<br>";
-        echo "Reviewed At: " . htmlspecialchars($req['REVIEWED_AT']) . "<br>";
-        echo "Rating: " . htmlspecialchars($req['RATING']) . "<br>";
-        echo "Comment: " . htmlspecialchars($req['REVIEW_COMMENT']) . "<br>";
-        echo "</div><hr>";
-    }
-}
-
 
 ?>
 <!DOCTYPE html>
@@ -211,58 +161,58 @@ function printReviewFromJSON($jsonStr)
     <!-- Matching Results Placeholder -->
     <div class="container mb-5">
         <h4 class="mb-3">Matching Partners</h4>
-        <ul class="list-group">
-            <!-- User 1 -->
-            <li class="list-group-item">
-                <div class="row">
-                    <div class="col-md-9">
-                        <strong>Name:</strong> Alice<br>
-                        <strong>From:</strong> Japan, Tokyo<br>
-                        <strong>Native Language:</strong> Japanese<br>
-                        <strong>Target Language:</strong> English<br>
-                        <strong>Available Time:</strong> Weekends<br>
+        <?php
+        $posts = searchPostbyLanguage("English", "Spanish");
+        echo '<ul class="list-group">';
+        foreach ($posts as $post) {
+            echo '<li class="list-group-item">
+                    <div class="row">
+                        <div class="col-md-9">
+                            <strong>Name:</strong> ' . $post['NAME'] . '<br>
+                            <strong>Age:</strong> ' . $post['AGE'] . '<br>
+                            <strong>Gender:</strong> ' . $post['GENDER'] . '<br>
+                            <strong>From At:</strong> ' . $post['CITY'] . ' ' . $post['COUNTRY'] . '<br>
+                            <strong>Availability:</strong> ' . $post['AVAILABILITY'] . '<br>
+                            <strong>Content:</strong> ' . $post['CONTENT'] . '<br>
+                        </div>
+                        <div class="col-md-3 text-end">
+                            <a href="#" class="btn btn-sm btn-outline-primary mb-2 w-100">Send Request</a>
+                            <a href="#" class="btn btn-sm btn-outline-secondary w-100">View Reviews</a>
+                        </div>
                     </div>
-                    <div class="col-md-3 text-end">
-                        <a href="#" class="btn btn-sm btn-outline-primary mb-2 w-100">Send Request</a>
-                        <a href="#" class="btn btn-sm btn-outline-secondary w-100">View Reviews</a>
-                    </div>
-                </div>
-            </li>
+                  </li>';
+        }
+        echo '</ul>';
+        ?>
+    </div>
 
-            <!-- User 2 -->
-            <li class="list-group-item">
-                <div class="row">
-                    <div class="col-md-9">
-                        <strong>Name:</strong> Carlos<br>
-                        <strong>From:</strong> Mexico, Mexico City<br>
-                        <strong>Native Language:</strong> Spanish<br>
-                        <strong>Target Language:</strong> French<br>
-                        <strong>Available Time:</strong> Weeknights<br>
+        
+    <!-- Matching Results Placeholder -->
+    <div class="container mb-5">
+        <h4 class="mb-3">Matching Partners</h4>
+        <?php
+        /*
+        $reviews = getReviewsByUsers("U001");
+        echo '<ul class="list-group">';
+        foreach ($reviews as $review) {
+            echo '<li class="list-group-item">
+                    <div class="row">
+                        <div class="col-md-9">
+                            <strong>Reviewee ID:</strong> ' . $review['REVIEWEE_ID'] . '<br>
+                            <strong>Rating:</strong> ' . $review['RATING'] . '<br>
+                            <strong>Comment:</strong> ' . $review['REVIEW_COMMENT'] . '<br>
+                            <strong>Reviewed At:</strong> ' . $review['REVIEWED_AT'] . '<br>
+                        </div>
+                        <div class="col-md-3 text-end">
+                            <a href="#" class="btn btn-sm btn-outline-primary mb-2 w-100">Send Request</a>
+                            <a href="#" class="btn btn-sm btn-outline-secondary w-100">View Reviews</a>
+                        </div>
                     </div>
-                    <div class="col-md-3 text-end">
-                        <a href="#" class="btn btn-sm btn-outline-primary mb-2 w-100">Send Request</a>
-                        <a href="#" class="btn btn-sm btn-outline-secondary w-100">View Reviews</a>
-                    </div>
-                </div>
-            </li>
-
-            <!-- User 3 -->
-            <li class="list-group-item">
-                <div class="row">
-                    <div class="col-md-9">
-                        <strong>Name:</strong> Li Wei<br>
-                        <strong>From:</strong> China, Shanghai<br>
-                        <strong>Native Language:</strong> Mandarin<br>
-                        <strong>Target Language:</strong> German<br>
-                        <strong>Available Time:</strong> Evenings (Mon–Thu)<br>
-                    </div>
-                    <div class="col-md-3 text-end">
-                        <a href="#" class="btn btn-sm btn-outline-primary mb-2 w-100">Send Request</a>
-                        <a href="#" class="btn btn-sm btn-outline-secondary w-100">View Reviews</a>
-                    </div>
-                </div>
-            </li>
-        </ul>
+                  </li>';
+        }
+        echo '</ul>';
+        */
+        ?>
     </div>
 
 </body>
