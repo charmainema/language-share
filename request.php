@@ -117,31 +117,6 @@ function getRequestDataByUser($user_id) {
 		<div class="tab-pane fade" id="received" role="tabpanel" aria-labelledby="received-tab">
             <h3>Pending Requests:</h3><br>
 			<div class="row">
-				<div class="col-md-6">
-					<div class="card mb-3">
-						<div class="card-body">
-							<h5 class="card-title">Request from Charlie</h5>
-							<p class="card-text">Could I join your team for the upcoming sprint? I’m free any time this month.</p>
-							<p><strong>Language:</strong> French</p>
-							<button class="btn btn-success btn-sm me-2">Approve</button>
-							<button class="btn btn-danger btn-sm">Decline</button>
-							<p class="text-muted mt-2">Requested on 2025-06-30</p>
-						</div>
-					</div>
-				</div>
-				<div class="col-md-6">
-					<div class="card mb-3">
-						<div class="card-body">
-							<h5 class="card-title">Request from Diana</h5>
-							<p class="card-text">I would like to contribute to your documentation. Available mornings.</p>
-							<p><strong>Language:</strong> Chinese</p>
-							<button class="btn btn-success btn-sm me-2">Approve</button>
-							<button class="btn btn-danger btn-sm">Decline</button>
-							<p class="text-muted mt-2">Requested on 2025-07-02</p>
-						</div>
-					</div>
-				</div>
-
                 <!-- handle dynamic loading of received requests -->
                 <!-- TODO: add language and request date -->
                 <?php
