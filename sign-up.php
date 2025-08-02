@@ -33,7 +33,7 @@ connectToDB();
 		<div class="row align-items-center g-lg-5 py-5"> 
 			<div class="col-lg-7 text-center text-lg-start"> 
 				<h1 class="display-4 fw-bold lh-1 text-body-emphasis mb-3">Join the world's best language sharing user base.</h1> 
-				<p class="col-lg-10 fs-4">Connect with other like-minded individuals, and share your language today. (It's completely free!)</p> 
+				<p class="col-lg-10 fs-4">Connect with other like-minded individuals and share your language today. (It's completely free!)</p> 
 			</div> 
 			<div class="col-md-10 mx-auto col-lg-5"> 
 				<form action="sign-up.php" method="POST" class="p-4 p-md-5 border rounded-3 bg-body-tertiary"> 
