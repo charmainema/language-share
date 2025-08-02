@@ -12,6 +12,7 @@ include('includes/db-connection.php');
 include('includes/reset-tables.php');
 include('includes/create-tuples.php');
 include('includes/print-tuples.php');
+include('includes/alerts.php');
 connectToDB();
 
 // The next tag tells the web server to stop parsing the text as PHP. Use the
@@ -42,27 +43,19 @@ connectToDB();
                     <input type="email" class="form-control" id="email" name="email" placeholder="name@example.com"> 
                     <label for="email">Email Address</label> 
                 </div> 
-                <div class="form-check text-start my-3"> 
-                    <input class="form-check-input" type="checkbox" value="remember-me" id="checkDefault"> 
-                    <label class="form-check-label" for="checkDefault">Remember me</label> 
-                </div> 
-                <button type="submit" name="insertSubmit" value="true" class="btn btn-primary w-100 py-2">Sign in</button> 
+                <button type="submit" name="loginBtn" value="true" class="btn btn-primary w-100 py-2">Sign in</button> 
                 <p class="mt-5 mb-3 text-body-secondary">© 2017–2025</p> 
             </form>
         </section>
 
         <section class="form-signin w-100 m-auto" style="max-width: 420px;">
             <h2>Reset</h2>
-            <p>If you wish to reset the table press on the reset button. If this is the first time you're running this page, you MUST use reset</p>
-
             <form method="POST" action="login-in.php">
                 <!-- "action" specifies the file or page that will receive the form data for processing. As with this example, it can be this same file. -->
                 <input type="hidden" id="resetTablesRequest" name="resetTablesRequest">
                 <p><input type="submit" value="Reset" name="reset"></p>
             </form>
-
             <hr />
-
             <h2>Display Tuples in Users</h2>
             <form method="GET" action="login-in.php">
                 <input type="hidden" id="displayTuplesRequest" name="displayTuplesRequest">
@@ -85,6 +78,28 @@ connectToDB();
 		printUsers();
 	}
 
+	function handleLoginRequest()
+	{
+		global $db_conn;
+		$cmdStr = "SELECT COUNT(*) FROM Users WHERE user_id = '" . $_POST['user_id'] . "' AND email = '" . $_POST['email'] . "'";
+		#echo "<p>SQL syntax $cmdStr</p>";
+		$result = executePlainSQL($cmdStr);
+		if (($row = oci_fetch_row($result)) != false) {
+			if ($row[0] > 0) {
+				session_start();
+				$_SESSION['logged_in_user_id'] = $_POST['user_id'];
+				echo '<div class="alert alert-success d-flex align-items-center fixed-top w-100 justify-content-center" role="alert">';
+				echo '<div class="spinner-border text-success me-2" role="status" aria-hidden="true"></div>';
+				echo '<div>Login in...</div>';
+				echo '</div>';
+				echo "<script> setTimeout(function() {window.location.href = 'index.php';}, 500);</script>";
+			}
+			else {
+				showAlertAndFade('login-error-alert', "Account does not exist. Please check your User ID and Email.", 2000, 500);
+			}
+		}
+	}
+
 	// HANDLE ALL POST ROUTES
 	// A better coding practice is to have one method that reroutes your requests accordingly. It will make it easier to add/remove functionality.
 	function handlePOSTRequest()
@@ -92,6 +107,8 @@ connectToDB();
 		if (connectToDB()) {
 			if (array_key_exists('resetTablesRequest', $_POST))
 				handleResetRequest();
+			else if (array_key_exists('loginBtn', $_POST))
+				handleLoginRequest();
 			disconnectFromDB();
 		}
 	}
@@ -107,7 +124,7 @@ connectToDB();
 		}
 	}
 
-	if (isset($_POST['reset']) || isset($_POST['insertSubmit']))
+	if (isset($_POST['reset']) || isset($_POST['loginBtn']))
 		handlePOSTRequest();
 	else if (isset($_GET['displayTuplesRequest']))
 		handleGETRequest();

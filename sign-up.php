@@ -11,6 +11,7 @@ include('includes/db-connection.php');
 include('includes/reset-tables.php');
 include('includes/create-tuples.php');
 include('includes/print-tuples.php');
+include('includes/alerts.php');
 connectToDB();
 
 
@@ -86,24 +87,6 @@ connectToDB();
 		insertUsersData();
 	}
 
-	function showAlertAndFade($id, $message) {
-		echo '<div id="' . htmlspecialchars($id) . '" class="alert alert-danger d-flex align-items-center fixed-top w-100 justify-content-center" role="alert">';
-		echo '<div>' . htmlspecialchars($message) . '</div>';
-		echo '</div>';
-		echo <<<EOT
-		<script>
-		setTimeout(function() {
-			const alert = document.getElementById('$id');
-			if (alert) {
-				alert.style.transition = 'opacity 0.5s ease-out';
-				alert.style.opacity = '0';
-				setTimeout(() => alert.remove(), 500);
-			}
-		}, 2000);
-		</script>
-		EOT;
-	}
-
 	function checkUserIDOrEmailExists()
 	{
 		global $db_conn;
@@ -113,14 +96,14 @@ connectToDB();
 		$checkUser = executePlainSQL("SELECT COUNT(*) FROM Users WHERE user_id = '" . $user_id . "'");
 		$rowUser = oci_fetch_row($checkUser);
 		if ($rowUser[0] > 0) {
-			showAlertAndFade('userAlertMessage', 'User ID already exists. Please choose another.');
+			showAlertAndFade('userAlertMessage', 'User ID already exists. Please choose another.', 2000, 500);
 			return true;
 		}
 
 		$checkEmail = executePlainSQL("SELECT COUNT(*) FROM Users WHERE email = '" . $email . "'");
 		$rowEmail = oci_fetch_row($checkEmail);
 		if ($rowEmail[0] > 0) {
-			showAlertAndFade('emailAlertMessage', 'Email already exists. Please choose another.');
+			showAlertAndFade('emailAlertMessage', 'Email already exists. Please choose another.', 2000, 500);
 			return true;
 		}
 		return false;
@@ -143,11 +126,8 @@ connectToDB();
 			echo '<div class="spinner-border text-success me-2" role="status" aria-hidden="true"></div>';
 			echo '<div>User ID and Email are available. Please continue to the next step to complete your registration.</div>';
 			echo '</div>';
-			echo "<script> setTimeout(function() {window.location.href = 'index.php';}, 1000);</script>";
+			echo "<script> setTimeout(function() {window.location.href = 'registration.php';}, 1000);</script>";
 			exit;
-		}
-		else {
-			executeBoundSQL("insert into Users (user_id, email) values (:bind1, :bind2)", $alltuples);
 		}
 		oci_commit($db_conn);
 	}
