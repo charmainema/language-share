@@ -103,6 +103,7 @@ function resetRequestTable() {
 function resetExchangePairTable() {
 	global $db_conn;
 	$table = "ExchangePair";
+	resetTable($table);
 	executePlainSQL("CREATE TABLE $table (
 					pair_id	varchar (20) PRIMARY KEY,
 					user1_id varchar (10),
@@ -116,6 +117,7 @@ function resetExchangePairTable() {
 function resetUserPairTable() {
 	global $db_conn;
 	$table = "UserPair";
+	resetTable($table);
 	executePlainSQL("CREATE TABLE $table (
 					user_id varchar (10),
 					pair_id varchar (20),
