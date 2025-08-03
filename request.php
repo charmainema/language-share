@@ -222,12 +222,31 @@ function getRequestDataByFunction($user_id, $queryFuncName) {
 		}
 		$result = executePlainSQL(getExchangePairInsertQuery($id1, $id2));
 		if (!$result) {
-			echo "<br>Failed to insert new pair.<br>";
+			echo "<br>Failed to insert new exchange pair.<br>";
 			return;
 		}
 		oci_commit($db_conn);
-		echo "<br>New pair created successfully.<br>";
+		echo "<br>New exchange pair created successfully.<br>";
 	}
+
+	function handleUserPairCreation($id1, $id2)
+	{
+		global $db_conn;
+		$user1_id = min($id1, $id2);
+		$user2_id = max($id1, $id2);
+		$pair_id = $user1_id . $user2_id;
+		$result1 = executePlainSQL(getUserPairInsertQuery($user1_id, $pair_id));
+		$result2 = executePlainSQL(getUserPairInsertQuery($user2_id, $pair_id));
+		if (!$result1 || !$result2) {
+			oci_rollback($db_conn);
+			$error = oci_error($db_conn);
+			echo "<br>Failed to insert new user pair: " . $error['message'] . "<br>";
+			return;
+		}
+		oci_commit($db_conn);
+		echo "<br>New user pair created successfully.<br>";
+	}
+
 	
 	function handleResetRequest()
 	{

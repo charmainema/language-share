@@ -114,6 +114,11 @@ function getExchangePairInsertQuery($id1, $id2)
     return "INSERT INTO ExchangePair (pair_id, user1_id, user2_id) VALUES ('$pair_id', $user1, $user2)";
 }
 
+function getUserPairInsertQuery($user_id, $pair_id)
+{
+	return "INSERT INTO UserPair (user_id, pair_id) VALUES ('$user_id', '$pair_id')";
+}
+
 
 // ==============================
 // registration.php queries
