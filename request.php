@@ -106,29 +106,75 @@ function getRequestDataByFunction($user_id, $queryFuncName) {
 		<div class="tab-pane fade" id="received" role="tabpanel" aria-labelledby="received-tab">
             <h3>Pending Requests:</h3><br>
 			<div class="row">
+                    <div class="col-md-6" id="0">
+						<div class="card mb-3">
+							<div class="card-body">
+								<h5 class="card-title">Request to Julia</h5>
+								<p class="card-text">Would like to meet.</p>
+								<p><strong>Availability:</strong> anytime</p>
+								<button onclick="migrateRequestApproved(this)" value="0" class="btn btn-success btn-sm me-2" id="a0">Approve</button>
+								<button onclick="migrateRequestDeclined(this)" value="0" class="btn btn-danger btn-sm" id="d0">Decline</button>
+							</div>
+						</div>
+					</div>
+
                 <!-- handle dynamic loading of received requests -->
                 <!-- TODO: add language and request date -->
                 <?php
+                $elementId = 0;
 				$requests = getRequestDataByFunction($logged_in_user_id, 'getRequestQueryByReceiver');
 				foreach ($requests as $request) {
 					$requester   	= htmlspecialchars($request['REQUESTER_NAME']);
 					$content     	= htmlspecialchars($request['CONTENT']);
 					$availability 	= htmlspecialchars($request['AVAILABILITY']);
 					echo '
-					<div class="col-md-6">
+					<div class="col-md-6" id="' . $elementId . '>
 						<div class="card mb-3">
 							<div class="card-body">
 								<h5 class="card-title">Request from ' . $requester . '</h5>
 								<p class="card-text">' . $content . '</p>
 								<p><strong>Availability:</strong> ' . $availability . '</p>
-								<button class="btn btn-success btn-sm me-2">Approve</button>
-								<button class="btn btn-danger btn-sm">Decline</button>
+								<button onclick="migrateRequestApproved(this)" value="' . $elementId .'" class="btn btn-success btn-sm me-2" id="a' . $elementId . '">Approve</button>
+								<button onclick="migrateRequestDeclined(this)" value="' . $elemntId . '" class="btn btn-danger btn-sm" id="d' . $elementId . '">Decline</button>
 							</div>
 						</div>
 					</div>';
+                    $elementId++;
 				}
 				?>
 			</div>
+
+            <h3>Approved Requests:</h3><br>
+            <div class="row" id="approved">
+            </div>
+
+            <h3>Declined Requests:</h3><br>
+            <div class="row" id="declined">
+            </div>
+
+            <!-- handles sorting of approved and declined requests -->
+            <!-- i.e. if a request is approved, the request will be moved to the approved section -->
+            <script>
+                // Appends selected element to new element identified by id and removes buttons
+                function migrateRequest(element, locationId) {
+                    var elementId = element.value;
+                    var toMigrate = document.getElementById(`${elementId}`);
+                    var newLocation = document.getElementById(locationId);
+                    newLocation.appendChild(toMigrate);
+                    document.getElementById(`a${elementId}`).remove();
+                    document.getElementById(`d${elementId}`).remove();
+                }
+
+                // Migrates request to approved section
+                function migrateRequestApproved(element) {
+                    migrateRequest(element, "approved");
+                }
+
+                // Migrates request to declined section
+                function migrateRequestDeclined(element) {
+                    migrateRequest(element, "declined");
+                }
+            </script>
 		</div>
   	</div>
 
