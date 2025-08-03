@@ -91,11 +91,17 @@ function getRequestQueryByReceiver($user_id)
 			WHERE U1.user_id = '" . $user_id . "'";
 }
 
+// Update request status (accept or decline) 
 function getRequestStatusUpdateQuery($request_id, $status)
 {
 	return "UPDATE Request
 			SET status = '" . $status . "'
 			WHERE request_id ='" . $request_id . "'";
+}
+
+function getCheckExistPairCountQuery($id1, $id2)
+{
+	return "SELECT COUNT(*) FROM ExchangePair WHERE user1_id = '" . $id1 . "' AND user2_id = '" . $id2 . "'"; 
 }
 
 // ==============================
