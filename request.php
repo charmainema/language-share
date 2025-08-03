@@ -72,6 +72,7 @@ function getRequestDataByFunction($user_id, $queryFuncName) {
 			<?php
 				$requests = getRequestDataByFunction($logged_in_user_id, 'getRequestQueryBySender');
 				foreach ($requests as $request) {
+					$request_id		= htmlspecialchars($request['REQUEST_ID']);
 					$poster			= htmlspecialchars($request['POST_OWNER_NAME']);
 					$content		= htmlspecialchars($request['CONTENT']);
 					$availability	= htmlspecialchars($request['AVAILABILITY']);
@@ -82,8 +83,18 @@ function getRequestDataByFunction($user_id, $queryFuncName) {
 								<h5 class="card-title">Request to ' . $poster . '</h5>
 								<p class="card-text">' . $content . '</p>
 								<p><strong>Availability:</strong> ' . $availability . '</p>
-								<button class="btn btn-success btn-sm me-2">Approve</button>
-								<button class="btn btn-danger btn-sm">Decline</button>
+								<form method="POST" action="" class="d-inline">
+									<input type="hidden" name="request_id" value="' . $request_id . '">
+									<input type="hidden" name="action" value="approve">
+									<input type="hidden" name="approveRequest" value="1">
+									<button type="submit" class="btn btn-success btn-sm me-2">Approve</button>
+								</form>
+								<form method="POST" action="" class="d-inline">
+									<input type="hidden" name="request_id" value="' . $request_id . '">
+									<input type="hidden" name="action" value="decline">
+									<input type="hidden" name="declineRequest" value="1">
+									<button type="submit" class="btn btn-danger btn-sm">Decline</button>
+								</form>
 							</div>
 						</div>
 					</div>';
@@ -159,6 +170,19 @@ function getRequestDataByFunction($user_id, $queryFuncName) {
 		printUsers();
 	}
 
+	function handleApproveRequest()
+	{
+		$request_id = $_POST['request_id'];
+		echo "<p class='text-success'>Request $request_id approved successfully.</p>";
+
+	}
+
+	function handleDeclineRequest()
+	{
+		$request_id = $_POST['request_id'];
+		echo "<p class='text-success'>Request $request_id declined successfully.</p>";
+	}
+
 	// HANDLE ALL POST ROUTES
 	// A better coding practice is to have one method that reroutes your requests accordingly. It will make it easier to add/remove functionality.
 	function handlePOSTRequest()
@@ -166,6 +190,10 @@ function getRequestDataByFunction($user_id, $queryFuncName) {
 		if (connectToDB()) {
 			if (array_key_exists('resetTablesRequest', $_POST))
 				handleResetRequest();
+			else if (array_key_exists('approveRequest', $_POST))
+				handleApproveRequest();
+			else if (array_key_exists('declineRequest', $_POST))
+				handleDeclineRequest();
 			disconnectFromDB();
 		}
 	}
@@ -181,7 +209,7 @@ function getRequestDataByFunction($user_id, $queryFuncName) {
 		}
 	}
 
-	if (isset($_POST['reset']) || isset($_POST['insertSubmit']))
+	if ($_SERVER['REQUEST_METHOD'] === 'POST' || isset($_POST['reset']) || isset($_POST['insertSubmit']))
 		handlePOSTRequest();
 	else if (isset($_GET['displayTuplesRequest']))
 		handleGETRequest();
