@@ -220,13 +220,16 @@ https://www.w3schools.com/bootstrap5/index.php
                 }
             </script>
 
+            <!-- Updates status according to button pressed and refreshes page -->
             <?php 
                 if (isset($_POST["approve"]))
                 {
                     updateRequestStatus($_POST["approve"], "Accepted");
+                    echo "<meta http-equiv='refresh' content='0'>";
                 } elseif (isset($_POST["decline"]))
                 {
                     updateRequestStatus($_POST["decline"], "Declined");
+                    echo "<meta http-equiv='refresh' content='0'>";
                 }
             ?>
 		</div>
