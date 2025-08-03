@@ -13,8 +13,59 @@ function insertUsersData()
 		('U002', 'Bob', 'bob@example.com', 'Canada', 'Burnaby', 30, 'M', 'Bio of Bob')");
 	executePlainSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio) VALUES 
 		('U003', 'Charlie', 'charlie@example.com', 'Canada', 'Richmond', 28, 'M', 'Bio of Charlie')");
+	executePlainSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio) VALUES 
+		('U004', 'Diana', 'diana@example.com', 'Canada', 'Coquitlam', 29, 'F', 'Bio of Diana')");
+	executePlainSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio) VALUES 
+		('U005', 'Eve', 'eve@example.com', 'Canada', 'Surrey', 27, 'F', 'Bio of Eve')");
 	oci_commit($db_conn);
 }
+
+
+function insertPostData()
+{
+	global $db_conn;
+	executePlainSQL("INSERT INTO Post (post_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status)
+		VALUES ('P001', 'U002', 'Evenings', 'Spanish', 'English', 'Looking for Spanish speakers to exchange with.', DATE '2025-07-01', DATE '2025-07-12', 'Accepted')");
+	executePlainSQL("INSERT INTO Post (post_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status)
+		VALUES ('P002', 'U003', 'Weekends', 'French', 'English', 'Can teach English on weekends, learning French.', DATE '2025-07-02', NULL, 'Open')");
+	executePlainSQL("INSERT INTO Post (post_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status)
+		VALUES ('P003', 'U004', 'Mornings', 'Mandarin', 'English', 'Serious learner looking for native Mandarin speakers.', DATE '2025-07-03', DATE '2025-07-17', 'Accepted')");
+	executePlainSQL("INSERT INTO Post (post_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status)
+		VALUES ('P004', 'U005', 'Flexible', 'Japanese', 'English', 'Beginner looking for Japanese speaking partner.', DATE '2025-07-04', DATE '2025-07-19', 'Accepted')");
+	executePlainSQL("INSERT INTO Post (post_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status)
+		VALUES ('P005', 'U001', 'Evenings', 'English', 'Spanish', 'Native Spanish speaker offering conversation practice.', DATE '2025-07-05', NULL, 'Open')");
+	echo "<br>Inserted sample Post records<br>";
+	oci_commit($db_conn);
+}
+
+
+function insertRequestData()
+{
+    global $db_conn;
+	// Request (request_id, user_id, post_id, content, availability, status, requested_at) 
+    $requests = [
+        ['R001', 'U001', 'P003', "Hi Diana, I'd like to practice Mandarin next week.", 'Weekdays after 6 PM', 'Pending', '2025-07-10'],
+        ['R002', 'U001', 'P004', "Hi Eve, your Japanese post looks interesting!", 'Weekends', 'Accepted', '2025-07-12'],
+        ['R003', 'U002', 'P005', "Hi Alice, I can help you with English.", 'Evenings', 'Declined', '2025-07-13'],
+        ['R004', 'U002', 'P002', "Hey Charlie, let's practice French this weekend.", 'Weekends', 'Pending', '2025-07-14'],
+        ['R005', 'U003', 'P001', "Bob, I'm free evenings to practice Spanish.", 'Evenings', 'Accepted', '2025-07-14'],
+        ['R006', 'U003', 'P004', "Eve, let's meet and practice.", 'Flexible', 'Declined', '2025-07-15'],
+        ['R007', 'U004', 'P005', "Alice, interested in language exchange.", 'Evenings', 'Pending', '2025-07-15'],
+        ['R008', 'U004', 'P001', "Bob, your Spanish looks great.", 'Evenings', 'Accepted', '2025-07-16'],
+        ['R009', 'U005', 'P002', "Charlie, can we meet on the weekend?", 'Weekends', 'Declined', '2025-07-17'],
+        ['R010', 'U005', 'P003', "Diana, I'd love to practice Mandarin with you.", 'Mornings', 'Accepted', '2025-07-18'],
+    ];
+    foreach ($requests as $r) {
+        $escapedContent = str_replace("'", "''", $r[3]); 
+        $sql = "INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) VALUES (
+            '{$r[0]}', '{$r[1]}', '{$r[2]}', '{$escapedContent}', '{$r[4]}', '{$r[5]}', DATE '{$r[6]}'
+        )";
+        executePlainSQL($sql);
+    }
+    oci_commit($db_conn);
+    echo "<br>Inserted multiple sample Request records<br>";
+}
+
 
 function insertPracticeModeData()
 {
@@ -28,50 +79,11 @@ function insertPracticeModeData()
 	oci_commit($db_conn);
 }
 
-
-function insertPostData()
-{
-	global $db_conn;
-	executePlainSQL("INSERT INTO Post (post_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status)
-		VALUES ('P001', 'U001', 'Evenings', 'Spanish', 'English', 'Looking for Spanish speakers.', DATE '2025-07-01', NULL, 'Open')");
-	executePlainSQL("INSERT INTO Post (post_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status)
-		VALUES ('P002', 'U002', 'Weekends', 'French', 'English', 'Can teach English in exchange.', DATE '2025-07-02', NULL, 'Cancelled')");
-	executePlainSQL("INSERT INTO Post (post_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status)
-		VALUES ('P003', 'U003', 'Mornings', 'Mandarin', 'English', 'Serious learner looking for native Mandarin speakers.', DATE '2025-07-03', DATE '2025-07-05', 'Accepted')");
-	executePlainSQL("INSERT INTO Post (post_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status)
-		VALUES ('P004', 'U004', 'Flexible', 'Japanese', 'English', 'Beginner level, want help with pronunciation.', DATE '2025-07-04', NULL, 'Open')");
-	executePlainSQL("INSERT INTO Post (post_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status)
-		VALUES ('P005', 'U005', 'Evenings', 'English', 'Spanish', 'Native Spanish speaker offering conversation practice.', DATE '2025-07-05', NULL, 'Open')");
-	echo "<br>Inserted sample Post records<br>";
-	oci_commit($db_conn);
-}
-
-
-function insertRequestData()
-{
-	global $db_conn;
-	executePlainSQL("INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) 
-		VALUES ('R001', 'U001', 'P001', 'Hi Bob, I''d like to collaborate on your project starting next week. My availability is weekdays after 6 PM.', 'Weekdays after 6 PM', 'Pending', DATE '2025-07-10')");
-	executePlainSQL("INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) 
-		VALUES ('R002', 'U002', 'P003', 'Hello, I am interested in learning and am available on weekends.', 'Weekends', 'Declined', DATE '2025-07-11')");
-	executePlainSQL("INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) 
-		VALUES ('R006', 'U002', 'P003', 'Hello, I am interested in learning and am available on weekends.', 'Weekends', 'Accepted', DATE '2025-07-11')");
-	executePlainSQL("INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) 
-		VALUES ('R007', 'U002', 'P003', 'Hello, I am interested in learning and am available on weekends.', 'Weekends', 'Pending', DATE '2025-07-11')");
-	executePlainSQL("INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) 
-		VALUES ('R003', 'U003', 'P003', 'I am a serious learner eager to improve my skills during mornings.', 'Mornings', 'Accepted', DATE '2025-07-12')");
-	executePlainSQL("INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) 
-		VALUES ('R004', 'U004', 'P004', 'I need help with pronunciation and am flexible with my schedule.', 'Flexible', 'Pending', DATE '2025-07-13')");
-	executePlainSQL("INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) 
-		VALUES ('R005', 'U005', 'P005', 'I can offer conversation practice during evenings.', 'Evenings', 'Pending', DATE '2025-07-14')");
-	echo "<br>Inserted sample Request records<br>";
-	oci_commit($db_conn);
-}
-
 function insertReviewData()
 {
 	global $db_conn;
     $reviews = [
+		// Review (pair_id, reviewee_id, reviewed_at, rating, review_comment)
         // U001
         ["EP004", "U001", "2025-07-20", 5, "Very friendly and easy to talk to."],
         ["EP005", "U001", "2025-07-18", 3, "It was okay, but could be more prepared."],

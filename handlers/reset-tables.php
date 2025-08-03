@@ -70,7 +70,7 @@ function resetRequestTable() {
 	resetTable($table);
 	executePlainSQL("CREATE TABLE $table (
         request_id varchar(10) PRIMARY KEY, 
-        user_id char(10),
+        user_id varchar(10) NULL,
         post_id varchar(10),
         content clob,
         availability clob,
@@ -121,11 +121,11 @@ function resetTextSessionTable() {
 	$table = "TextSession";
 	resetTable($table);
 	executePlainSQL("CREATE TABLE $table (session_id varchar (20) PRIMARY KEY,
-													pair_id char(20),
-													confirmed char (1) DEFAULT '0' CHECK (confirmed IN ('0', '1')) NOT NULL,
-													time TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP,
-													record clob
-													)");
+												pair_id char(20),
+												confirmed char (1) DEFAULT '0' CHECK (confirmed IN ('0', '1')) NOT NULL,
+												time TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP,
+												record clob
+												)");
 	echo "<br>$table Table created successfully.<br>";
     oci_commit($db_conn);
 }
@@ -135,11 +135,11 @@ function resetOnlineSessionTable() {
 	$table = "OnlineSession";
 	resetTable($table);
 	executePlainSQL("CREATE TABLE $table (session_id varchar (20) PRIMARY KEY,
-													pair_id char(20),
-													confirmed char (1) DEFAULT '0' CHECK (confirmed IN ('0', '1')) NOT NULL,
-													time TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP,
-													access_link varchar (255)
-													)");
+												pair_id char(20),
+												confirmed char (1) DEFAULT '0' CHECK (confirmed IN ('0', '1')) NOT NULL,
+												time TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP,
+												access_link varchar (255)
+												)");
 	echo "<br>$table Table created successfully.<br>";
     oci_commit($db_conn);
 }
@@ -149,13 +149,13 @@ function resetInPersonSessionTable() {
 	$table = "InPersonSession";
 	resetTable($table);
 	executePlainSQL("CREATE TABLE $table (session_id varchar (20) PRIMARY KEY,
-													pair_id char(20),
-													confirmed char(1) DEFAULT '0' CHECK (confirmed IN ('0', '1')) NOT NULL,
-													time TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP,
-													country varchar (40),
-													city varchar (40),
-													address varchar (60)
-													)");
+												pair_id char(20),
+												confirmed char(1) DEFAULT '0' CHECK (confirmed IN ('0', '1')) NOT NULL,
+												time TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP,
+												country varchar (40),
+												city varchar (40),
+												address varchar (60)
+												)");
 	echo "<br>$table Table created successfully.<br>";
     oci_commit($db_conn);
 }

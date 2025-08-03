@@ -37,11 +37,11 @@ connectToDB();
                 <img class="mb-4" src="/docs/5.3/assets/brand/bootstrap-logo.svg" alt="" width="72" height="57"> 
                 <h1 class="h3 mb-3 fw-normal">Please sign in</h1> 
                 <div class="form-floating"> 
-                    <input type="text" class="form-control" id="user_id" name="user_id" placeholder="U001"> 
+                    <input type="text" class="form-control" id="user_id" name="user_id" value="U001"> 
                     <label for="user_id">User ID</label> 
                 </div> 
                 <div class="form-floating"> 
-                    <input type="email" class="form-control" id="email" name="email" placeholder="name@example.com"> 
+                    <input type="email" class="form-control" id="email" name="email" value="alice@example.com"> 
                     <label for="email">Email Address</label> 
                 </div> 
                 <button type="submit" name="loginBtn" value="true" class="btn btn-primary w-100 py-2">Sign in</button> 

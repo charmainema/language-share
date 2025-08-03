@@ -20,32 +20,14 @@ include('handlers/select-query.php');
 connectToDB();
 
 
-/**
- * Fetches all Request records for the specified user_id,
- * and returns the data as a JSON string.
- * @param string $current_user_id The user_id to filter requests by.
- * @return string JSON-encoded array of requests. Each request object includes:
- *  - REQUEST_ID (string): Primary key of the request.
- *  - USER_ID (string): The user who made the request.
- *  - POST_ID (string): The associated post id.
- *  - POSTER_ID (string): The Poster's ID.
- *  - POSTER_NAME (string): The Poster's Name.
- *  - CONTENT (string): Request content (CLOB converted to string).
- *  - AVAILABILITY (string): Availability information (CLOB converted to string).
- *  - STATUS (string): Current request status ('Pending', 'Declined', or 'Accepted').
- *  - REQUESTED_AT (string): Date when the request was made.
- * Example usage:
- * header('Content-Type: application/json');
- * echo getRequestDataByUser('U002');
- */
-function getRequestDataByUser($user_id) {
+function getRequestDataByFunction($user_id, $queryFuncName) {
 	global $db_conn;
-	$statement = executePlainSQL(getRequestQueryByUser($user_id));
+	$sql = $queryFuncName($user_id);
+	$statement = executePlainSQL($sql);
 	$resultArray = [];
 	while ($row = oci_fetch_assoc($statement)) {
 		$row['CONTENT'] = is_object($row['CONTENT']) ? $row['CONTENT']->load() : $row['CONTENT'];
 		$row['AVAILABILITY'] = is_object($row['AVAILABILITY']) ? $row['AVAILABILITY']->load() : $row['AVAILABILITY'];
-		#echo "<p>tuple：</p><pre>" . print_r($row, true) . "</pre>";
 		$resultArray[] = $row;
 	}
 	return $resultArray;
@@ -87,30 +69,26 @@ function getRequestDataByUser($user_id) {
 
 		<!-- Sent Requests Tab -->
 		<div class="tab-pane fade show active" id="sent" role="tabpanel" aria-labelledby="sent-tab">
-			<div class="row">
-				<div class="col-md-6">
-					<div class="card mb-3">
-						<div class="card-body">
-							<h5 class="card-title">Request to Bob</h5>
-							<p class="card-text">Hi Bob, I'd like to collaborate on your project starting next week. My availability is weekdays after 6 PM.</p>
-							<p><strong>Language:</strong> English</p>
-							<span class="badge bg-primary">Pending</span>
-							<p class="text-muted mt-2">Requested on 2025-07-01</p>
+			<?php
+				$requests = getRequestDataByFunction($logged_in_user_id, 'getRequestQueryBySender');
+				foreach ($requests as $request) {
+					$poster			= htmlspecialchars($request['POST_OWNER_NAME']);
+					$content		= htmlspecialchars($request['CONTENT']);
+					$availability	= htmlspecialchars($request['AVAILABILITY']);
+					echo '
+					<div class="col-md-6">
+						<div class="card mb-3">
+							<div class="card-body">
+								<h5 class="card-title">Request to ' . $poster . '</h5>
+								<p class="card-text">' . $content . '</p>
+								<p><strong>Availability:</strong> ' . $availability . '</p>
+								<button class="btn btn-success btn-sm me-2">Approve</button>
+								<button class="btn btn-danger btn-sm">Decline</button>
+							</div>
 						</div>
-					</div>
-				</div>
-				<div class="col-md-6">
-					<div class="card mb-3">
-						<div class="card-body">
-							<h5 class="card-title">Request to Alice</h5>
-							<p class="card-text">Hello Alice, I'm interested in your offer and available on weekends.</p>
-							<p><strong>Language:</strong> Spanish</p>
-							<span class="badge bg-success">Accepted</span>
-							<p class="text-muted mt-2">Requested on 2025-06-28</p>
-						</div>
-					</div>
-				</div>
-			</div>
+					</div>';
+				}
+				?>
 		</div>
 
 		<!-- Received Requests Tab -->
@@ -120,16 +98,16 @@ function getRequestDataByUser($user_id) {
                 <!-- handle dynamic loading of received requests -->
                 <!-- TODO: add language and request date -->
                 <?php
-				$requests = getRequestDataByUser($logged_in_user_id);
+				$requests = getRequestDataByFunction($logged_in_user_id, 'getRequestQueryByReceiver');
 				foreach ($requests as $request) {
-					$poster      = htmlspecialchars($request['POSTER_NAME']);
-					$content     = htmlspecialchars($request['CONTENT']);
-					$availability = htmlspecialchars($request['AVAILABILITY']);
+					$requester   	= htmlspecialchars($request['REQUESTER_NAME']);
+					$content     	= htmlspecialchars($request['CONTENT']);
+					$availability 	= htmlspecialchars($request['AVAILABILITY']);
 					echo '
 					<div class="col-md-6">
 						<div class="card mb-3">
 							<div class="card-body">
-								<h5 class="card-title">Request from ' . $poster . '</h5>
+								<h5 class="card-title">Request from ' . $requester . '</h5>
 								<p class="card-text">' . $content . '</p>
 								<p><strong>Availability:</strong> ' . $availability . '</p>
 								<button class="btn btn-success btn-sm me-2">Approve</button>
@@ -168,6 +146,8 @@ function getRequestDataByUser($user_id) {
 	{
 		resetRequestTable();
 		resetPostTable();
+		resetUsersTable();
+		insertUsersData();
 		insertPostData();
 		insertRequestData();
 	}
