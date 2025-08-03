@@ -104,6 +104,15 @@ function getCheckExistPairCountQuery($id1, $id2)
 	return "SELECT COUNT(*) FROM ExchangePair WHERE user1_id = '" . $id1 . "' AND user2_id = '" . $id2 . "'"; 
 }
 
+function getExchangePairInsertQuery($id1, $id2)
+{
+    $user1 = min($id1, $id2);
+    $user2 = max($id1, $id2);
+    $pair_id = $user1 . $user2;
+    return "INSERT INTO ExchangePair (pair_id, user1_id, user2_id) VALUES ('$pair_id', $user1, $user2)";
+}
+
+
 // ==============================
 // registration.php queries
 // ==============================

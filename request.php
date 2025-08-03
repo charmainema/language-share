@@ -214,6 +214,22 @@ function getRequestDataByFunction($user_id, $queryFuncName) {
 		$row = oci_fetch_row($result);
 		return ($row && $row[0] > 0);
 	}
+
+	function handleExchangePairCreation($id1, $id2)
+	{
+		global $db_conn;
+		if (checkExistPair($id1, $id2)) {
+			echo "<br>A matching pair already exists.<br>";
+			return;
+		}
+		$result = executePlainSQL(getExchangePairInsertQuery($id1, $id2));
+		if (!$result) {
+			echo "<br>Failed to insert new pair.<br>";
+			return;
+		}
+		oci_commit($db_conn);
+		echo "<br>New pair created successfully.<br>";
+	}
 	
 	function handleResetRequest()
 	{
