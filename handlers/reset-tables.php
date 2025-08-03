@@ -64,54 +64,78 @@ function resetPreferredPracticeModeTable() {
     oci_commit($db_conn);
 }
 
-function resetRequestTable() {
-	global $db_conn;
-	$table = "Request";
-	resetTable($table);
-	executePlainSQL("CREATE TABLE $table (
-        request_id varchar(10) PRIMARY KEY, 
-        user_id varchar(10) NULL,
-        post_id varchar(10),
-        content clob,
-        availability clob,
-        status varchar(8) DEFAULT 'Pending' CHECK (status IN ('Pending', 'Declined', 'Accepted')),
-        requested_at date
-    )");
-	echo "<br>$table Table created successfully.<br>";
-    oci_commit($db_conn);
-}
-
 function resetPostTable() {
 	global $db_conn;
 	$table = "Post";
 	resetTable($table);
 	executePlainSQL("CREATE TABLE $table (
-        post_id varchar(10) PRIMARY KEY,
-        user_id varchar(10) NULL,
-        availability clob NULL,
-        learning_language varchar(50) NULL,
-        teaching_language varchar(50) NULL,
-        content clob NULL,
-        created_at date NULL,
-        accepted_at date NULL,
-        status varchar(9) DEFAULT 'Open' CHECK (status IN ('Open', 'Cancelled', 'Accepted'))
-    )");
+					post_id varchar(10) PRIMARY KEY,
+					user_id varchar(10) NULL,
+					availability clob NULL,
+					learning_language varchar(50) NULL,
+					teaching_language varchar(50) NULL,
+					content clob NULL,
+					created_at date NULL,
+					accepted_at date NULL,
+					status varchar(9) DEFAULT 'Open' CHECK (status IN ('Open', 'Cancelled', 'Accepted'))
+					)");
 	echo "<br>$table Table created successfully.<br>";
     oci_commit($db_conn);
 }
 
+function resetRequestTable() {
+	global $db_conn;
+	$table = "Request";
+	resetTable($table);
+	executePlainSQL("CREATE TABLE $table (
+					request_id varchar(10) PRIMARY KEY, 
+					user_id varchar(10) NULL,
+					post_id varchar(10),
+					content clob,
+					availability clob,
+					status varchar(8) DEFAULT 'Pending' CHECK (status IN ('Pending', 'Declined', 'Accepted')),
+					requested_at date
+					)");
+	echo "<br>$table Table created successfully.<br>";
+    oci_commit($db_conn);
+}
+
+function resetExchangePairTable() {
+	global $db_conn;
+	$table = "ExchangePair";
+	executePlainSQL("CREATE TABLE $table (
+					pair_id	varchar (20) PRIMARY KEY,
+					user1_id varchar (10),
+					user2_id varchar (10),
+					CHECK (user1_id <> user2_id)
+					)");
+	echo "<br>$table Table created successfully.<br>";
+    oci_commit($db_conn);
+}
+
+function resetUserPairTable() {
+	global $db_conn;
+	$table = "UserPair";
+	executePlainSQL("CREATE TABLE $table (
+					user_id varchar (10),
+					pair_id varchar (20),
+					PRIMARY KEY (user_id, pair_id)
+					)");
+	echo "<br>$table Table created successfully.<br>";
+    oci_commit($db_conn);
+}
 
 function resetReviewTable() {
 	global $db_conn;
 	$table = "Review";
 	resetTable($table);
 	executePlainSQL("CREATE TABLE $table (
-        pair_id varchar(20),
-        reviewee_id varchar(10) NULL,
-        reviewed_at date NULL,
-		rating INT DEFAULT 3 CHECK(rating >= 0 AND rating <=5),
-        review_comment clob
-    )");
+					pair_id varchar(20),
+					reviewee_id varchar(10) NULL,
+					reviewed_at date NULL,
+					rating INT DEFAULT 3 CHECK(rating >= 0 AND rating <=5),
+					review_comment clob
+					)");
 	echo "<br>$table Table created successfully.<br>";
     oci_commit($db_conn);
 }
