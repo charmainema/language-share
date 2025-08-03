@@ -135,7 +135,7 @@ function getRequestDataByFunction($user_id, $queryFuncName) {
 								<p class="card-text">' . $content . '</p>
 								<p><strong>Availability:</strong> ' . $availability . '</p>
 								<button onclick="migrateRequestApproved(this)" value="' . $elementId .'" class="btn btn-success btn-sm me-2" id="a' . $elementId . '">Approve</button>
-								<button onclick="migrateRequestDeclined(this)" value="' . $elemntId . '" class="btn btn-danger btn-sm" id="d' . $elementId . '">Decline</button>
+								<button onclick="migrateRequestDeclined(this)" value="' . $elementId . '" class="btn btn-danger btn-sm" id="d' . $elementId . '">Decline</button>
 							</div>
 						</div>
 					</div>';
