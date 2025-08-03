@@ -101,7 +101,9 @@ function getRequestStatusUpdateQuery($request_id, $status)
 
 function getCheckExistPairCountQuery($id1, $id2)
 {
-	return "SELECT COUNT(*) FROM ExchangePair WHERE user1_id = '" . $id1 . "' AND user2_id = '" . $id2 . "'"; 
+	$user1 = min($id1, $id2);
+	$user2 = max($id1, $id2);
+	return "SELECT COUNT(*) FROM ExchangePair WHERE user1_id = '" . $user1 . "' AND user2_id = '" . $user2 . "'"; 
 }
 
 function getExchangePairInsertQuery($id1, $id2)

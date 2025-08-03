@@ -208,8 +208,6 @@ function getRequestDataByFunction($user_id, $queryFuncName) {
 	function checkExistPair($id1, $id2)
 	{
 		global $db_conn;
-		$user1 = min($id1, $id2);
-		$user2 = max($id1, $id2);
 		$result = executePlainSQL(getCheckExistPairCountQuery($user1, $user2));
 		$row = oci_fetch_row($result);
 		return ($row && $row[0] > 0);
