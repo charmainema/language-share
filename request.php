@@ -121,25 +121,24 @@ function getRequestDataByFunction($user_id, $queryFuncName) {
                 <!-- handle dynamic loading of received requests -->
                 <!-- TODO: add language and request date -->
                 <?php
-                $elementId = 0;
 				$requests = getRequestDataByFunction($logged_in_user_id, 'getRequestQueryByReceiver');
 				foreach ($requests as $request) {
+					$request_id		= htmlspecialchars($request['REQUEST_ID']);
 					$requester   	= htmlspecialchars($request['REQUESTER_NAME']);
 					$content     	= htmlspecialchars($request['CONTENT']);
 					$availability 	= htmlspecialchars($request['AVAILABILITY']);
 					echo '
-					<div class="col-md-6" id="' . $elementId . '>
+					<div class="col-md-6" id="' . $request_id . '>
 						<div class="card mb-3">
 							<div class="card-body">
 								<h5 class="card-title">Request from ' . $requester . '</h5>
 								<p class="card-text">' . $content . '</p>
 								<p><strong>Availability:</strong> ' . $availability . '</p>
-								<button onclick="migrateRequestApproved(this)" value="' . $elementId .'" class="btn btn-success btn-sm me-2" id="a' . $elementId . '">Approve</button>
-								<button onclick="migrateRequestDeclined(this)" value="' . $elementId . '" class="btn btn-danger btn-sm" id="d' . $elementId . '">Decline</button>
+								<button onclick="migrateRequestApproved(this)" value="' . $request_id .'" class="btn btn-success btn-sm me-2" id="a' . $request_id . '">Approve</button>
+								<button onclick="migrateRequestDeclined(this)" value="' . $request_id . '" class="btn btn-danger btn-sm" id="d' . $request_id . '">Decline</button>
 							</div>
 						</div>
 					</div>';
-                    $elementId++;
 				}
 				?>
 			</div>
