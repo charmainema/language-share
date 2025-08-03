@@ -156,12 +156,12 @@ function getRequestDataByFunction($user_id, $queryFuncName) {
             <script>
                 // Appends selected element to new element identified by id and removes buttons
                 function migrateRequest(element, locationId) {
-                    var elementId = element.value;
-                    var toMigrate = document.getElementById(`${elementId}`);
+                    var toMigrate = element.parentElement.parentElement.parentElement;
                     var newLocation = document.getElementById(locationId);
+                    var requestId = toMigrate.getAttribute('id');
                     newLocation.appendChild(toMigrate);
-                    document.getElementById(`a${elementId}`).remove();
-                    document.getElementById(`d${elementId}`).remove();
+                    document.getElementById(`a${requestId}`).remove();
+                    document.getElementById(`d${requestId}`).remove();
                 }
 
                 // Migrates request to approved section
