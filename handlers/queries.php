@@ -177,6 +177,23 @@ function aggregateReviewRating($user_id)
             WHERE reviewee_id = '" . $user_id . "'";
 }
 
+// ==============================
+// session.php queries
+// ==============================
+
+
+function getPartnerByUserIDQuery($user_id)
+{
+    return "SELECT U.*, P.teaching_language, P.learning_language
+            FROM ExchangePair EP
+			JOIN Post P ON EP.pair_id = P.pair_id 
+            JOIN Users U ON (
+                (EP.user1_id = '$user_id' AND U.user_id = EP.user2_id)
+                OR
+                (EP.user2_id = '$user_id' AND U.user_id = EP.user1_id)
+            )";
+}
+
 
 // TODO: nested aggregation!!
 

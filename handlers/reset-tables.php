@@ -70,6 +70,7 @@ function resetPostTable() {
 	resetTable($table);
 	executePlainSQL("CREATE TABLE $table (
 					post_id varchar(10) PRIMARY KEY,
+					pair_id varchar(20) NULL,
 					user_id varchar(10) NULL,
 					availability clob NULL,
 					learning_language varchar(50) NULL,

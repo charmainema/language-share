@@ -24,17 +24,21 @@ function insertUsersData()
 function insertPostData()
 {
 	global $db_conn;
-	executePlainSQL("INSERT INTO Post (post_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status)
-		VALUES ('P001', 'U002', 'Evenings', 'Spanish', 'English', 'Looking for Spanish speakers to exchange with.', DATE '2025-07-01', DATE '2025-07-12', 'Accepted')");
-	executePlainSQL("INSERT INTO Post (post_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status)
-		VALUES ('P002', 'U003', 'Weekends', 'French', 'English', 'Can teach English on weekends, learning French.', DATE '2025-07-02', NULL, 'Open')");
-	executePlainSQL("INSERT INTO Post (post_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status)
-		VALUES ('P003', 'U004', 'Mornings', 'Mandarin', 'English', 'Serious learner looking for native Mandarin speakers.', DATE '2025-07-03', DATE '2025-07-17', 'Accepted')");
-	executePlainSQL("INSERT INTO Post (post_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status)
-		VALUES ('P004', 'U005', 'Flexible', 'Japanese', 'English', 'Beginner looking for Japanese speaking partner.', DATE '2025-07-04', DATE '2025-07-19', 'Accepted')");
-	executePlainSQL("INSERT INTO Post (post_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status)
-		VALUES ('P005', 'U001', 'Evenings', 'English', 'Spanish', 'Native Spanish speaker offering conversation practice.', DATE '2025-07-05', NULL, 'Open')");
-	echo "<br>Inserted sample Post records<br>";
+	$posts = [
+        ['P001', 'U002U005', 'U002', 'Evenings', 'Spanish', 'English', 'Looking for Spanish speakers to exchange with.', '2025-07-01', '2025-07-12', 'Accepted'],
+        ['P002', '',         'U003', 'Weekends', 'French',  'English', 'Can teach English on weekends, learning French.', '2025-07-02', null,           'Open'],
+        ['P003', 'U003U004', 'U004', 'Mornings', 'Mandarin','English', 'Serious learner looking for native Mandarin speakers.', '2025-07-03', '2025-07-17', 'Accepted'],
+        ['P004', 'U001U005', 'U005', 'Flexible', 'Japanese','English', 'Beginner looking for Japanese speaking partner.', '2025-07-04', '2025-07-19', 'Accepted'],
+        ['P005', '',         'U001', 'Evenings', 'English', 'Spanish', 'Native Spanish speaker offering conversation practice.', '2025-07-05', null,       'Open'],
+    ];
+    foreach ($posts as $p) {
+        $accepted_at = $p[8] ? "DATE '{$p[8]}'" : "NULL";
+        executePlainSQL("
+            INSERT INTO Post (post_id, pair_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status)
+            VALUES ('{$p[0]}', '{$p[1]}', '{$p[2]}', '{$p[3]}', '{$p[4]}', '{$p[5]}', '{$p[6]}', DATE '{$p[7]}', $accepted_at, '{$p[9]}')
+        ");
+    }
+    echo "<br>Inserted sample Post records<br>";
 	oci_commit($db_conn);
 }
 
@@ -71,11 +75,10 @@ function insertExchangePairData()
 {
     global $db_conn;
     $exchangePairs = [
-        ['EP001', 'U001', 'U002'],
-        ['EP002', 'U003', 'U004'],
-        ['EP003', 'U005', 'U001'],
-        ['EP004', 'U002', 'U005'],
-        ['EP005', 'U004', 'U003']
+        ['U001U002', 'U001', 'U002'],
+        ['U003U004', 'U003', 'U004'],
+        ['U001U005', 'U001', 'U005'],
+        ['U002U005', 'U002', 'U005'],
     ];
     foreach ($exchangePairs as $pair) {
         $sql = "INSERT INTO ExchangePair (pair_id, user1_id, user2_id) VALUES (

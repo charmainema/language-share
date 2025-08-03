@@ -100,7 +100,31 @@ function printPost()
 	echo "<table>";
 	echo "<tr><th>POST_ID</th><th>USER_ID</th></tr>";
 	while ($row = OCI_Fetch_Array($result, OCI_ASSOC))
-		echo "<tr><td>" . $row["POST_ID"] . "</td><td>" . $row["USER_ID"] . "</td></tr>"; //or just use "echo $row[0]"
+		echo "<tr><td>" . $row["POST_ID"] . "</td><td>" . $row["USER_ID"] . "</td></tr>";
+	echo "</table>";
+}
+
+function printExchangePair()
+{
+	global $db_conn;
+	$result = executePlainSQL("SELECT * FROM ExchangePair");
+	echo "<br>Retrieved data from table ExchangePair:<br>";
+	echo "<table>";
+	echo "<tr><th>pair_id</th><th>user1_id</th><th>user2_id</th></tr>";
+	while ($row = OCI_Fetch_Array($result, OCI_ASSOC))
+		echo "<tr><td>" . $row["PAIR_ID"] . "</td><td>" . $row["USER1_ID"] . "</td><td>" . $row["USER2_ID"] . "</td></tr>";
+	echo "</table>";
+}
+
+function printUserPair()
+{
+	global $db_conn;
+	$result = executePlainSQL("SELECT * FROM UserPair");
+	echo "<br>Retrieved data from table UserPair:<br>";
+	echo "<table>";
+	echo "<tr><th>user_id</th><th>pair_id</th></tr>";
+	while ($row = OCI_Fetch_Array($result, OCI_ASSOC))
+		echo "<tr><td>" . $row["USER_ID"] . "</td><td>" . $row["PAIR_ID"] . "</td></tr>";
 	echo "</table>";
 }
 

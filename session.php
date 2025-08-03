@@ -3,6 +3,10 @@ ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
+// parameters
+session_start();
+$logged_in_user_id = $_SESSION['logged_in_user_id'] ?? '';
+
 $db_conn = NULL;	// login credentials are used in connectToDB()
 $success = true;	// keep track of errors so page redirects only if there are no errors
 $show_debug_alert_messages = False; // show which methods are being triggered (see debugAlertMessage())
@@ -11,13 +15,21 @@ include('includes/db-connection.php');
 include('handlers/reset-tables.php');
 include('handlers/create-tuples.php');
 include('handlers/print-tuples.php');
+include('handlers/queries.php');
 connectToDB();
 
-// The next tag tells the web server to stop parsing the text as PHP. Use the
-// pair of tags wherever the content switches to PHP
+function getPartnerByUserID($user_id)
+{
+	global $db_conn;
+	$statement = executePlainSQL(getPartnerByUserIDQuery($user_id));
+	$resultArray = [];
+	while ($row = oci_fetch_assoc($statement)) {
+		$resultArray[] = $row;
+	}
+	return $resultArray;
+}
+
 ?>
-
-
 <!--
 This page uses Bootstrap’s responsive grid system to create a three-column card layout.
 It employs Bootstrap components like cards, buttons, and modals to display partner information and invitation dialogs.
@@ -39,71 +51,37 @@ https://www.w3schools.com/bootstrap5/index.php
 	<h2>Your Partners</h2>
 	<div class="row">
 
+		<?php
+		$partners = getPartnerByUserID($logged_in_user_id);
+		foreach ($partners as $partner):
+			$partner_id = htmlspecialchars($partner['USER_ID']);
+			$partner_name = htmlspecialchars($partner['NAME']);
+			$partner_country = htmlspecialchars($partner['COUNTRY']);
+			$partner_city = htmlspecialchars($partner['CITY']);
+			$partner_teach_lang = htmlspecialchars($partner['TEACHING_LANGUAGE']);
+			$partner_learn_lang = htmlspecialchars($partner['LEARNING_LANGUAGE']);
+		?>
+				
 		<div class="col-md-4">
 			<div class="card mb-3">
 				<div class="card-body">
-				<h5 class="card-title">Alice</h5>
-				<p><strong>Country:</strong> Canada</p>
-				<p><strong>City:</strong> Vancouver</p>
-				<p><strong>Availability:</strong> Weekdays 6pm - 9pm</p>
-				<p><strong>Time Zone:</strong> America/Vancouver</p>
-				<button
-					class="btn btn-primary"
-					data-bs-toggle="modal"
-					data-bs-target="#inviteModal"
-					data-partner-name="Alice"
-					data-partner-country="Canada"
-					data-partner-city="Vancouver"
-					data-partner-availability="Weekdays 6pm - 9pm"
-					data-partner-timezone="America/Vancouver"
-				>Invite Session</button>
+					<h5 class="card-title"><?= $partner_name ?></h5>
+					<p><strong>Country:</strong> <?= $partner_country ?></p>
+					<p><strong>City:</strong> <?= $partner_city ?></p>
+					<p><strong>Teaching Language:</strong> <?= $partner_teach_lang ?></p>
+					<p><strong>Learning Language:</strong> <?= $partner_learn_lang ?></p>
+					<button
+						class="btn btn-primary"
+						data-bs-toggle="modal"
+						data-bs-target="#inviteModal"
+						data-partner-name="<?= $partner_name ?>"
+						data-partner-country="<?= $partner_country ?>"
+						data-partner-city="<?= $partner_city ?>"
+					>Invite Session</button>
 				</div>
 			</div>
 		</div>
-
-		<div class="col-md-4">
-			<div class="card mb-3">
-				<div class="card-body">
-				<h5 class="card-title">Bob</h5>
-				<p><strong>Country:</strong> France</p>
-				<p><strong>City:</strong> Paris</p>
-				<p><strong>Availability:</strong> Weekends 10am - 2pm</p>
-				<p><strong>Time Zone:</strong> Europe/Paris</p>
-				<button
-					class="btn btn-primary"
-					data-bs-toggle="modal"
-					data-bs-target="#inviteModal"
-					data-partner-name="Bob"
-					data-partner-country="France"
-					data-partner-city="Paris"
-					data-partner-availability="Weekends 10am - 2pm"
-					data-partner-timezone="Europe/Paris"
-				>Invite Session</button>
-				</div>
-			</div>
-		</div>
-
-		<div class="col-md-4">
-			<div class="card mb-3">
-				<div class="card-body">
-				<h5 class="card-title">Charlie</h5>
-				<p><strong>Country:</strong> Japan</p>
-				<p><strong>City:</strong> Tokyo</p>
-				<p><strong>Availability:</strong> Evenings 7pm - 10pm</p>
-				<p><strong>Time Zone:</strong> Asia/Tokyo</p>
-				<button
-					class="btn btn-primary"
-					data-bs-toggle="modal"
-					data-bs-target="#inviteModal"
-					data-partner-name="Charlie"
-					data-partner-country="Japan"
-					data-partner-city="Tokyo"
-					data-partner-availability="Evenings 7pm - 10pm"
-					data-partner-timezone="Asia/Tokyo"
-				>Invite Session</button>
-				</div>
-			</div>
-		</div>
+		<?php endforeach; ?>
 	</div>
 
 	<!-- Modal -->
@@ -194,9 +172,13 @@ https://www.w3schools.com/bootstrap5/index.php
 
 	function handleResetRequest()
 	{
+		resetExchangePairTable();
+		resetUserPairTable();
 		resetTextSessionTable();
 		resetOnlineSessionTable();
 		resetInPersonSessionTable();
+		insertExchangePairData();
+		insertUserPairData();
 		insertTextSessionData();
 		insertOnlineSessionData();
 		insertInPersonSessionData();
@@ -204,6 +186,8 @@ https://www.w3schools.com/bootstrap5/index.php
 
 	function handleDisplayRequest()
 	{
+		printExchangePair();
+		printUserPair();
 		printOnlineSession();
 		printTextSession();
 		printInPersonSession();
