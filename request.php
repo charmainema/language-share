@@ -253,6 +253,8 @@ function getRequestDataByFunction($user_id, $queryFuncName) {
 		resetRequestTable();
 		resetPostTable();
 		resetUsersTable();
+		resetExchangePairTable();
+		resetUserPairTable();
 		insertUsersData();
 		insertPostData();
 		insertRequestData();

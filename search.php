@@ -117,31 +117,32 @@ function getReviewsByUsers($user_id)
     <?php include 'includes/header.php'; ?>
     <!-- Search Form -->
     <div class="container my-4">
-        <form class="row g-3" method="GET" action="index.php">
-            <?php
-            
-            echo '<div class="col-md-3">
+        <form class="row g-3" method="GET" action="">            
+            <div class="col-md-3">
                 <label class="form-label">Native Language</label>
                 <select class="form-select" name="native_language">
-                <option selected disabled>Select...</option>';
-                $languages = loadColumnDistinctTuples('POST', 'TEACHING_LANGUAGE');
-                foreach ($languages as $lang) {
-                    echo '<option value="' . htmlspecialchars($lang) . '">' . htmlspecialchars($lang) . '</option>';
-                }
-                echo '</select>
+                    <option selected disabled>Select...</option>
+                    <?php
+                    $languages = loadColumnDistinctTuples('POST', 'TEACHING_LANGUAGE');
+                    foreach ($languages as $lang) {
+                        echo '<option value="' . htmlspecialchars($lang) . '">' . htmlspecialchars($lang) . '</option>';
+                    }
+                    ?>
+                </select>
             </div>
             <div class="col-md-3">
                 <label class="form-label">Target Language</label>
                 <select class="form-select" name="target_language">
-                <option selected disabled>Select...</option>';
-                $languages = loadColumnDistinctTuples('POST', 'LEARNING_LANGUAGE');
-                foreach ($languages as $lang) {
-                    echo '<option value="' . htmlspecialchars($lang) . '">' . htmlspecialchars($lang) . '</option>';
-                }
-                echo '</select>
+                    <option selected disabled>Select...</option>
+                    <?php
+                    $languages = loadColumnDistinctTuples('POST', 'LEARNING_LANGUAGE');
+                    foreach ($languages as $lang) {
+                        echo '<option value="' . htmlspecialchars($lang) . '">' . htmlspecialchars($lang) . '</option>';
+                    }
+                    ?>
+                </select>
             </div>
-            ';
-            ?>
+
             <div class="col-md-3 align-self-end">
                 <button type="submit" class="btn btn-primary w-100">Search Partner</button>
             </div>
@@ -152,7 +153,12 @@ function getReviewsByUsers($user_id)
     <div class="container mb-5">
         <h4 class="mb-3">Matching Partners</h4>
         <?php
-        $posts = searchPostbyLanguage("English", "Spanish");
+        $posts = [];
+        if (isset($_GET['native_language']) && isset($_GET['target_language'])) {
+            $native = $_GET['native_language'];
+            $target = $_GET['target_language'];
+            $posts = searchPostbyLanguage($native, $target);
+        }
         echo '<ul class="list-group">';
         foreach ($posts as $post) {
             echo '<li class="list-group-item">
@@ -180,37 +186,6 @@ function getReviewsByUsers($user_id)
                 </li>';
         }
         echo '</ul>';
-        ?>
-    </div>
-
-
-
-        
-    <!-- Matching Results Placeholder -->
-    <div class="container mb-5">
-        <h4 class="mb-3"> </h4>
-        <?php
-        /*
-        $reviews = getReviewsByUsers("U001");
-        echo '<ul class="list-group">';
-        foreach ($reviews as $review) {
-            echo '<li class="list-group-item">
-                    <div class="row">
-                        <div class="col-md-9">
-                            <strong>Reviewee ID:</strong> ' . $review['REVIEWEE_ID'] . '<br>
-                            <strong>Rating:</strong> ' . $review['RATING'] . '<br>
-                            <strong>Comment:</strong> ' . $review['REVIEW_COMMENT'] . '<br>
-                            <strong>Reviewed At:</strong> ' . $review['REVIEWED_AT'] . '<br>
-                        </div>
-                        <div class="col-md-3 text-end">
-                            <a href="#" class="btn btn-sm btn-outline-primary mb-2 w-100">Send Request</a>
-                            <a href="#" class="btn btn-sm btn-outline-secondary w-100">View Reviews</a>
-                        </div>
-                    </div>
-                  </li>';
-        }
-        echo '</ul>';
-        */
         ?>
     </div>
 
