@@ -109,18 +109,6 @@ https://www.w3schools.com/bootstrap5/index.php
 		<div class="tab-pane fade" id="received" role="tabpanel" aria-labelledby="received-tab">
             <h3>Pending Requests:</h3><br>
 			<div class="row">
-                    <div class="col-md-6" id="0">
-						<div class="card mb-3">
-							<div class="card-body">
-								<h5 class="card-title">Request to Julia</h5>
-								<p class="card-text">Would like to meet.</p>
-								<p><strong>Availability:</strong> anytime</p>
-								<button onclick="migrateRequestApproved(this)" value="0" class="btn btn-success btn-sm me-2" id="a0">Approve</button>
-								<button onclick="migrateRequestDeclined(this)" value="0" class="btn btn-danger btn-sm" id="d0">Decline</button>
-							</div>
-						</div>
-					</div>
-
                 <!-- handle dynamic loading of received requests -->
                 <!-- TODO: add language and request date -->
                 <?php
@@ -137,8 +125,10 @@ https://www.w3schools.com/bootstrap5/index.php
 								<h5 class="card-title">Request from ' . $requester . '</h5>
 								<p class="card-text">' . $content . '</p>
 								<p><strong>Availability:</strong> ' . $availability . '</p>
-								<button onclick="migrateRequestApproved(this)" value="' . $request_id .'" class="btn btn-success btn-sm me-2" id="a' . $request_id . '">Approve</button>
-								<button onclick="migrateRequestDeclined(this)" value="' . $request_id . '" class="btn btn-danger btn-sm" id="d' . $request_id . '">Decline</button>
+                                <form method="post">
+								    <button type="submit" onclick="migrateRequestApproved(this)" name="approve" value="' . $request_id .'" class="btn btn-success btn-sm me-2" id="a' . $request_id . '">Approve</button>
+								    <button type="submit" onclick="migrateRequestDeclined(this)" name="decline" value="' . $request_id . '" class="btn btn-danger btn-sm" id="d' . $request_id . '">Decline</button>
+                                </form>
 							</div>
 						</div>
 					</div>';
@@ -177,6 +167,16 @@ https://www.w3schools.com/bootstrap5/index.php
                     migrateRequest(element, "declined");
                 }
             </script>
+
+            <?php 
+                if (isset($_POST["approve"]))
+                {
+                    updateRequestStatus($_POST["approve"], "Accepted");
+                } elseif (isset($_POST["decline"]))
+                {
+                    updateRequestStatus($_POST["decline"], "Declined");
+                }
+            ?>
 		</div>
   	</div>
 
