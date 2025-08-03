@@ -66,6 +66,31 @@ function getRequestQueryByUser($user_id)
 			WHERE R.user_id = '" . $user_id . "'";
 }
 
+// Get requests sent by a user (as the requester)
+function getRequestQueryBySender($user_id)
+{
+	return "SELECT R.*, U.user_id as post_owner_id, U.name as post_owner_name
+			FROM Request R 						   -- R = requester
+			JOIN Post P ON R.post_id = P.post_id
+			JOIN Users U ON P.user_id = U.user_id  -- U = post owner
+			WHERE R.user_id = '" . $user_id . "'";
+}
+
+// Get requests received by a user (as the post owner)
+function getRequestQueryByReceiver($user_id)
+{
+	return "SELECT R.*, 
+				U1.user_id AS post_owner_id,
+				U1.name AS post_owner_name,
+				U2.user_id AS requester_id,
+				U2.name AS requester_name
+			FROM Request R
+			JOIN Post P ON R.post_id = P.post_id
+			JOIN Users U1 ON P.user_id = U1.user_id  -- U1 = who receives the request (poster)
+			JOIN Users U2 ON R.user_id = U2.user_id  -- U2 = who sent the request (requester)
+			WHERE U1.user_id = '" . $user_id . "'";
+}
+
 // ==============================
 // registration.php queries
 // ==============================
@@ -106,14 +131,6 @@ function aggregateReviewRating($user_id)
             WHERE reviewee_id = '" . $user_id . "'";
 }
 
-// Aggregated GROUP BY
-function aggregateReviewRating($user_id)
-{
-	return  "SELECT R.user_id, AVG(rating)
-            FROM Review R
-            GROUP BY R.user_id
-            WHERE reviewee_id = '" . $user_id . "'";
-}
 
 // TODO: nested aggregation!!
 
