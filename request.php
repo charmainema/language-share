@@ -128,7 +128,7 @@ function getRequestDataByFunction($user_id, $queryFuncName) {
 					$content     	= htmlspecialchars($request['CONTENT']);
 					$availability 	= htmlspecialchars($request['AVAILABILITY']);
 					echo '
-					<div class="col-md-6" id="' . $request_id . '>
+					<div class="col-md-6" id="' . $request_id . '">
 						<div class="card mb-3">
 							<div class="card-body">
 								<h5 class="card-title">Request from ' . $requester . '</h5>
