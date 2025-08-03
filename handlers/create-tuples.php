@@ -67,6 +67,46 @@ function insertRequestData()
 }
 
 
+function insertExchangePairData()
+{
+    global $db_conn;
+    $exchangePairs = [
+        ['EP001', 'U001', 'U002'],
+        ['EP002', 'U003', 'U004'],
+        ['EP003', 'U005', 'U001'],
+        ['EP004', 'U002', 'U005'],
+        ['EP005', 'U004', 'U003']
+    ];
+    foreach ($exchangePairs as $pair) {
+        $sql = "INSERT INTO ExchangePair (pair_id, user1_id, user2_id) VALUES (
+            '{$pair[0]}', '{$pair[1]}', '{$pair[2]}'
+        )";
+        executePlainSQL($sql);
+    }
+    oci_commit($db_conn);
+    echo "<br>Inserted multiple sample ExchangePair records<br>";
+}
+
+function insertUserPairData()
+{
+    global $db_conn;
+    $userPairs = [
+        ['U001', 'EP001'],
+        ['U002', 'EP001'],
+        ['U003', 'EP002'],
+        ['U004', 'EP002'],
+        ['U005', 'EP003']
+    ];
+    foreach ($userPairs as $pair) {
+        $sql = "INSERT INTO UserPair (user_id, pair_id) VALUES (
+            '{$pair[0]}', '{$pair[1]}'
+        )";
+        executePlainSQL($sql);
+    }
+    oci_commit($db_conn);
+    echo "<br>Inserted multiple sample UserPair records<br>";
+}
+
 function insertPracticeModeData()
 {
 	global $db_conn;
