@@ -198,6 +198,13 @@ function getRequestDataByFunction($user_id, $queryFuncName) {
 	<?php
 	// The following code will be parsed as PHP
 
+	function updateRequestStatus($request_id, $new_status)
+	{
+		global $db_conn;
+		$result = executePlainSQL(getRequestStatusUpdateQuery($request_id, $new_status));
+		oci_commit($db_conn);
+	}
+	
 	function handleResetRequest()
 	{
 		resetRequestTable();

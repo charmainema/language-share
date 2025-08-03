@@ -91,6 +91,13 @@ function getRequestQueryByReceiver($user_id)
 			WHERE U1.user_id = '" . $user_id . "'";
 }
 
+function getRequestStatusUpdateQuery($request_id, $status)
+{
+	return "UPDATE Request
+			SET status = '" . $status . "'
+			WHERE request_id ='" . $request_id . "'";
+}
+
 // ==============================
 // registration.php queries
 // ==============================
