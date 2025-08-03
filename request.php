@@ -114,34 +114,86 @@ https://www.w3schools.com/bootstrap5/index.php
                 <?php
 				$requests = getRequestDataByFunction($logged_in_user_id, 'getRequestQueryByReceiver');
 				foreach ($requests as $request) {
-					$request_id		= htmlspecialchars($request['REQUEST_ID']);
-					$requester   	= htmlspecialchars($request['REQUESTER_NAME']);
-					$content     	= htmlspecialchars($request['CONTENT']);
-					$availability 	= htmlspecialchars($request['AVAILABILITY']);
-					echo '
-					<div class="col-md-6" id="' . $request_id . '">
-						<div class="card mb-3">
-							<div class="card-body">
-								<h5 class="card-title">Request from ' . $requester . '</h5>
-								<p class="card-text">' . $content . '</p>
-								<p><strong>Availability:</strong> ' . $availability . '</p>
-                                <form method="post">
-								    <button type="submit" onclick="migrateRequestApproved(this)" name="approve" value="' . $request_id .'" class="btn btn-success btn-sm me-2" id="a' . $request_id . '">Approve</button>
-								    <button type="submit" onclick="migrateRequestDeclined(this)" name="decline" value="' . $request_id . '" class="btn btn-danger btn-sm" id="d' . $request_id . '">Decline</button>
-                                </form>
-							</div>
-						</div>
-					</div>';
+                    $status          = htmlspecialchars($request['STATUS']);
+                    if ($status == 'Pending') 
+                    {
+                        $request_id		= htmlspecialchars($request['REQUEST_ID']);
+                        $requester   	= htmlspecialchars($request['REQUESTER_NAME']);
+                        $content     	= htmlspecialchars($request['CONTENT']);
+                        $availability 	= htmlspecialchars($request['AVAILABILITY']);
+                        echo '
+                        <div class="col-md-6" id="' . $request_id . '">
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <h5 class="card-title">Request from ' . $requester . '</h5>
+                                    <p class="card-text">' . $content . '</p>
+                                    <p><strong>Availability:</strong> ' . $availability . '</p>
+                                    <form method="post">
+                                        <button type="submit" onclick="migrateRequestApproved(this)" name="approve" value="' . $request_id .'" class="btn btn-success btn-sm me-2" id="a' . $request_id . '">Approve</button>
+                                        <button type="submit" onclick="migrateRequestDeclined(this)" name="decline" value="' . $request_id . '" class="btn btn-danger btn-sm" id="d' . $request_id . '">Decline</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>';
+                    }
 				}
 				?>
 			</div>
 
             <h3>Approved Requests:</h3><br>
             <div class="row" id="approved">
+                <!-- handle dynamic loading of approved requests -->
+                <?php
+                    $requests = getRequestDataByFunction($logged_in_user_id, 'getRequestQueryByReceiver');
+                    foreach ($requests as $request) {
+                        $status          = htmlspecialchars($request['STATUS']);
+                        if ($status == 'Accepted')
+                        {
+                            $request_id		= htmlspecialchars($request['REQUEST_ID']);
+                            $requester   	= htmlspecialchars($request['REQUESTER_NAME']);
+                            $content     	= htmlspecialchars($request['CONTENT']);
+                            $availability 	= htmlspecialchars($request['AVAILABILITY']);
+                            echo '
+                            <div class="col-md-6" id="' . $request_id . '">
+                                <div class="card mb-3">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Request from ' . $requester . '</h5>
+                                        <p class="card-text">' . $content . '</p>
+                                        <p><strong>Availability:</strong> ' . $availability . '</p>
+                                    </div>
+                                </div>
+                            </div>';
+                        }
+                    }
+				?>
             </div>
 
             <h3>Declined Requests:</h3><br>
             <div class="row" id="declined">
+                <!-- handle dynamic loading of declined requests -->
+            <?php
+				$requests = getRequestDataByFunction($logged_in_user_id, 'getRequestQueryByReceiver');
+				foreach ($requests as $request) {
+                    $status          = htmlspecialchars($request['STATUS']);
+                    if ($status == 'Declined') 
+                    {
+                        $request_id		= htmlspecialchars($request['REQUEST_ID']);
+                        $requester   	= htmlspecialchars($request['REQUESTER_NAME']);
+                        $content     	= htmlspecialchars($request['CONTENT']);
+                        $availability 	= htmlspecialchars($request['AVAILABILITY']);
+                        echo '
+                        <div class="col-md-6" id="' . $request_id . '">
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <h5 class="card-title">Request from ' . $requester . '</h5>
+                                    <p class="card-text">' . $content . '</p>
+                                    <p><strong>Availability:</strong> ' . $availability . '</p>
+                                </div>
+                            </div>
+                        </div>';
+                    }
+				}
+				?>
             </div>
 
             <!-- handles sorting of approved and declined requests -->
