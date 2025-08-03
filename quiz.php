@@ -1,3 +1,7 @@
+<!--
+  This HTML structure is adapted from the Bootstrap 5.3 Album example:
+  https://getbootstrap.com/docs/5.3/examples/album/
+-->
 <html>
     <head>
         <meta charset="utf-8">

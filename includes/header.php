@@ -1,9 +1,13 @@
+
 <?php
 if (session_status() === PHP_SESSION_NONE)
     session_start();
 ?>
 <?php if (isset($_SESSION['logged_in_user_id'])): ?>
-
+  <!--
+    This HTML structure is adapted from the Bootstrap 5.3 Album example:
+    https://getbootstrap.com/docs/5.3/examples/headers/
+  -->
   <header class="p-3 text-bg-dark">
     <div class="container">
       <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-lg-start">

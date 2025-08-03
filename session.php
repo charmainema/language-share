@@ -17,8 +17,14 @@ connectToDB();
 // pair of tags wherever the content switches to PHP
 ?>
 
-<html>
 
+<!--
+This page uses Bootstrap’s responsive grid system to create a three-column card layout.
+It employs Bootstrap components like cards, buttons, and modals to display partner information and invitation dialogs.
+Form controls (form-control, radio buttons) and utility classes (spacing, alignment) are used to style and organize the interface.
+https://www.w3schools.com/bootstrap5/index.php
+-->
+<html>
 <head>
 	<title>Language Exchange</title>
 	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">

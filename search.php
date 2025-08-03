@@ -103,8 +103,13 @@ function getReviewsByUsers($user_id)
     }
     return $resultArray;
 }
-
 ?>
+
+<!--
+This page uses Bootstrap’s grid system with containers, rows, and columns to create a responsive layout.
+It utilizes Bootstrap’s button styling for the search and action buttons.
+https://www.w3schools.com/bootstrap5/index.php
+-->
 <!DOCTYPE html>
 <html lang="en">
 <head>

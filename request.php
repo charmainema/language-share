@@ -33,13 +33,16 @@ function getRequestDataByFunction($user_id, $queryFuncName) {
 	return $resultArray;
 }
 
-
-// The next tag tells the web server to stop parsing the text as PHP. Use the
-// pair of tags wherever the content switches to PHP
 ?>
 
-<html>
 
+<!--
+This page uses Bootstrap’s responsive grid system with containers, rows, and columns to organize the layout.
+It implements Bootstrap’s card components to present request details in a clean, structured format.
+Bootstrap’s navigation pills and buttons provide interactive tabbed navigation and action controls with consistent styling.
+https://www.w3schools.com/bootstrap5/index.php
+-->
+<html>
 <head>
 	<title>Language Exchange</title>
 	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">

@@ -14,14 +14,14 @@ include('handlers/print-tuples.php');
 include('handlers/queries.php');
 include('includes/alerts.php');
 connectToDB();
-
-
-// The next tag tells the web server to stop parsing the text as PHP. Use the
-// pair of tags wherever the content switches to PHP
 ?>
 
-<html>
 
+<!--
+    This HTML structure is adapted from the Bootstrap 5.3 Album example:
+    https://getbootstrap.com/docs/5.3/examples/heroes/
+  -->
+<html>
 <head>
 	<title>Language Exchange</title>
 	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">

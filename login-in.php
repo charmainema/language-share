@@ -1,3 +1,5 @@
+https://getbootstrap.com/docs/5.3/examples/sign-in/
+
 <?php
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
@@ -14,14 +16,14 @@ include('handlers/print-tuples.php');
 include('handlers/queries.php');
 include('includes/alerts.php');
 connectToDB();
-
-
-// The next tag tells the web server to stop parsing the text as PHP. Use the
-// pair of tags wherever the content switches to PHP
 ?>
 
-<html lang="en" data-bs-theme="dark">
 
+<!--
+    This HTML structure is adapted from the Bootstrap 5.3 Album example:
+    https://getbootstrap.com/docs/5.3/examples/sign-in/
+  -->
+<html lang="en" data-bs-theme="dark">
 <head>
 	<title>Language Exchange</title>
 	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">

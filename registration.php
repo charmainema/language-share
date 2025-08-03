@@ -18,14 +18,16 @@ include('handlers/create-tuples.php');
 include('handlers/print-tuples.php');
 include('handlers/insert-query.php');
 connectToDB();
-
-
-// The next tag tells the web server to stop parsing the text as PHP. Use the
-// pair of tags wherever the content switches to PHP
 ?>
 
-<html>
 
+<!--
+This page uses Bootstrap to structure the form with containers, fieldsets, and grids for layout and spacing.
+It also applies Bootstrap components such as buttons, alerts, input fields, dropdowns, 
+and switches to ensure a consistent and responsive design.
+https://www.w3schools.com/bootstrap5/index.php
+-->
+<html>
 <head>
 	<title>Language Exchange</title>
 	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
