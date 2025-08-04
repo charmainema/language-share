@@ -32,7 +32,6 @@ function getRequestDataByFunction($user_id, $queryFuncName) {
 	}
 	return $resultArray;
 }
-
 ?>
 
 
@@ -305,17 +304,18 @@ https://www.w3schools.com/bootstrap5/index.php
 		echo "<br>New user pair created successfully.<br>";
 	}
 
-	
 	function handleResetRequest()
 	{
+		resetUsersTable();
 		resetRequestTable();
 		resetPostTable();
-		resetUsersTable();
 		resetExchangePairTable();
 		resetUserPairTable();
 		insertUsersData();
-		insertPostData();
 		insertRequestData();
+		insertPostData();
+		insertExchangePairData();
+		insertUserPairData();
 	}
 
 	function handleDisplayRequest()
@@ -323,6 +323,8 @@ https://www.w3schools.com/bootstrap5/index.php
 		printRequest();
 		printPost();
 		printUsers();
+		printExchangePair();
+		printUserPair();
 	}
 
 	function handleApproveRequest()

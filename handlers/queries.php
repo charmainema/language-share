@@ -177,7 +177,7 @@ function aggregateReviewRating($user_id)
             WHERE reviewee_id = '" . $user_id . "'";
 }
 
-function laodPartnerByUserIDQuery($user_id)
+function loadPartnerByUserIDQuery($user_id)
 {
 	return "SELECT U.user_id, U.name 
 			FROM Users U
@@ -191,6 +191,9 @@ function laodPartnerByUserIDQuery($user_id)
 				WHERE user2_id = '" . $user_id . "'
 			)";
 }
+
+
+
 
 // ==============================
 // session.php queries

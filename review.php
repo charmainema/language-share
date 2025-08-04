@@ -3,6 +3,11 @@ ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
+// parameters
+session_start();
+$logged_in_user_id = $_SESSION['logged_in_user_id'] ?? '';
+echo '<!-- logged_in_user_id: ' . $logged_in_user_id . ' -->';
+
 $db_conn = NULL;	// login credentials are used in connectToDB()
 $success = true;	// keep track of errors so page redirects only if there are no errors
 $show_debug_alert_messages = False; // show which methods are being triggered (see debugAlertMessage())
@@ -11,21 +16,22 @@ include('includes/db-connection.php');
 include('handlers/reset-tables.php');
 include('handlers/create-tuples.php');
 include('handlers/print-tuples.php');
+include('handlers/queries.php');
 connectToDB();
 
 function loadPartnerByUserID($user_id)
 {
     global $db_conn;
-    $statement = executePlainSQL(laodPartnerByUserIDQuery($user_id));
+    $statement = executePlainSQL(loadPartnerByUserIDQuery($user_id));
     $resultArray = [];
     while ($row = oci_fetch_assoc($statement)) {
-        $resultArray = $row;
+        $resultArray[] = $row;
     }
     return $resultArray;
 }
-
-
 ?>
+
+
 <html>
 
 <head>
@@ -62,24 +68,36 @@ function loadPartnerByUserID($user_id)
 
             <!-- Write a Review Tab -->
             <div class="tab-pane fade show active" id="write" role="tabpanel" aria-labelledby="write-tab">
-                <div class="mb-3">
-                    <label for="partner" class="form-label">Partner</label>
-                    <input type="text" class="form-control" id="partner" name="partner" required>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label for="age" class="form-label">Rating</label>
-                        <input type="number" class="form-control" id="rating" name="rating" required>
+                <form method="POST" action="review.php">
+                    <div class="mb-3">
+                        <label class="form-label" for="partner">Partner</label>
+                        <select class="form-select" name="partner_dropdown" required>
+                            <option selected disabled>Select...</option>
+                            <?php
+                            $partners = loadPartnerByUserID($logged_in_user_id);
+                            if (is_array($partners) && !empty($partners))
+                                foreach ($partners as $partner) 
+                                    echo '<option value="' . htmlspecialchars($partner['USER_ID']) . '">' . htmlspecialchars($partner['NAME']) . '</option>';
+                            else 
+                                echo '<option disabled>No partners found</option>';
+                            ?>
+                        </select>
                     </div>
-                </div>
 
-                <div class="mb-3">
-                    <label for="comment" class="form-label">Comment</label>
-                    <textarea class="form-control" name="comment" id="comment" rows="4" required></textarea>
-                </div>
-                
-                <button type="submit" class="btn btn-primary px-4" name="submit_review">Submit</button>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="age" class="form-label">Rating</label>
+                            <input type="number" class="form-control" id="rating" name="rating" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="comment" class="form-label">Comment</label>
+                        <textarea class="form-control" name="comment" id="comment" rows="4" required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary px-4" name="submit_review">Submit</button>
+                </form>
             </div>
 
             <!-- Written Reviews Tab -->
@@ -181,18 +199,6 @@ function loadPartnerByUserID($user_id)
                                             PRIMARY KEY (pair_id, reviewee_id)
 											)");	
 		insertReviewData();
-		oci_commit($db_conn);
-	}
-
-	function insertReviewData()
-	{
-		global $db_conn;
-		// Insert 5 review tuples
-		executePlainSQL("INSERT INTO Reviews VALUES ('EP001', 'U002', DATE '2025-07-25', 5, 'Very engaging and helpful partner!')");
-		executePlainSQL("INSERT INTO Reviews VALUES ('EP001', 'U001', DATE '2025-07-25', 4, 'Great conversation, but sometimes hard to understand.')");
-		executePlainSQL("INSERT INTO Reviews VALUES ('EP002', 'U003', DATE '2025-07-24', 3, 'It was okay.')");
-		executePlainSQL("INSERT INTO Reviews VALUES ('EP002', 'U004', DATE '2025-07-24', 2, 'Did not show up on time.')");
-		executePlainSQL("INSERT INTO Reviews VALUES ('EP003', 'U005', DATE '2025-07-23', 5, 'Wonderful experience!')");
 		oci_commit($db_conn);
 	}
 

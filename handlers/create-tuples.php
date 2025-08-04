@@ -79,6 +79,7 @@ function insertExchangePairData()
         ['U003U004', 'U003', 'U004'],
         ['U001U005', 'U001', 'U005'],
         ['U002U005', 'U002', 'U005'],
+        ['U001U003', 'U003', 'U001']
     ];
     foreach ($exchangePairs as $pair) {
         $sql = "INSERT INTO ExchangePair (pair_id, user1_id, user2_id) VALUES (
@@ -94,11 +95,16 @@ function insertUserPairData()
 {
     global $db_conn;
     $userPairs = [
-        ['U001', 'EP001'],
-        ['U002', 'EP001'],
-        ['U003', 'EP002'],
-        ['U004', 'EP002'],
-        ['U005', 'EP003']
+        ['U001', 'U001U002'],
+        ['U002', 'U001U002'],
+        ['U003', 'U003U004'],
+        ['U004', 'U003U004'],
+        ['U001', 'U001U005'],
+        ['U005', 'U001U005'],
+        ['U002', 'U002U005'],
+        ['U005', 'U002U005'],
+        ['U001', 'U001U003'],
+        ['U003', 'U001U003']
     ];
     foreach ($userPairs as $pair) {
         $sql = "INSERT INTO UserPair (user_id, pair_id) VALUES (
@@ -164,8 +170,6 @@ function insertReviewData()
     oci_commit($db_conn);
     echo "<br>Inserted sample Review records<br>";
 }
-
-
 
 function insertTextSessionData() {
 	global $db_conn;
