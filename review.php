@@ -13,8 +13,15 @@ include('handlers/create-tuples.php');
 include('handlers/print-tuples.php');
 connectToDB();
 
-?>
+function loadPartnerByUserID($user_id)
+{
+    global $db_conn;
+    $statement = executePlainSQL();
+}
 
+
+
+?>
 <html>
 
 <head>

@@ -87,7 +87,7 @@ https://www.w3schools.com/bootstrap5/index.php
 	<!-- Modal -->
 	<div class="modal fade" id="inviteModal" tabindex="-1" aria-labelledby="inviteModalLabel" aria-hidden="true">
 		<div class="modal-dialog">
-			<form id="inviteForm">
+			<form id="inviteForm" method="POST" action="session.php">
 				<div class="modal-content">
 					<div class="modal-header">
 					<h5 class="modal-title" id="inviteModalLabel">Invite Session</h5>
@@ -191,6 +191,11 @@ https://www.w3schools.com/bootstrap5/index.php
 		printOnlineSession();
 		printTextSession();
 		printInPersonSession();
+	}
+
+	function handleSessionCreation()
+	{
+		
 	}
 
 	// HANDLE ALL POST ROUTES

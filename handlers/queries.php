@@ -177,6 +177,21 @@ function aggregateReviewRating($user_id)
             WHERE reviewee_id = '" . $user_id . "'";
 }
 
+function laodPartnerByUserIDQuery($user_id)
+{
+	return "SELECT * 
+			FROM Users
+			WHERE user_id IN (
+				SELECT user2_id
+				FROM ExchangePair P
+				WHERE user1_id = '" . $user_id . "'
+				UNION
+				SELECT user1_id
+				FROM ExchangePair P
+				WHERE user2_id = '" . $user_id . "'
+			)";
+}
+
 // ==============================
 // session.php queries
 // ==============================
