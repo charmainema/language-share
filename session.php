@@ -48,9 +48,9 @@ https://www.w3schools.com/bootstrap5/index.php
 	<?php include 'includes/header.php'; ?>
 
 	<div class="container my-4">
+    <!-- partners -->
 	<h2>Your Partners</h2>
 	<div class="row">
-
 		<?php
 		$partners = getPartnerByUserID($logged_in_user_id);
 		foreach ($partners as $partner):
@@ -61,7 +61,7 @@ https://www.w3schools.com/bootstrap5/index.php
 			$partner_teach_lang = htmlspecialchars($partner['TEACHING_LANGUAGE']);
 			$partner_learn_lang = htmlspecialchars($partner['LEARNING_LANGUAGE']);
 		?>
-				
+
 		<div class="col-md-4">
 			<div class="card mb-3">
 				<div class="card-body">
@@ -83,6 +83,86 @@ https://www.w3schools.com/bootstrap5/index.php
 		</div>
 		<?php endforeach; ?>
 	</div>
+
+    <!-- invites -->
+    <h2>Your Invites</h2>
+    <div class="row">
+        <div class="col-md-4">
+			<div class="card mb-3">
+				<div class="card-body">
+					<h5 class="card-title">Name</h5>
+                    <p><strong>Session Type:</strong> in-person</p>
+					<p><strong>Country:</strong> </p>
+					<p><strong>City:</strong> </p>
+                    <p><strong>Address:</strong> </p>
+					<p><strong>Teaching Language:</strong> </p>
+					<p><strong>Learning Language:</strong> </p>
+                    <p><strong>Session Date & Time:</strong> </p>
+					<form method="post">
+                        <button type="submit" name="approve" value="" class="btn btn-success btn-sm me-2" id="a">Accept</button>
+                        <button type="submit" name="decline" value="" class="btn btn-danger btn-sm" id="d">Decline</button>
+                    </form>
+				</div>
+			</div>
+		</div>
+    </div>
+
+    <!-- in-person sessions -->
+    <h2>Upcoming In-Person Sessions</h2>
+    <div class="row">
+        <div class="col-md-4">
+			<div class="card mb-3">
+				<div class="card-body">
+					<h5 class="card-title">Name</h5>
+					<p><strong>Country:</strong> </p>
+					<p><strong>City:</strong> </p>
+                    <p><strong>Address:</strong> </p>
+					<p><strong>Teaching Language:</strong> </p>
+					<p><strong>Learning Language:</strong> </p>
+                    <p><strong>Session Date & Time:</strong> </p>
+				</div>
+			</div>
+		</div>
+    </div>
+
+    <!-- online sessions -->
+    <h2>Upcoming Online Sessions</h2>
+    <div class="row">
+        <div class="col-md-4">
+			<div class="card mb-3">
+				<div class="card-body">
+					<h5 class="card-title">Name</h5>
+					<p><strong>Teaching Language:</strong> </p>
+					<p><strong>Learning Language:</strong> </p>
+                    <p><strong>Session Date & Time:</strong> </p>
+                    <p><strong>Session link:</strong> </p>
+				</div>
+			</div>
+		</div>
+    </div>
+
+    <!-- online sessions -->
+    <h2>Upcoming Text Sessions</h2>
+    <div class="row">
+        <div class="col-md-4">
+			<div class="card mb-3">
+				<div class="card-body">
+					<h5 class="card-title">Name</h5>
+					<p><strong>Teaching Language:</strong> </p>
+					<p><strong>Learning Language:</strong> </p>
+                    <p><strong>Session Date & Time:</strong> </p>
+                    <form method="post">
+                    <div class="mb-3">
+                            <label class="form-label" for="record"><strong>Record:</strong></label>
+                            <input type="text" class="form-control" name="record">
+ 
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit</button>
+                    </form>
+				</div>
+			</div>
+		</div>
+    </div>
 
 	<!-- Modal -->
 	<div class="modal fade" id="inviteModal" tabindex="-1" aria-labelledby="inviteModalLabel" aria-hidden="true">
