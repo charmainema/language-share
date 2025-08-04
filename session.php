@@ -234,7 +234,7 @@ https://www.w3schools.com/bootstrap5/index.php
                     </div>
                     <p><strong>Session Type:</strong><span id="partnerTimezone"></span></p>
                     <div class="mb-3" id="session-type">
-                        <input onchange="displayInPersonFields()" type="radio" id="in-person" name="session-type" value="in-person">
+                        <input onchange="displayInPersonFields()" type="radio" id="in-person" name="session-type" value="in-person" required>
                         <label for="in-person">In-Person</label>
                         <input onchange="displayOnlineFields()" type="radio" id="online" name="session-type" value="online">
                         <label for="online">Online</label>
