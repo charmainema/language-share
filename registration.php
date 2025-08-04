@@ -160,6 +160,7 @@ https://www.w3schools.com/bootstrap5/index.php
 		resetUsersTable();
 		resetPracticeModeTable();
 		resetPreferredPracticeModeTable();
+		resetUserTimeZone();
 		insertUsersData();
 		insertPracticeModeData();
 	}
@@ -169,7 +170,39 @@ https://www.w3schools.com/bootstrap5/index.php
 		printUsers();
 		printPracticeMode();
 		printPreferredPracticeMode();
+		printUserTimeZone();
 	}
+
+	// this code is adopted from 
+    // https://stackoverflow.com/questions/23212681/php-get-latitude-longitude-from-an-address
+	function getLatLonGoogle($city, $country, $apiKey) {
+        $address = urlencode("$city, $country");
+        $url = "https://maps.googleapis.com/maps/api/geocode/json?address=$address&key=$apiKey";
+
+        $response = file_get_contents($url);
+        $data = json_decode($response, true);
+
+        if ($data['status'] === 'OK') {
+            $location = $data['results'][0]['geometry']['location'];
+            return ['lat' => $location['lat'], 'lon' => $location['lng']];
+        } else {
+            return null;
+        }
+    }
+
+    // this code is adopted from 
+    // https://stackoverflow.com/questions/22088618/how-to-get-time-zone-of-a-place-in-php
+	function getTimezoneGoogle($lat, $lon, $timestamp, $apiKey) {
+        $url = "https://maps.googleapis.com/maps/api/timezone/json?location={$lat},{$lon}&timestamp={$timestamp}&key=$apiKey";
+        $response = file_get_contents($url);
+        $data = json_decode($response, true);
+
+        if ($data['status'] === 'OK') {
+            return $data['timeZoneId'];  
+        } else {
+            return null;
+        }
+    }
 
 	function handleProfileSubmission()
 	{
@@ -204,6 +237,25 @@ https://www.w3schools.com/bootstrap5/index.php
 			#echo "<script> setTimeout(function() {window.location.href = 'index.php';}, 5000);  // Redirect after 3 seconds</script>";
 		} catch (Exception $e) {
 			echo "<p>Error: " . htmlspecialchars($e->getMessage()) . "</p>";
+		}
+
+		$apiKey = 'AIzaSyB9AObSPHZl7rOmils7B2hHISZvRnvLPLg';
+		$latlon = getLatLonGoogle($_POST['city'], $_POST['country'], $apiKey);
+		if ($latlon !== null) {
+			$lat = $latlon['lat'];
+			$lon = $latlon['lon'];
+			$timestamp = time();
+			$timezone = getTimezoneGoogle($lat, $lon, $timestamp, $apiKey);
+			if ($timezone !== null) {
+				echo "Latitude: $lat<br>";
+				echo "Longitude: $lon<br>";
+				echo "TimeZone: $timezone<br>";
+				insertUserTimezone($_POST['city'], $timezone);
+			} else {
+				echo "not able to get timezone";
+			}
+		} else {
+			echo "not able to get latitude and longitude";
 		}
 	}
 

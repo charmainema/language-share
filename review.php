@@ -82,8 +82,6 @@ function handleReviewSubmission()
         echo "<p>Review updated successfully.</p>";
     }
 }
-
-
 ?>
 
 

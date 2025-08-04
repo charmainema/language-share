@@ -21,6 +21,25 @@ function printUsers()
 	echo "</table>";
 }
 
+function printUserTimeZone()
+{
+	global $db_conn;
+	$result = executePlainSQL("SELECT * FROM UserTimeZone");
+	echo "<br>Retrieved data from table UserTimeZone:<br>";
+	echo "<table>";
+	echo "<tr><th>City</th><th>TimeZone</th></tr>";
+	while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
+		echo "<tr>";
+		foreach ($row as $value) {
+			if (is_object($value)) 
+				$value = $value->load();
+			echo "<td>" . htmlspecialchars($value) . "</td>";
+		}
+		echo "</tr>";
+	}
+	echo "</table>";
+}
+
 function printPracticeMode()
 {
 	global $db_conn;

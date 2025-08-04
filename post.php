@@ -20,5 +20,12 @@ connectToDB();
 
 // TODO: HTML and DB handling
 
+
+
+
+
+
+
+
 ?>
 

@@ -141,6 +141,13 @@ function insertPreferredPracticeMode($tuple)
     oci_commit($db_conn);
 }
 
+function insertUserTimezone($city, $timezone)
+{
+	global $db_conn;
+	executePlainSQL("INSERT INTO UserTimeZone (city, time_zone) VALUES ('$city','$timezone')");
+	oci_commit($db_conn);
+}
+
 // Aggregated HAVING
 function aggregateUserAge($minimum)
 {

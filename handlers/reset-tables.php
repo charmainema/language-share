@@ -41,6 +41,17 @@ function resetUsersTable() {
     oci_commit($db_conn);
 }
 
+function resetUserTimeZone() {
+	global $db_conn;
+	$table = "UserTimeZone";
+	resetTable($table);
+	executePlainSQL("CREATE TABLE $table (city varchar (40) PRIMARY KEY,
+                                        time_zone varchar (50) NULL
+                                        )");
+	echo "<br>$table Table created successfully.<br>";
+    oci_commit($db_conn);
+}
+
 function resetPracticeModeTable() {
     global $db_conn;
 	$table = "PracticeMode";
