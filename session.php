@@ -97,21 +97,72 @@ https://www.w3schools.com/bootstrap5/index.php
 					<p>Invite partner: <strong><span id="partnerName"></span></strong></p>
 					<p><strong>Country:</strong> <span id="partnerCountry"></span></p>
 					<p><strong>City:</strong> <span id="partnerCity"></span></p>
-					<p><strong>Availability:</strong> <span id="partnerAvailability"></span></p>
-					<p><strong>Time Zone:</strong> <span id="partnerTimezone"></span></p>
-                    <p>Session Type:<span id="partnerTimezone"></span></p>
-                    <div class="radio-list">
-                        <input type="radio" id="in-person" name="session-type" value="in-person">
+                    <div class="mb-3">
+                        <label for="availability" class="form-label" id="parterAvailability">
+                            <strong>Availability:</strong>
+                        </label>
+                        <input type="text" class="form-control" id="availability" name="availability" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="time_zone" id="partnerTimezone">
+                            <strong>Time Zone:</strong>
+                        </label>
+                        <!-- timezones taken from https://gist.github.com/nodesocket/3919205 -->
+                        <!-- author: Justin Keller (nodesocket), 2012 -->
+                        <select name="time_zone" id="timezone-time_zone" class="form-select">
+                            <option value="-12:00">(GMT -12:00) Eniwetok, Kwajalein</option>
+                            <option value="-11:00">(GMT -11:00) Midway Island, Samoa</option>
+                            <option value="-10:00">(GMT -10:00) Hawaii</option>
+                            <option value="-09:50">(GMT -9:30) Taiohae</option>
+                            <option value="-09:00">(GMT -9:00) Alaska</option>
+                            <option value="-08:00">(GMT -8:00) Pacific Time (US &amp; Canada)</option>
+                            <option value="-07:00">(GMT -7:00) Mountain Time (US &amp; Canada)</option>
+                            <option value="-06:00">(GMT -6:00) Central Time (US &amp; Canada), Mexico City</option>
+                            <option value="-05:00">(GMT -5:00) Eastern Time (US &amp; Canada), Bogota, Lima</option>
+                            <option value="-04:50">(GMT -4:30) Caracas</option>
+                            <option value="-04:00">(GMT -4:00) Atlantic Time (Canada), Caracas, La Paz</option>
+                            <option value="-03:50">(GMT -3:30) Newfoundland</option>
+                            <option value="-03:00">(GMT -3:00) Brazil, Buenos Aires, Georgetown</option>
+                            <option value="-02:00">(GMT -2:00) Mid-Atlantic</option>
+                            <option value="-01:00">(GMT -1:00) Azores, Cape Verde Islands</option>
+                            <option value="+00:00" selected="selected">(GMT) Western Europe Time, London, Lisbon, Casablanca</option>
+                            <option value="+01:00">(GMT +1:00) Brussels, Copenhagen, Madrid, Paris</option>
+                            <option value="+02:00">(GMT +2:00) Kaliningrad, South Africa</option>
+                            <option value="+03:00">(GMT +3:00) Baghdad, Riyadh, Moscow, St. Petersburg</option>
+                            <option value="+03:50">(GMT +3:30) Tehran</option>
+                            <option value="+04:00">(GMT +4:00) Abu Dhabi, Muscat, Baku, Tbilisi</option>
+                            <option value="+04:50">(GMT +4:30) Kabul</option>
+                            <option value="+05:00">(GMT +5:00) Ekaterinburg, Islamabad, Karachi, Tashkent</option>
+                            <option value="+05:50">(GMT +5:30) Bombay, Calcutta, Madras, New Delhi</option>
+                            <option value="+05:75">(GMT +5:45) Kathmandu, Pokhara</option>
+                            <option value="+06:00">(GMT +6:00) Almaty, Dhaka, Colombo</option>
+                            <option value="+06:50">(GMT +6:30) Yangon, Mandalay</option>
+                            <option value="+07:00">(GMT +7:00) Bangkok, Hanoi, Jakarta</option>
+                            <option value="+08:00">(GMT +8:00) Beijing, Perth, Singapore, Hong Kong</option>
+                            <option value="+08:75">(GMT +8:45) Eucla</option>
+                            <option value="+09:00">(GMT +9:00) Tokyo, Seoul, Osaka, Sapporo, Yakutsk</option>
+                            <option value="+09:50">(GMT +9:30) Adelaide, Darwin</option>
+                            <option value="+10:00">(GMT +10:00) Eastern Australia, Guam, Vladivostok</option>
+                            <option value="+10:50">(GMT +10:30) Lord Howe Island</option>
+                            <option value="+11:00">(GMT +11:00) Magadan, Solomon Islands, New Caledonia</option>
+                            <option value="+11:50">(GMT +11:30) Norfolk Island</option>
+                            <option value="+12:00">(GMT +12:00) Auckland, Wellington, Fiji, Kamchatka</option>
+                            <option value="+12:75">(GMT +12:45) Chatham Islands</option>
+                            <option value="+13:00">(GMT +13:00) Apia, Nukualofa</option>
+                            <option value="+14:00">(GMT +14:00) Line Islands, Tokelau</option>
+                        </select>
+                    </div>
+                    <p><strong>Session Type:</strong><span id="partnerTimezone"></span></p>
+                    <div class="mb-3" id="session-type">
+                        <input onchange="displayInPersonFields()" type="radio" id="in-person" name="session-type" value="in-person">
                         <label for="in-person">In-Person</label>
-                        <input type="radio" id="online" name="session-type" value="online">
+                        <input onchange="displayOnlineFields()" type="radio" id="online" name="session-type" value="online">
                         <label for="online">Online</label>
-                        <input type="radio" id="text" name="session-type" value="text">
+                        <input onchange="removeSessionFields()" type="radio" id="text" name="session-type" value="text">
                         <label for="text">Text</label>
                     </div>
-
-
 					<div class="mb-3">
-						<label for="sessionDatetime" class="form-label">Session Date & Time</label>
+						<label for="sessionDatetime" class="form-label"><strong>Session Date & Time:</strong></label>
 						<input type="datetime-local" class="form-control" id="sessionDatetime" required>
 					</div>
 					</div>
@@ -119,6 +170,77 @@ https://www.w3schools.com/bootstrap5/index.php
 					<button type="submit" class="btn btn-primary">Send Invite</button>
 					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
 					</div>
+
+                    <script>
+                    // Else if "text" button is selected, display fields for text session
+
+                    // remove previous fields, if any
+                    function removeSessionFields() {
+                        address = document.getElementById("address");
+                        if (address) {
+                            address.remove();
+                        }
+
+                        sessionLink = document.getElementById("session-link");
+                        if (sessionLink) {
+                            sessionLink.remove();
+                        }
+                    }
+
+                    // create fields for in-person session and add to form
+                    function displayInPersonFields() {
+                        // clear fields
+                        removeSessionFields();
+
+                        // create field for address
+                        div = document.createElement("div");
+                        div.setAttribute("class", "mb-3");
+                        div.setAttribute("id", "address");
+
+                        label = document.createElement("label");
+                        label.setAttribute("for", "address");
+                        label.innerHTML = "Address:";
+
+                        input = document.createElement("input");
+                        input.setAttribute("type", "text");
+                        input.setAttribute("class", "form-control");
+                        input.setAttribute("name", "address");
+                        input.required = true;
+
+                        div.appendChild(label);
+                        div.appendChild(input);
+
+                        radioSelect = document.getElementById("session-type");
+                        radioSelect.appendChild(div);
+                    }
+
+                    // create fields for online session and add to form
+                    function displayOnlineFields() {
+                        // clear other fields
+                        removeSessionFields();
+
+                        // create field for session link
+                        div = document.createElement("div");
+                        div.setAttribute("class", "mb-3");
+                        div.setAttribute("id", "session-link");
+
+                        label = document.createElement("label");
+                        label.setAttribute("for", "session-link");
+                        label.innerHTML = "Session link:";
+
+                        input = document.createElement("input");
+                        input.setAttribute("type", "text");
+                        input.setAttribute("class", "form-control");
+                        input.setAttribute("name", "session-link");
+                        input.required = true;
+
+                        div.appendChild(label);
+                        div.appendChild(input);
+
+                        radioSelect = document.getElementById("session-type");
+                        radioSelect.appendChild(div);
+                    }
+                    </script>
 				</div>
 			</form>
 		</div>
