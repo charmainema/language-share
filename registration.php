@@ -16,7 +16,7 @@ include('includes/db-connection.php');
 include('handlers/reset-tables.php');
 include('handlers/create-tuples.php');
 include('handlers/print-tuples.php');
-include('handlers/insert-query.php');
+include('handlers/queries.php');
 connectToDB();
 ?>
 
