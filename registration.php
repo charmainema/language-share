@@ -178,7 +178,6 @@ https://www.w3schools.com/bootstrap5/index.php
 	function getLatLonGoogle($city, $country, $apiKey) {
         $address = urlencode("$city, $country");
         $url = "https://maps.googleapis.com/maps/api/geocode/json?address=$address&key=$apiKey";
-
         $response = file_get_contents($url);
         $data = json_decode($response, true);
 
