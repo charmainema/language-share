@@ -128,27 +128,29 @@ function getReviewByReviewee($user_id)
             <!-- Written Reviews Tab -->
             <div class="tab-pane fade" id="written" role="tabpanel" aria-labelledby="written-tab">
                 <div class="row" id="written-reviews-container">
-                    
-                    <div class="col-md-6">
-                        <div class="card mb-3">
-                            <div class="card-body">
-                                <h5 class="card-title">Review for Bob</h5>
-                                <p class="card-text">Very engaging and helpful partner!</p>
-                                <p><strong>Rating:</strong>★★★★★</p>
-                                <p class="text-muted mt-2">Reviewed on 2025-07-01</p>
+                    <?php
+                    $written_reviews = getReviewByReviewer($logged_in_user_id);
+                    foreach ($written_reviews as $review) {
+                        $pair_id        = htmlspecialchars($review['PAIR_ID']);
+                        $reviewee_id    = htmlspecialchars($review['REVIEWEE_ID']);
+                        $reviewee_name  = htmlspecialchars($review['REVIEWEE_NAME']);
+                        $reviewed_at    = htmlspecialchars($review['REVIEWED_AT']);
+                        $rating         = htmlspecialchars($review['RATING']);
+                        $stars          = str_repeat('★', $rating) . str_repeat('☆', 5 - $rating);
+                        $comment        = htmlspecialchars($review['REVIEW_COMMENT']);
+                        echo '
+                        <div class="col-md-6">
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <h5 class="card-title">Review for ' . $reviewee_name . '</h5>
+                                    <p class="card-text">' . $comment . '</p>
+                                    <p><strong>Rating:</strong> ' . $stars  . '</p>
+                                    <p class="text-muted mt-2">Reviewed on ' . $reviewed_at . '</p>
+                                </div>
                             </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="card mb-3">
-                            <div class="card-body">
-                                <h5 class="card-title">Review for Alice</h5>
-                                <p class="card-text">It was okay.</p>
-                                <p><strong>Rating:</strong>★★★☆☆</p>
-                                <p class="text-muted mt-2">Reviewed on 2025-06-28</p>
-                            </div>
-                        </div>
-                    </div>
+                        </div>';
+                    }
+                    ?>
                 </div>
             </div>
 
@@ -160,8 +162,8 @@ function getReviewByReviewee($user_id)
                     foreach ($received_reviews as $review) {
                         $pair_id        = htmlspecialchars($review['PAIR_ID']);
                         $reviewee_id    = htmlspecialchars($review['REVIEWEE_ID']);
-                        $reviewer_id    = htmlspecialchars($review['PARTNER_ID']);
-                        $reviewer_name  = htmlspecialchars($review['PARTNER_NAME']);
+                        $reviewer_id    = htmlspecialchars($review['REVIEWER_ID']);
+                        $reviewer_name  = htmlspecialchars($review['REVIEWER_NAME']);
                         $reviewed_at    = htmlspecialchars($review['REVIEWED_AT']);
                         $rating         = htmlspecialchars($review['RATING']);
                         $stars          = str_repeat('★', $rating) . str_repeat('☆', 5 - $rating);

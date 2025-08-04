@@ -194,7 +194,7 @@ function loadPartnerByUserIDQuery($user_id)
 
 function loadReviewByReviewerQuery($user_id)
 {
-	return "SELECT R.*, U.user_id AS partner_id, U.name AS partner_name
+	return "SELECT R.*, U.name AS reviewee_name
 			FROM (
 				SELECT pair_id, user2_id AS partner_id
 				FROM ExchangePair
@@ -205,12 +205,12 @@ function loadReviewByReviewerQuery($user_id)
 				WHERE user2_id = '$user_id') EP
 			JOIN Review R ON R.pair_id = EP.pair_id
 			JOIN Users U ON EP.partner_id = U.user_id
-			WHERE R.reviewee_id <> '$user_id'";
+			WHERE R.reviewee_id = EP.partner_id";
 }
 
 function loadReviewByRevieweeQuery($user_id)
 {
-	return "SELECT R.*, U.user_id AS partner_id, U.name AS partner_name
+	return "SELECT R.*, U.user_id AS reviewer_id, U.name AS reviewer_name
 			FROM (
 				SELECT pair_id, user2_id AS partner_id
 				FROM ExchangePair
