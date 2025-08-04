@@ -16,9 +16,13 @@ connectToDB();
 function loadPartnerByUserID($user_id)
 {
     global $db_conn;
-    $statement = executePlainSQL();
+    $statement = executePlainSQL(laodPartnerByUserIDQuery($user_id));
+    $resultArray = [];
+    while ($row = oci_fetch_assoc($statement)) {
+        $resultArray = $row;
+    }
+    return $resultArray;
 }
-
 
 
 ?>

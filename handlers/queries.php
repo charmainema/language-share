@@ -179,8 +179,8 @@ function aggregateReviewRating($user_id)
 
 function laodPartnerByUserIDQuery($user_id)
 {
-	return "SELECT * 
-			FROM Users
+	return "SELECT U.user_id, U.name 
+			FROM Users U
 			WHERE user_id IN (
 				SELECT user2_id
 				FROM ExchangePair P
