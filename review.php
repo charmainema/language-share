@@ -75,7 +75,7 @@ function handleReviewSubmission()
     if (!checkifReviewExist($pair_id, $reviewee_id)) {
         executePlainSQL(insertReviewQuery($pair_id, $reviewee_id, $rating, $comment));
         oci_commit($db_conn);
-        echo "<p>Review submitted successfully.</p>";
+        echo "<p>Review submitted successfully.</p>";   // TODO: not tested yet
     } else {
         executePlainSQL(updateReviewQuery($pair_id, $reviewee_id, $rating, $comment));
         oci_commit($db_conn);
@@ -87,6 +87,12 @@ function handleReviewSubmission()
 ?>
 
 
+<!--
+  Bootstrap components used include nav-pills for toggling between written 
+  and received reviews, tab-content and tab-pane for dynamically showing the relevant content,
+  row and col-md for responsive grid layout, and card for cleanly displaying each review.
+  These components help organize the interface and improve readability.
+-->
 <html>
 
 <head>
