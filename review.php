@@ -29,6 +29,30 @@ function loadPartnerByUserID($user_id)
     }
     return $resultArray;
 }
+
+function getReviewByReviewer($user_id)
+{
+    global $db_conn;
+    $statement = executePlainSQL(loadReviewByReviewerQuery($user_id));
+    $resultArray = [];
+    while ($row = oci_fetch_assoc($statement)) {
+        $resultArray[] = $row;
+    }
+    return $resultArray;
+}
+
+function getReviewByReviewee($user_id)
+{
+    global $db_conn;
+    $statement = executePlainSQL(loadReviewByRevieweeQuery($user_id));
+    $resultArray = [];
+    while ($row = oci_fetch_assoc($statement)) {
+        $row['COMMENT'] = is_object($row['COMMENT']) ? $row['COMMENT']->load() : $row['COMMENT'];
+        $resultArray[] = $row;
+    }
+    return $resultArray;
+}
+
 ?>
 
 
@@ -102,7 +126,13 @@ function loadPartnerByUserID($user_id)
 
             <!-- Written Reviews Tab -->
             <div class="tab-pane fade" id="written" role="tabpanel" aria-labelledby="written-tab">
-                <div class="row">
+                <div class="row" id="written-reviews-container">
+                    <?php
+                    $written_reviews = getReviewByReviewee($logged_in_user_id);
+                    foreach ($written_reviews as $review) {
+                        $
+                    }
+                    ?>
                     <div class="col-md-6">
                         <div class="card mb-3">
                             <div class="card-body">

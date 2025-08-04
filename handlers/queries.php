@@ -192,7 +192,37 @@ function loadPartnerByUserIDQuery($user_id)
 			)";
 }
 
+function loadReviewByReviewerQuery($user_id)
+{
+	return "SELECT R.*, U.name AS partner_name
+			FROM (
+				SELECT pair_id, user2_id AS partner_id
+				FROM ExchangePair
+				WHERE user1_id = '$user_id'
+				UNION
+				SELECT pair_id, user1_id AS partner_id
+				FROM ExchangePair
+				WHERE user2_id = '$user_id') EP
+			JOIN Review R ON R.pair_id = EP.pair_id
+			JOIN Users U ON EP.partner_id = U.user_id
+			WHERE R.reviewee_id <> '$user_id'";
+}
 
+function loadReviewByRevieweeQuery($user_id)
+{
+	return "SELECT R.*, U.name AS partner_name
+			FROM (
+				SELECT pair_id, user2_id AS partner_id
+				FROM ExchangePair
+				WHERE user1_id = '$user_id'
+				UNION
+				SELECT pair_id, user1_id AS partner_id
+				FROM ExchangePair
+				WHERE user2_id = '$user_id') EP
+			JOIN Review R ON R.pair_id = EP.pair_id
+			JOIN Users U ON EP.partner_id = U.user_id
+			WHERE R.reviewee_id = '$user_id'";
+}
 
 
 // ==============================
