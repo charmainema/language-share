@@ -6,7 +6,6 @@ error_reporting(E_ALL);
 // parameters
 session_start();
 $logged_in_user_id = $_SESSION['logged_in_user_id'] ?? '';
-echo '<!-- logged_in_user_id: ' . $logged_in_user_id . ' -->';
 
 $db_conn = NULL;	// login credentials are used in connectToDB()
 $success = true;	// keep track of errors so page redirects only if there are no errors
@@ -53,6 +52,37 @@ function getReviewByReviewee($user_id)
     }
     return $resultArray;
 }
+
+function checkifReviewExist($pair_id, $reviewee_id)
+{
+    global $db_conn;
+    $result = executePlainSQL(checkifReviewExistQuery($pair_id, $reviewee_id));
+    if (($row = oci_fetch_row($result)) != false) {
+        if ($row[0] > 0)
+            return true;
+    }
+    return false;
+}
+
+function handleReviewSubmission()
+{
+    global $db_conn, $logged_in_user_id;
+    $reviewee_id = $_POST['partner_dropdown'];
+    $rating = $_POST['rating'];
+    $comment = $_POST['comment'];
+    $pair_id = min($logged_in_user_id, $reviewee_id) . max($logged_in_user_id, $reviewee_id);
+
+    if (!checkifReviewExist($pair_id, $reviewee_id)) {
+        executePlainSQL(insertReviewQuery($pair_id, $reviewee_id, $rating, $comment));
+        oci_commit($db_conn);
+        echo "<p>Review submitted successfully.</p>";
+    } else {
+        executePlainSQL(updateReviewQuery($pair_id, $reviewee_id, $rating, $comment));
+        oci_commit($db_conn);
+        echo "<p>Review updated successfully.</p>";
+    }
+}
+
 
 ?>
 
@@ -186,7 +216,6 @@ function getReviewByReviewee($user_id)
         </div>
 
         <form method="POST" action="review.php">
-            <!-- "action" specifies the file or page that will receive the form data for processing. As with this example, it can be this same file. -->
             <input type="hidden" id="resetTablesRequest" name="resetTablesRequest">
             <p><input type="submit" value="Reset" name="reset"></p>
         </form>
@@ -209,6 +238,7 @@ function getReviewByReviewee($user_id)
 		printReview();
 	}
 
+
     // HANDLE ALL POST ROUTES
 	// A better coding practice is to have one method that reroutes your requests accordingly. It will make it easier to add/remove functionality.
 	function handlePOSTRequest()
@@ -217,7 +247,7 @@ function getReviewByReviewee($user_id)
 			if (array_key_exists('resetTablesRequest', $_POST))
 				handleResetRequest();
             if (array_key_exists('submit_review', $_POST))
-				handleReviewSubmission(); // TODO
+				handleReviewSubmission();
 			disconnectFromDB();
 		}
 	}

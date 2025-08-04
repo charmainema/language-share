@@ -224,6 +224,28 @@ function loadReviewByRevieweeQuery($user_id)
 			WHERE R.reviewee_id = '$user_id'";
 }
 
+function insertReviewQuery($pair_id, $reviewee_id, $rating, $comment)
+{
+    return "INSERT INTO Review (pair_id, reviewee_id, reviewed_at, rating, review_comment) 
+            VALUES ('" . $pair_id . "', '" . $reviewee_id . "', SYSDATE, " . $rating . ", '" . $comment . "')";
+}
+
+function checkifReviewExistQuery($pair_id, $reviewee_id)
+{
+    return "SELECT COUNT(*) 
+			FROM Review 
+            WHERE pair_id = '" . $pair_id . "' AND reviewee_id = '" . $reviewee_id . "'";
+}
+
+function updateReviewQuery($pair_id, $reviewee_id, $rating, $comment)
+{
+    return "UPDATE Review
+            SET rating = " . $rating . ",
+                review_comment = '" . $comment . "',
+                reviewed_at = SYSDATE
+            WHERE pair_id = '" . $pair_id . "' AND reviewee_id = '" . $reviewee_id . "'";
+}
+
 
 // ==============================
 // session.php queries
