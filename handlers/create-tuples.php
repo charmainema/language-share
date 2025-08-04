@@ -130,39 +130,32 @@ function insertPracticeModeData()
 
 function insertReviewData()
 {
-	global $db_conn;
+    global $db_conn;
+    // pair_id, reviewee_id, reviewed_at, rating, review_comment
     $reviews = [
-		// Review (pair_id, reviewee_id, reviewed_at, rating, review_comment)
-        // U001
-        ["EP004", "U001", "2025-07-20", 5, "Very friendly and easy to talk to."],
-        ["EP005", "U001", "2025-07-18", 3, "It was okay, but could be more prepared."],
-        ["EP006", "U001", "2025-07-15", 4, "Solid conversation, a bit quiet."],
-        ["EP007", "U001", "2025-07-10", 5, "Loved chatting with them!"],
-        // U002
-        ["EP008", "U002", "2025-07-22", 4, "Helpful with my pronunciation."],
-        ["EP009", "U002", "2025-07-21", 5, "Super patient and encouraging."],
-        ["EP010", "U002", "2025-07-19", 3, "Sometimes distracted but nice overall."],
-        ["EP011", "U002", "2025-07-14", 5, "Best partner I’ve had!"],
-        // U003
-        ["EP012", "U003", "2025-07-22", 2, "Didn’t really engage much."],
-        ["EP013", "U003", "2025-07-20", 3, "Average experience."],
-        ["EP014", "U003", "2025-07-19", 4, "Better than last time!"],
-        ["EP015", "U003", "2025-07-18", 5, "Surprisingly fun conversation."],
-        // U004
-        ["EP016", "U004", "2025-07-23", 1, "Did not show up again."],
-        ["EP017", "U004", "2025-07-22", 3, "Better than before, but not great."],
-        ["EP018", "U004", "2025-07-20", 4, "Finally on time, and helpful."],
-        ["EP019", "U004", "2025-07-19", 2, "Didn’t listen much."],
-        // U005
-        ["EP020", "U005", "2025-07-22", 5, "Always a pleasure!"],
-        ["EP021", "U005", "2025-07-21", 4, "Very understanding and kind."],
-        ["EP022", "U005", "2025-07-20", 5, "Fantastic and fun partner."],
-        ["EP023", "U005", "2025-07-18", 5, "One of the best conversations I’ve had."],
+        ["U001U002", "U001", "2025-07-20", 5, "Very helpful and patient."],
+        ["U001U002", "U002", "2025-07-21", 4, "Enjoyed the chat!"],
+        ["U001U003", "U001", "2025-07-22", 4, "Great grammar tips."],
+        ["U001U003", "U003", "2025-07-23", 5, "Super friendly partner."],
+        ["U001U004", "U001", "2025-07-24", 5, "Fun discussion topics."],
+        ["U001U004", "U004", "2025-07-25", 4, "Easy to understand."],
+        ["U001U005", "U001", "2025-07-26", 3, "Could be more focused."],
+        ["U001U005", "U005", "2025-07-27", 5, "Good energy and clear speech."],
+        ["U002U003", "U002", "2025-07-28", 5, "Very engaging partner."],
+        ["U002U003", "U003", "2025-07-29", 4, "Nice flow of conversation."],
+        ["U002U004", "U002", "2025-07-30", 3, "Spoke too fast at times."],
+        ["U002U004", "U004", "2025-07-31", 4, "Interesting stories shared."],
+        ["U002U005", "U002", "2025-08-01", 4, "Great attitude!"],
+        ["U002U005", "U005", "2025-08-02", 5, "Very helpful and kind."],
+        ["U003U004", "U003", "2025-08-03", 5, "Excellent pronunciation help."],
+        ["U003U004", "U004", "2025-08-04", 5, "Enjoyed learning from you."],
+        ["U003U005", "U003", "2025-08-01", 4, "Relaxed but productive."],
+        ["U003U005", "U005", "2025-08-02", 3, "Could speak more clearly."],
+        ["U004U005", "U004", "2025-08-03", 4, "Nice chat!"],
+        ["U004U005", "U005", "2025-08-04", 4, "Helpful with corrections."]
     ];
     foreach ($reviews as $r) {
-        // Escape single quotes in comments
         $escapedComment = str_replace("'", "''", $r[4]);
-
         $sql = "INSERT INTO Review (pair_id, reviewee_id, reviewed_at, rating, review_comment) VALUES (
             '{$r[0]}', '{$r[1]}', DATE '{$r[2]}', {$r[3]}, '{$escapedComment}')";
         executePlainSQL($sql);
@@ -170,6 +163,7 @@ function insertReviewData()
     oci_commit($db_conn);
     echo "<br>Inserted sample Review records<br>";
 }
+
 
 function insertTextSessionData() {
 	global $db_conn;

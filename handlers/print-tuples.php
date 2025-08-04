@@ -128,6 +128,26 @@ function printUserPair()
 	echo "</table>";
 }
 
+function printReview()
+{
+	global $db_conn;
+	$result = executePlainSQL("SELECT * FROM Review");
+	echo "<br>Retrieved data from table Review:<br>";
+	echo "<table>";
+	echo "<tr><th>pair_id</th><th>reviewee_id</th><th>reviewed_at</th><th>rating</th><th>comment</th></tr>";
+	while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
+		$row["REVIEW_COMMENT"] = is_object($row['REVIEW_COMMENT']) ? $row["REVIEW_COMMENT"]->load() : $row["REVIEW_COMMENT"];
+		echo "<tr>
+				<td>" . htmlspecialchars($row["PAIR_ID"]) . "</td>
+				<td>" . htmlspecialchars($row["REVIEWEE_ID"]) . "</td>
+				<td>" . htmlspecialchars($row["REVIEWED_AT"]) . "</td>
+				<td>" . htmlspecialchars($row["RATING"]) . "</td>
+				<td>" . htmlspecialchars($row["REVIEW_COMMENT"]) . "</td>
+			  </tr>";
+	}
+	echo "</table>";
+}
+
 function printOnlineSession()
 { //prints results from a select statement
 	global $db_conn;

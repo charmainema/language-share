@@ -36,6 +36,7 @@ function getReviewByReviewer($user_id)
     $statement = executePlainSQL(loadReviewByReviewerQuery($user_id));
     $resultArray = [];
     while ($row = oci_fetch_assoc($statement)) {
+        $row['REVIEW_COMMENT'] = is_object($row['REVIEW_COMMENT']) ? $row['REVIEW_COMMENT']->load() : $row['REVIEW_COMMENT'];
         $resultArray[] = $row;
     }
     return $resultArray;
@@ -47,7 +48,7 @@ function getReviewByReviewee($user_id)
     $statement = executePlainSQL(loadReviewByRevieweeQuery($user_id));
     $resultArray = [];
     while ($row = oci_fetch_assoc($statement)) {
-        $row['COMMENT'] = is_object($row['COMMENT']) ? $row['COMMENT']->load() : $row['COMMENT'];
+        $row['REVIEW_COMMENT'] = is_object($row['REVIEW_COMMENT']) ? $row['REVIEW_COMMENT']->load() : $row['REVIEW_COMMENT'];
         $resultArray[] = $row;
     }
     return $resultArray;
@@ -127,12 +128,7 @@ function getReviewByReviewee($user_id)
             <!-- Written Reviews Tab -->
             <div class="tab-pane fade" id="written" role="tabpanel" aria-labelledby="written-tab">
                 <div class="row" id="written-reviews-container">
-                    <?php
-                    $written_reviews = getReviewByReviewee($logged_in_user_id);
-                    foreach ($written_reviews as $review) {
-                        $
-                    }
-                    ?>
+                    
                     <div class="col-md-6">
                         <div class="card mb-3">
                             <div class="card-body">
@@ -159,42 +155,40 @@ function getReviewByReviewee($user_id)
             <!-- Received Reviews Tab -->
             <div class="tab-pane fade" id="received" role="tabpanel" aria-labelledby="received-tab">
                 <div class="row">
-                    <div class="col-md-6">
-                        <div class="card mb-3">
-                            <div class="card-body">
-                                <h5 class="card-title">Review from Charlie</h5>
-                                <p class="card-text">Great conversation, but sometimes hard to understand.</p>
-                                <p><strong>Rating:</strong>★★★★☆</p>
-                                <p class="text-muted mt-2">Reviewed on 2025-06-30</p>
+                    <?php
+                    $received_reviews = getReviewByReviewee($logged_in_user_id);
+                    foreach ($received_reviews as $review) {
+                        $pair_id        = htmlspecialchars($review['PAIR_ID']);
+                        $reviewee_id    = htmlspecialchars($review['REVIEWEE_ID']);
+                        $reviewer_id    = htmlspecialchars($review['PARTNER_ID']);
+                        $reviewer_name  = htmlspecialchars($review['PARTNER_NAME']);
+                        $reviewed_at    = htmlspecialchars($review['REVIEWED_AT']);
+                        $rating         = htmlspecialchars($review['RATING']);
+                        $stars          = str_repeat('★', $rating) . str_repeat('☆', 5 - $rating);
+                        $comment        = htmlspecialchars($review['REVIEW_COMMENT']);
+                        echo '
+                        <div class="col-md-6">
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <h5 class="card-title">Review from ' . $reviewer_name . '</h5>
+                                    <p class="card-text">' . $comment . '</p>
+                                    <p><strong>Rating:</strong> ' . $stars  . '</p>
+                                    <p class="text-muted mt-2">Reviewed on ' . $reviewed_at . '</p>
+                                </div>
                             </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="card mb-3">
-                            <div class="card-body">
-                                <h5 class="card-title">Review from Diana</h5>
-                                <p class="card-text">Wonderful experience!</p>
-                                <p><strong>Rating:</strong>★★★★★</p>
-                                <p class="text-muted mt-2">Reviewed on 2025-07-02</p>
-                            </div>
-                        </div>
-                    </div>
+                        </div>';
+                    }
+                    ?>
                 </div>
             </div>
         </div>
-
-        <h2>Reset</h2>
-        <p>If you wish to reset the table press on the reset button. If this is the first time you're running this page, you MUST use reset</p>
 
         <form method="POST" action="review.php">
             <!-- "action" specifies the file or page that will receive the form data for processing. As with this example, it can be this same file. -->
             <input type="hidden" id="resetTablesRequest" name="resetTablesRequest">
             <p><input type="submit" value="Reset" name="reset"></p>
         </form>
-
         <hr />
-
-        <h2>Display Tuples in DemoTable</h2>
         <form method="GET" action="review.php">
             <input type="hidden" id="displayTuplesRequest" name="displayTuplesRequest">
             <input type="submit" name="displayTuples"> </p>
@@ -204,37 +198,13 @@ function getReviewByReviewee($user_id)
 
 	function handleResetRequest()
 	{
-		global $db_conn;
-
-		// Drop old table
-		$checkResult = executePlainSQL("SELECT table_name FROM user_tables WHERE table_name = 'REVIEWS'");
-		$reviewTableExists = false;
-		while (($row = oci_fetch_row($checkResult)) != false) {
-			if ($row[0] == 'REVIEWS') {
-				$reviewTableExists = true;
-			}
-		}
-		if ($reviewTableExists) {
-			executePlainSQL("DROP TABLE REVIEWS");
-			echo "<br>Dropped existing REVIEWS table<br>";
-		}
-
-		// Create new table
-		echo "<br> creating new table <br>";
-		executePlainSQL("CREATE TABLE Reviews (pair_id char(20),
-											reviewee_id varchar(20),
-											reviewed_at date DEFAULT SYSDATE,
-											rating int DEFAULT 3 CHECK(rating >= 0 AND rating <= 5),
-											comment clob,
-                                            PRIMARY KEY (pair_id, reviewee_id)
-											)");	
-		insertReviewData();
-		oci_commit($db_conn);
+		resetReviewTable();
+        insertReviewData();
 	}
 
 	function handleDisplayRequest()
 	{
-		printReviews(); // TODO in print-tuples.phps
+		printReview();
 	}
 
     // HANDLE ALL POST ROUTES
