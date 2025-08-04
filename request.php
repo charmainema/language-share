@@ -78,6 +78,7 @@ https://www.w3schools.com/bootstrap5/index.php
 					$poster			= htmlspecialchars($request['POST_OWNER_NAME']);
 					$content		= htmlspecialchars($request['CONTENT']);
 					$availability	= htmlspecialchars($request['AVAILABILITY']);
+                    $status         = htmlspecialchars($request['STATUS']);
 					echo '
 					<div class="col-md-6">
 						<div class="card mb-3">
@@ -85,18 +86,7 @@ https://www.w3schools.com/bootstrap5/index.php
 								<h5 class="card-title">Request to ' . $poster . '</h5>
 								<p class="card-text">' . $content . '</p>
 								<p><strong>Availability:</strong> ' . $availability . '</p>
-								<form method="POST" action="" class="d-inline">
-									<input type="hidden" name="request_id" value="' . $request_id . '">
-									<input type="hidden" name="action" value="approve">
-									<input type="hidden" name="approveRequest" value="1">
-									<button type="submit" class="btn btn-success btn-sm me-2">Approve</button>
-								</form>
-								<form method="POST" action="" class="d-inline">
-									<input type="hidden" name="request_id" value="' . $request_id . '">
-									<input type="hidden" name="action" value="decline">
-									<input type="hidden" name="declineRequest" value="1">
-									<button type="submit" class="btn btn-danger btn-sm">Decline</button>
-								</form>
+								<p><strong>Status:</strong> ' . $status . '</p>
 							</div>
 						</div>
 					</div>';
