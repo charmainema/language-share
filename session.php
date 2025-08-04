@@ -152,11 +152,10 @@ https://www.w3schools.com/bootstrap5/index.php
 					<p><strong>Learning Language:</strong> </p>
                     <p><strong>Session Date & Time:</strong> </p>
                     <form method="post">
-                    <div class="mb-3">
+                        <div class="mb-3">
                             <label class="form-label" for="record"><strong>Record:</strong></label>
-                            <input type="text" class="form-control" name="record">
- 
-                    </div>
+                            <textarea class="form-control" name="record">display record here</textarea>
+                        </div>
                     <button type="submit" class="btn btn-primary">Submit</button>
                     </form>
 				</div>
