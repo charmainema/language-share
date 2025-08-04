@@ -237,7 +237,7 @@ https://www.w3schools.com/bootstrap5/index.php
                         <label for="in-person">In-Person</label>
                         <input onchange="displayOnlineFields()" type="radio" id="online" name="session-type" value="online">
                         <label for="online">Online</label>
-                        <input onchange="removeSessionFields()" type="radio" id="text" name="session-type" value="text">
+                        <input onchange="displayTextSessionFields()" type="radio" id="text" name="session-type" value="text">
                         <label for="text">Text</label>
                     </div>
 					<div class="mb-3">
@@ -251,73 +251,65 @@ https://www.w3schools.com/bootstrap5/index.php
 					</div>
 
                     <script>
-                    // Else if "text" button is selected, display fields for text session
-
-                    // remove previous fields, if any
-                    function removeSessionFields() {
-                        address = document.getElementById("address");
-                        if (address) {
-                            address.remove();
+                    // remove session field identifed by id, if it exists
+                    function removeSessionField(id) {
+                        field = document.getElementById(id);
+                        if (field) {
+                            field.remove();
                         }
+                    }
 
-                        sessionLink = document.getElementById("session-link");
-                        if (sessionLink) {
-                            sessionLink.remove();
-                        }
+                    // create new text input field with id and label and append it to element identified by
+                    // locationId
+                    function addTextInputField(id, labelText, locationId) {
+                        // create div container
+                        div = document.createElement("div");
+                        div.setAttribute("class", "mb-3");
+                        div.setAttribute("id", id);
+
+                        // create label
+                        label = document.createElement("label");
+                        label.setAttribute("for", id);
+                        label.innerHTML = labelText;
+
+                        // create text input
+                        input = document.createElement("input");
+                        input.setAttribute("type", "text");
+                        input.setAttribute("class", "form-control");
+                        input.setAttribute("name", id);
+                        input.required = true;
+
+                        // append label and input to div container
+                        div.appendChild(label);
+                        div.appendChild(input);
+
+                        // append div container to location element
+                        radioSelect = document.getElementById(locationId);
+                        radioSelect.appendChild(div);
                     }
 
                     // create fields for in-person session and add to form
+                    // clear other session fields
                     function displayInPersonFields() {
-                        // clear fields
-                        removeSessionFields();
-
+                        // clear other fields
+                        removeSessionField("session-link");
                         // create field for address
-                        div = document.createElement("div");
-                        div.setAttribute("class", "mb-3");
-                        div.setAttribute("id", "address");
-
-                        label = document.createElement("label");
-                        label.setAttribute("for", "address");
-                        label.innerHTML = "Address:";
-
-                        input = document.createElement("input");
-                        input.setAttribute("type", "text");
-                        input.setAttribute("class", "form-control");
-                        input.setAttribute("name", "address");
-                        input.required = true;
-
-                        div.appendChild(label);
-                        div.appendChild(input);
-
-                        radioSelect = document.getElementById("session-type");
-                        radioSelect.appendChild(div);
+                        addTextInputField("address", "Address:", "session-type")
                     }
 
                     // create fields for online session and add to form
+                    // clear other session fields
                     function displayOnlineFields() {
                         // clear other fields
-                        removeSessionFields();
-
+                        removeSessionField("address");
                         // create field for session link
-                        div = document.createElement("div");
-                        div.setAttribute("class", "mb-3");
-                        div.setAttribute("id", "session-link");
+                        addTextInputField("session-link", "Session Link:", "session-type")
+                    }
 
-                        label = document.createElement("label");
-                        label.setAttribute("for", "session-link");
-                        label.innerHTML = "Session link:";
-
-                        input = document.createElement("input");
-                        input.setAttribute("type", "text");
-                        input.setAttribute("class", "form-control");
-                        input.setAttribute("name", "session-link");
-                        input.required = true;
-
-                        div.appendChild(label);
-                        div.appendChild(input);
-
-                        radioSelect = document.getElementById("session-type");
-                        radioSelect.appendChild(div);
+                    // remove all session fields
+                    function displayTextSessionFields() {
+                        removeSessionField("address");
+                        removeSessionField("session-link");
                     }
                     </script>
 				</div>
