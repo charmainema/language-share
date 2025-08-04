@@ -112,7 +112,7 @@ function getReviewByReviewee($user_id)
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label for="age" class="form-label">Rating</label>
-                            <input type="number" class="form-control" id="rating" name="rating" required>
+                            <input type="number" class="form-control" id="rating" name="rating" min="0" max="5" strp="1" required>
                         </div>
                     </div>
 
