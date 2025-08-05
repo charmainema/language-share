@@ -74,6 +74,7 @@ https://www.w3schools.com/bootstrap5/index.php
 						class="btn btn-primary"
 						data-bs-toggle="modal"
 						data-bs-target="#inviteModal"
+						data-partner-id="<?=$partner_id ?>"
 						data-partner-name="<?= $partner_name ?>"
 						data-partner-country="<?= $partner_country ?>"
 						data-partner-city="<?= $partner_city ?>"
@@ -173,6 +174,7 @@ https://www.w3schools.com/bootstrap5/index.php
 					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 					</div>
 					<div class="modal-body">
+					<input type="hidden" name="partner_id" id="partner_id">
 					<p>Invite partner: <strong><span id="partnerName"></span></strong></p>
 					<p><strong>Country:</strong> <span id="partnerCountry"></span></p>
 					<p><strong>City:</strong> <span id="partnerCity"></span></p>
@@ -242,11 +244,11 @@ https://www.w3schools.com/bootstrap5/index.php
                     </div>
 					<div class="mb-3">
 						<label for="sessionDatetime" class="form-label"><strong>Session Date & Time:</strong></label>
-						<input type="datetime-local" class="form-control" id="sessionDatetime" required>
+						<input type="datetime-local" class="form-control" id="sessionDatetime" name="sessionDatetime" required>
 					</div>
 					</div>
 					<div class="modal-footer">
-					<button type="submit" class="btn btn-primary">Send Invite</button>
+					<button type="submit" name="sendInvite" class="btn btn-primary">Send Invite</button>
 					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
 					</div>
 
@@ -332,10 +334,10 @@ https://www.w3schools.com/bootstrap5/index.php
 			partnerCitySpan.textContent = button.getAttribute('data-partner-city');
 			partnerAvailabilitySpan.textContent = button.getAttribute('data-partner-availability');
 			partnerTimezoneSpan.textContent = button.getAttribute('data-partner-timezone');
+			document.getElementById('partner_id').value = button.getAttribute('data-partner-id');
 		});
 
 		document.getElementById('inviteForm').addEventListener('submit', e => {
-			e.preventDefault();
 			alert('Session invite sent!');
 			const modal = bootstrap.Modal.getInstance(inviteModal);
 			modal.hide();
@@ -386,19 +388,65 @@ https://www.w3schools.com/bootstrap5/index.php
 		printInPersonSession();
 	}
 
+	function handleInPersonSessionCreation()
+	{
+
+	}
+
+	function handleOnlineSeesionCreation()
+	{
+
+	}
+
+	function handleTextSessionCreation()
+	{
+
+	}
+
 	function handleSessionCreation()
 	{
-		
+		$partner_id = $_POST['partner_id'] ?? null;
+		$availability = $_POST['availability'] ?? null;
+		$time_zone = $_POST['time_zone'] ?? null;
+		$session_type = $_POST['session-type'] ?? null;
+		$session_datetime = $_POST['sessionDatetime'] ?? null;
+		$address = null;
+		$session_link = null;
+
+		echo "<pre>";
+		echo "partner_id: " . htmlspecialchars($partner_id) . "\n";
+		echo "availability: " . htmlspecialchars($availability) . "\n";
+		echo "time_zone: " . htmlspecialchars($time_zone) . "\n";
+		echo "session_type: " . htmlspecialchars($session_type) . "\n";
+		echo "session_datetime: " . htmlspecialchars($session_datetime) . "\n";
+
+		if ($session_type === 'in-person') {
+			$address = $_POST['address'] ?? null;
+			echo "address: " . htmlspecialchars($address) . "\n";
+			handleInPersonSessionCreation();
+		} 
+		else if ($session_type === 'online') {
+			$session_link = $_POST['session-link'] ?? null;
+			echo "session_link: " . htmlspecialchars($session_link) . "\n";
+			handleOnlineSeesionCreation();
+		}
+		else {
+			
+		}
+		echo "</pre>";
+		echo "Session invite created successfully.";
 	}
+
 
 	// HANDLE ALL POST ROUTES
 	// A better coding practice is to have one method that reroutes your requests accordingly. It will make it easier to add/remove functionality.
 	function handlePOSTRequest()
 	{
 		if (connectToDB()) {
-			if (array_key_exists('resetTablesRequest', $_POST)) {
+			if (array_key_exists('resetTablesRequest', $_POST))
 				handleResetRequest();
-			} 
+			else if (isset($_POST['sendInvite']))
+				handleSessionCreation();
 			disconnectFromDB();
 		}
 	}
@@ -408,18 +456,17 @@ https://www.w3schools.com/bootstrap5/index.php
 	function handleGETRequest()
 	{
 		if (connectToDB()) {
-			if (array_key_exists('displayTuples', $_GET)) {
+			if (array_key_exists('displayTuples', $_GET)) 
 				handleDisplayRequest();
-			}
 			disconnectFromDB();
 		}
 	}
 
-	if (isset($_POST['reset'])) {
+	if (isset($_POST['reset']) || isset($_POST['sendInvite']))
 		handlePOSTRequest();
-	} else if (isset($_GET['displayTuplesRequest'])) {
+	else if (isset($_GET['displayTuplesRequest'])) 
 		handleGETRequest();
-	}
+	
 
 	// End PHP parsing and send the rest of the HTML content
 	?>
