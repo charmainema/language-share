@@ -40,7 +40,7 @@ connectToDB();
     <h3>User Table</h3>
     <form method="POST" action="view-data.php">
     <label for="user">Choose columns:</label>
-    <select name="user[]" id="user" multiple>
+    <select name="userColumns" id="user" multiple>
         <option value="user_id">user_id</option>
         <option value="name">name</option>
         <option value="email">email</option>
@@ -79,7 +79,7 @@ connectToDB();
 
 	function handleDisplayRequest()
 	{
-        displayColumns("Users", $_POST['user[]']);
+        displayColumns("Users", $_POST['userColumns']);
         // displayColumns("UserTimeZone", $_POST['UTZ[]']);
         // displayColumns("PracticeMode", $_POST['PM[]']);
         // displayColumns("Post", $_POST['post[]']);
