@@ -80,10 +80,6 @@ function insertPostData()
     echo "<br>Inserted sample Post records<br>";
 }
 
-
-
-
-
 function insertRequestData()
 {
     global $db_conn;
@@ -117,10 +113,17 @@ function insertExchangePairData()
     global $db_conn;
     $exchangePairs = [
         ['U001U002', 'U001', 'U002'],
-        ['U003U004', 'U003', 'U004'],
+        ['U001U003', 'U001', 'U003'],
+        ['U001U004', 'U001', 'U004'],
         ['U001U005', 'U001', 'U005'],
+        ['U002U003', 'U002', 'U003'],
+        ['U002U004', 'U002', 'U004'],
         ['U002U005', 'U002', 'U005'],
-        ['U001U003', 'U003', 'U001']
+        ['U003U004', 'U003', 'U004'],
+        ['U003U005', 'U003', 'U005'],
+        ['U004U005', 'U004', 'U005'],
+        ['U003U004', 'U003', 'U004'],
+        ['U003U005', 'U003', 'U005'],
     ];
     foreach ($exchangePairs as $pair) {
         $sql = "INSERT INTO ExchangePair (pair_id, user1_id, user2_id) VALUES (
@@ -138,14 +141,26 @@ function insertUserPairData()
     $userPairs = [
         ['U001', 'U001U002'],
         ['U002', 'U001U002'],
-        ['U003', 'U003U004'],
-        ['U004', 'U003U004'],
+        ['U001', 'U001U002'],
+        ['U002', 'U001U003'],
+        ['U001', 'U001U003'],
+        ['U003', 'U001U003'],
+        ['U001', 'U001U004'],
+        ['U004', 'U001U004'],
         ['U001', 'U001U005'],
         ['U005', 'U001U005'],
+        ['U002', 'U002U003'],
+        ['U003', 'U002U003'],
+        ['U002', 'U002U004'],
+        ['U004', 'U002U004'],
         ['U002', 'U002U005'],
         ['U005', 'U002U005'],
-        ['U001', 'U001U003'],
-        ['U003', 'U001U003']
+        ['U003', 'U003U004'],
+        ['U004', 'U003U004'],
+        ['U003', 'U003U005'],
+        ['U005', 'U003U005'],
+        ['U004', 'U004U005'],
+        ['U005', 'U004U005']
     ];
     foreach ($userPairs as $pair) {
         $sql = "INSERT INTO UserPair (user_id, pair_id) VALUES (
@@ -175,26 +190,48 @@ function insertReviewData()
     // pair_id, reviewee_id, reviewed_at, rating, review_comment
     $reviews = [
         ["U001U002", "U001", "2025-07-20", 5, "Very helpful and patient."],
-        ["U001U002", "U002", "2025-07-21", 4, "Enjoyed the chat!"],
-        ["U001U003", "U001", "2025-07-22", 4, "Great grammar tips."],
-        ["U001U003", "U003", "2025-07-23", 5, "Super friendly partner."],
-        ["U001U004", "U001", "2025-07-24", 5, "Fun discussion topics."],
-        ["U001U004", "U004", "2025-07-25", 4, "Easy to understand."],
-        ["U001U005", "U001", "2025-07-26", 3, "Could be more focused."],
-        ["U001U005", "U005", "2025-07-27", 5, "Good energy and clear speech."],
-        ["U002U003", "U002", "2025-07-28", 5, "Very engaging partner."],
-        ["U002U003", "U003", "2025-07-29", 4, "Nice flow of conversation."],
-        ["U002U004", "U002", "2025-07-30", 3, "Spoke too fast at times."],
-        ["U002U004", "U004", "2025-07-31", 4, "Interesting stories shared."],
-        ["U002U005", "U002", "2025-08-01", 4, "Great attitude!"],
-        ["U002U005", "U005", "2025-08-02", 5, "Very helpful and kind."],
-        ["U003U004", "U003", "2025-08-03", 5, "Excellent pronunciation help."],
-        ["U003U004", "U004", "2025-08-04", 5, "Enjoyed learning from you."],
-        ["U003U005", "U003", "2025-08-01", 4, "Relaxed but productive."],
-        ["U003U005", "U005", "2025-08-02", 3, "Could speak more clearly."],
-        ["U004U005", "U004", "2025-08-03", 4, "Nice chat!"],
-        ["U004U005", "U005", "2025-08-04", 4, "Helpful with corrections."]
+        ["U001U002", "U002", "2025-07-21", 4, "Nice partner, fun conversation."],
+        ["U001U003", "U001", "2025-07-22", 4, "Clear examples during session."],
+        ["U001U003", "U003", "2025-07-23", 5, "Supportive and cheerful!"],
+        ["U001U004", "U001", "2025-07-24", 5, "Loved the positive vibe."],
+        ["U001U004", "U004", "2025-07-25", 4, "Helpful but a bit quiet."],
+        ["U001U005", "U001", "2025-07-26", 3, "Sometimes off-topic."],
+        ["U001U005", "U005", "2025-07-27", 5, "Very expressive and kind."],
+        ["U002U003", "U002", "2025-07-28", 5, "Good balance of talk and listen."],
+        ["U002U003", "U003", "2025-07-29", 4, "Nice rhythm and energy."],
+        ["U002U004", "U002", "2025-07-30", 3, "Hard to follow sometimes."],
+        ["U002U004", "U004", "2025-07-31", 4, "Shared interesting cultural facts."],
+        ["U002U005", "U002", "2025-08-01", 4, "Smiled a lot, friendly tone."],
+        ["U002U005", "U005", "2025-08-02", 5, "Warm and patient guidance."],
+        ["U003U004", "U003", "2025-08-03", 5, "Gave very specific feedback."],
+        ["U003U004", "U004", "2025-08-04", 5, "Excellent pronunciation tips."],
+        ["U003U005", "U003", "2025-08-01", 4, "Easy-going and responsive."],
+        ["U003U005", "U005", "2025-08-02", 3, "Sometimes hard to understand."],
+        ["U004U005", "U004", "2025-08-03", 4, "Asked great questions."],
+        ["U004U005", "U003", "2025-08-04", 4, "Appreciated the active listening."],
+        ["U001U005", "U005", "2025-08-01", 2, "Easily distracted during chat."],
+        ["U001U005", "U005", "2025-08-02", 2, "Didn't respond quickly."],
+        ["U001U005", "U005", "2025-08-03", 2, "Seemed to lose focus midway."],
+        ["U001U005", "U005", "2025-08-04", 2, "Gave very short answers."],
+        ["U001U004", "U004", "2025-07-21", 1, "Pronunciation was unclear."],
+        ["U001U004", "U004", "2025-07-22", 1, "Voice volume too low."],
+        ["U001U004", "U004", "2025-07-23", 1, "Talked very fast, hard to follow."],
+        ["U001U004", "U004", "2025-07-24", 1, "Had trouble explaining ideas."],
+        ["U001U004", "U004", "2025-07-25", 1, "Used a lot of slang."],
+        ["U001U004", "U001", "2025-08-06", 1, "Could not follow the speech."],
+        ["U001U002", "U001", "2025-08-07", 2, "Session ended too quickly."],
+        ["U001U002", "U002", "2025-08-08", 1, "Lacked preparation for session."],
+        ["U003U004", "U003", "2025-08-09", 2, "Got distracted often."],
+        ["U003U005", "U005", "2025-08-10", 1, "Hard to catch key points."],
+        ["U003U005", "U005", "2025-08-14", 1, "Too vague in explanations."],
+        ["U003U005", "U005", "2025-08-15", 1, "Repeated same mistakes."],
+        ["U001U004", "U004", "2025-07-24", 1, "Spoke without much structure."],
+        ["U001U004", "U004", "2025-07-25", 1, "Low energy throughout."],
+        ["U001U004", "U004", "2025-07-26", 1, "Responses were slow."],
+        ["U001U004", "U004", "2025-07-27", 1, "Seemed unprepared."],
     ];
+
+
     foreach ($reviews as $r) {
         $escapedComment = str_replace("'", "''", $r[4]);
         $sql = "INSERT INTO Review (pair_id, reviewee_id, reviewed_at, rating, review_comment) VALUES (

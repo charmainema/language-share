@@ -565,6 +565,58 @@ function getAcceptedRequestByAgeGroupQuery()
             ORDER BY age_group_start";
 }
 
+// Demo-ing the Query: Aggregation with HAVING
+function getRevieweeLessThanRatingQuery($rating)
+{
+    $rating = (int)$rating;
+    return "SELECT 
+                R.reviewee_id,
+                Reviewee.name AS reviewee_name,
+                EP.user1_id AS reviewer_id,
+                Reviewer.name AS reviewer_name,
+                R.rating,
+                DBMS_LOB.SUBSTR(R.review_comment, 4000, 1) AS review_comment,
+                R.reviewed_at
+            FROM Review R
+            JOIN ExchangePair EP ON R.pair_id = EP.pair_id
+            JOIN Users Reviewee ON R.reviewee_id = Reviewee.user_id
+            JOIN Users Reviewer ON EP.user1_id = Reviewer.user_id
+            WHERE EP.user2_id = R.reviewee_id
+            AND R.reviewee_id IN (
+                SELECT R2.reviewee_id
+                FROM Review R2
+                GROUP BY R2.reviewee_id
+                HAVING AVG(R2.rating) < $rating
+            )
+            
+            UNION
+            
+            SELECT 
+                R.reviewee_id,
+                Reviewee.name AS reviewee_name,
+                EP.user2_id AS reviewer_id,
+                Reviewer.name AS reviewer_name,
+                R.rating,
+                DBMS_LOB.SUBSTR(R.review_comment, 4000, 1) AS review_comment,
+                R.reviewed_at
+            FROM Review R
+            JOIN ExchangePair EP ON R.pair_id = EP.pair_id
+            JOIN Users Reviewee ON R.reviewee_id = Reviewee.user_id
+            JOIN Users Reviewer ON EP.user2_id = Reviewer.user_id
+            WHERE EP.user1_id = R.reviewee_id
+            AND R.reviewee_id IN (
+                SELECT R2.reviewee_id
+                FROM Review R2
+                GROUP BY R2.reviewee_id
+                HAVING AVG(R2.rating) < $rating
+            )
+            ORDER BY reviewee_id, reviewed_at DESC";
+}
+
+
+
+
+
 
 
 ?>

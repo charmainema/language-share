@@ -133,6 +133,59 @@ function renderAgeGroupAcceptanceTable($stats)
     <?php
 }
 
+$lowReviewRatingUsers = getLowReviewRatingUsers(3);
+function getLowReviewRatingUsers($rating)
+{
+    global $db_conn;
+    $result = executePlainSQL(getRevieweeLessThanRatingQuery($rating));
+    $resultArray = [];
+    while ($row = oci_fetch_assoc($result)) {
+        $resultArray[] = $row;
+    }
+    return $resultArray;
+}
+
+function renderLowReviewRatingUsersTable($users)
+{
+    ?>
+    <div class="container mt-4">
+        <h3 class="mb-4">Users with Average Rating Below 3 and Their Reviews</h3>
+        <table class="table table-bordered table-hover table-striped align-middle text-center">
+            <thead class="table-dark">
+                <tr>
+                    <th>Reviewee ID</th>
+                    <th>Reviewee Name</th>
+                    <th>Reviewer ID</th>
+                    <th>Reviewer Name</th>
+                    <th>Rating</th>
+                    <th>Review Comment</th>
+                    <th>Reviewed At</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php if (count($users) === 0): ?>
+                    <tr><td colspan="7">No records found.</td></tr>
+                <?php else: ?>
+                    <?php foreach ($users as $row): ?>
+                        <tr>
+                            <td><?= htmlspecialchars($row['REVIEWEE_ID'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($row['REVIEWEE_NAME'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($row['REVIEWER_ID'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($row['REVIEWER_NAME'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($row['RATING'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($row['REVIEW_COMMENT'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($row['REVIEWED_AT'] ?? '') ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+    <?php
+}
+
+
+
 ?>
 <html>
 <head>
@@ -157,6 +210,11 @@ function renderAgeGroupAcceptanceTable($stats)
                     View Request Stats
                 </button>
             </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="low-rating-tab" data-bs-toggle="pill" data-bs-target="#low-rating" type="button" role="tab" aria-controls="low-rating" aria-selected="false">
+                    Low Rating Users
+                </button>
+            </li>
         </ul>
 
         <div class="tab-content" id="reviewTabsContent">
@@ -169,7 +227,12 @@ function renderAgeGroupAcceptanceTable($stats)
             <div class="tab-pane fade" id="request" role="tabpanel" aria-labelledby="request-tab">
                 <?php renderAgeGroupAcceptanceTable($ageGroupAcceptanceStats); ?>
             </div>
+
+            <div class="tab-pane fade" id="low-rating" role="tabpanel" aria-labelledby="low-rating-tab">
+                <?php renderLowReviewRatingUsersTable($lowReviewRatingUsers); ?>
+            </div>
         </div>
+
     </div>
 
 </body>
