@@ -287,7 +287,7 @@ function insertInPersonSession($pair_id, $time, $address)
         ":bind6" => '',  			// Default city, adjust as needed
         ":bind7" => $address
     );
-
+	
     executeBoundSQL(
         "INSERT INTO InPersonSession (session_id, pair_id, confirmed, time, country, city, address)
          VALUES (:bind1, :bind2, :bind3, :bind4, :bind5, :bind6, :bind7)",

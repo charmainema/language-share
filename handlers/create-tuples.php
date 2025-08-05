@@ -167,22 +167,22 @@ function insertReviewData()
 
 function insertTextSessionData() {
 	global $db_conn;
-	executePlainSQL("INSERT INTO TextSession VALUES ('TS001', 'EP001', '1', TIMESTAMP '2025-07-20 10:00:00 +00:00', 'Hola, soy Carlos')");
-	executePlainSQL("INSERT INTO TextSession VALUES ('TS002', 'EP002', '0', TIMESTAMP '2025-07-21 15:30:00 +08:00', 'Bonjour, je m''appelle Marie')");
-	executePlainSQL("INSERT INTO TextSession VALUES ('TS003', 'EP003', '1', TIMESTAMP '2025-07-22 09:45:00 -07:00', 'こんにちは')");
-	executePlainSQL("INSERT INTO TextSession VALUES ('TS004', 'EP004', '0', TIMESTAMP '2025-07-23 20:15:00 +01:00', '안녕하세요')");
-	executePlainSQL("INSERT INTO TextSession VALUES ('TS005', 'EP005', '1', TIMESTAMP '2025-07-24 18:00:00 +09:00', 'Hallo, ich heiße Anna')");
+	executePlainSQL("INSERT INTO TextSession VALUES (TextSession_seq.NEXTVAL, 'EP001', '1', TIMESTAMP '2025-07-20 10:00:00 +00:00', 'Hola, soy Carlos')");
+	executePlainSQL("INSERT INTO TextSession VALUES (TextSession_seq.NEXTVAL, 'EP002', '0', TIMESTAMP '2025-07-21 15:30:00 +08:00', 'Bonjour, je m''appelle Marie')");
+	executePlainSQL("INSERT INTO TextSession VALUES (TextSession_seq.NEXTVAL, 'EP003', '1', TIMESTAMP '2025-07-22 09:45:00 -07:00', 'こんにちは')");
+	executePlainSQL("INSERT INTO TextSession VALUES (TextSession_seq.NEXTVAL, 'EP004', '0', TIMESTAMP '2025-07-23 20:15:00 +01:00', '안녕하세요')");
+	executePlainSQL("INSERT INTO TextSession VALUES (TextSession_seq.NEXTVAL, 'EP005', '1', TIMESTAMP '2025-07-24 18:00:00 +09:00', 'Hallo, ich heiße Anna')");
 	oci_commit($db_conn);
 }
 
 function insertOnlineSessionData()
 {
 	global $db_conn;
-	executePlainSQL("INSERT INTO OnlineSession VALUES ('SID001', 'PAIR_A', '1', SYSTIMESTAMP, 'https://link1.com')");
-	executePlainSQL("INSERT INTO OnlineSession VALUES ('SID002', 'PAIR_B', '0', SYSTIMESTAMP, 'https://link2.com')");
-	executePlainSQL("INSERT INTO OnlineSession VALUES ('SID003', 'PAIR_C', '1', SYSTIMESTAMP, 'https://link3.com')");
-	executePlainSQL("INSERT INTO OnlineSession VALUES ('SID004', 'PAIR_D', '0', SYSTIMESTAMP, 'https://link4.com')");
-	executePlainSQL("INSERT INTO OnlineSession VALUES ('SID005', 'PAIR_E', '1', SYSTIMESTAMP, 'https://link5.com')");
+	executePlainSQL("INSERT INTO OnlineSession VALUES (OnlineSession_seq.NEXTVAL, 'PAIR_A', '1', SYSTIMESTAMP, 'https://link1.com')");
+	executePlainSQL("INSERT INTO OnlineSession VALUES (OnlineSession_seq.NEXTVAL, 'PAIR_B', '0', SYSTIMESTAMP, 'https://link2.com')");
+	executePlainSQL("INSERT INTO OnlineSession VALUES (OnlineSession_seq.NEXTVAL, 'PAIR_C', '1', SYSTIMESTAMP, 'https://link3.com')");
+	executePlainSQL("INSERT INTO OnlineSession VALUES (OnlineSession_seq.NEXTVAL, 'PAIR_D', '0', SYSTIMESTAMP, 'https://link4.com')");
+	executePlainSQL("INSERT INTO OnlineSession VALUES (OnlineSession_seq.NEXTVAL, 'PAIR_E', '1', SYSTIMESTAMP, 'https://link5.com')");
 	oci_commit($db_conn);
 }
 

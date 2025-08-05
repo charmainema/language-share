@@ -54,10 +54,11 @@ https://www.w3schools.com/bootstrap5/index.php
 		<?php
 		$partners = getPartnerByUserID($logged_in_user_id);
 		foreach ($partners as $partner):
-			$partner_id = htmlspecialchars($partner['USER_ID']);
-			$partner_name = htmlspecialchars($partner['NAME']);
-			$partner_country = htmlspecialchars($partner['COUNTRY']);
-			$partner_city = htmlspecialchars($partner['CITY']);
+			$partner_id 		= htmlspecialchars($partner['USER_ID']);
+			$pair_id			= htmlspecialchars($partner['PARTNER_ID']);
+			$partner_name 		= htmlspecialchars($partner['NAME']);
+			$partner_country 	= htmlspecialchars($partner['COUNTRY']);
+			$partner_city 		= htmlspecialchars($partner['CITY']);
 			$partner_teach_lang = htmlspecialchars($partner['TEACHING_LANGUAGE']);
 			$partner_learn_lang = htmlspecialchars($partner['LEARNING_LANGUAGE']);
 		?>
@@ -75,6 +76,7 @@ https://www.w3schools.com/bootstrap5/index.php
 						data-bs-toggle="modal"
 						data-bs-target="#inviteModal"
 						data-partner-id="<?=$partner_id ?>"
+						data-pair-id="<?=$pair_id ?>"
 						data-partner-name="<?= $partner_name ?>"
 						data-partner-country="<?= $partner_country ?>"
 						data-partner-city="<?= $partner_city ?>"

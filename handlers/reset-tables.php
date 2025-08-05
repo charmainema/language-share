@@ -157,13 +157,27 @@ function resetReviewTable() {
 function resetTextSessionTable() {
     global $db_conn;
 	$table = "TextSession";
+	$seqName = $table . '_seq';
 	resetTable($table);
-	executePlainSQL("CREATE TABLE $table (session_id varchar (20) PRIMARY KEY,
+	executePlainSQL("CREATE TABLE $table (session_id number (20) PRIMARY KEY,
 												pair_id char(20),
 												confirmed char (1) DEFAULT '0' CHECK (confirmed IN ('0', '1')) NOT NULL,
 												time TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP,
 												record clob
 												)");
+	// this part of code is adopted from:
+	// https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/DROP-SEQUENCE.html
+	// https://www.jooq.org/doc/latest/manual/sql-building/ddl-statements/drop-statement/drop-sequence-statement/drop-sequence-if-exists/
+	// -2289 is Oracle error code means the sequence does not exist
+	executePlainSQL("BEGIN
+					EXECUTE IMMEDIATE 'DROP SEQUENCE $seqName';
+                    EXCEPTION
+					WHEN OTHERS THEN
+						IF SQLCODE != -2289 THEN
+							RAISE;
+						END IF;
+                    END;");
+    executePlainSQL("CREATE SEQUENCE $seqName START WITH 1 INCREMENT BY 1");
 	echo "<br>$table Table created successfully.<br>";
     oci_commit($db_conn);
 }
@@ -171,13 +185,27 @@ function resetTextSessionTable() {
 function resetOnlineSessionTable() {
     global $db_conn;
 	$table = "OnlineSession";
+	$seqName = $table . '_seq';
 	resetTable($table);
-	executePlainSQL("CREATE TABLE $table (session_id varchar (20) PRIMARY KEY,
+	executePlainSQL("CREATE TABLE $table (session_id number PRIMARY KEY,
 												pair_id char(20),
 												confirmed char (1) DEFAULT '0' CHECK (confirmed IN ('0', '1')) NOT NULL,
 												time TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP,
 												access_link varchar (255)
 												)");
+	// this part of code is adopted from:
+	// https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/DROP-SEQUENCE.html
+	// https://www.jooq.org/doc/latest/manual/sql-building/ddl-statements/drop-statement/drop-sequence-statement/drop-sequence-if-exists/
+	// -2289 is Oracle error code means the sequence does not exist
+	executePlainSQL("BEGIN
+					EXECUTE IMMEDIATE 'DROP SEQUENCE $seqName';
+                    EXCEPTION
+					WHEN OTHERS THEN
+						IF SQLCODE != -2289 THEN
+							RAISE;
+						END IF;
+                    END;");
+    executePlainSQL("CREATE SEQUENCE $seqName START WITH 1 INCREMENT BY 1");
 	echo "<br>$table Table created successfully.<br>";
     oci_commit($db_conn);
 }
@@ -185,7 +213,7 @@ function resetOnlineSessionTable() {
 function resetInPersonSessionTable() {
     global $db_conn;
 	$table = "InPersonSession";
-	$seq = 
+	$seqName = $table . '_seq';
 	resetTable($table);
 	executePlainSQL("CREATE TABLE $table (session_id number PRIMARY KEY,
 												pair_id char(20),
@@ -200,14 +228,14 @@ function resetInPersonSessionTable() {
 	// https://www.jooq.org/doc/latest/manual/sql-building/ddl-statements/drop-statement/drop-sequence-statement/drop-sequence-if-exists/
 	// -2289 is Oracle error code means the sequence does not exist
 	executePlainSQL("BEGIN
-					EXECUTE IMMEDIATE 'DROP SEQUENCE InPersonSession_seq';
+					EXECUTE IMMEDIATE 'DROP SEQUENCE $seqName';
                     EXCEPTION
 					WHEN OTHERS THEN
 						IF SQLCODE != -2289 THEN
 							RAISE;
 						END IF;
                     END;");
-    executePlainSQL("CREATE SEQUENCE InPersonSession_seq START WITH 1 INCREMENT BY 1");
+    executePlainSQL("CREATE SEQUENCE $seqName START WITH 1 INCREMENT BY 1");
 	echo "<br>$table Table created successfully.<br>";
     oci_commit($db_conn);
 }
