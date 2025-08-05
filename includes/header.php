@@ -2,8 +2,10 @@
 <?php
 if (session_status() === PHP_SESSION_NONE)
     session_start();
+$isLoggedIn = isset($_SESSION['logged_in_user_id']);
+$isAdmin = $isLoggedIn && ($_SESSION['logged_in_user_id'] === 'U000');
 ?>
-<?php if (isset($_SESSION['logged_in_user_id'])): ?>
+<?php if ($isLoggedIn): ?>
   <!--
     This HTML structure is adapted from the Bootstrap 5.3 Album example:
     https://getbootstrap.com/docs/5.3/examples/headers/
@@ -26,6 +28,10 @@ if (session_status() === PHP_SESSION_NONE)
           <li><a href="review.php" class="nav-link px-2 text-white">Review</a></li>
           <li><a href="registration.php" class="nav-link px-2 text-white">Registration</a></li>
           <li><a href="manage-partners.php" class="nav-link px-2 text-white">Manage Partners</a></li>
+          <?php if ($isAdmin): ?>
+            <li><a href="admin.php" class="nav-link px-2 text-warning">Admin Dashboard</a></li>
+            <li><a href="user-management.php" class="nav-link px-2 text-warning">User Management</a></li>
+          <?php endif; ?>
         </ul>
 
         <div class="flex-shrink-0 dropdown"> 
@@ -75,6 +81,9 @@ if (session_status() === PHP_SESSION_NONE)
     </div>
   </header>
 <?php endif; ?>
+
+
+
 
 
 

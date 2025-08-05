@@ -116,20 +116,18 @@ connectToDB();
                     <input type="hidden" id="submitRequest" name="submitRequest" value="1">
                 </div>
             </div>
-            </form>
-            <hr />
-            <form method="POST" action="">
-                <!-- "action" specifies the file or page that will receive the form data for processing. As with this example, it can be this same file. -->
-                <input type="hidden" id="resetTablesRequest" name="resetTablesRequest">
-                <p><input type="submit" value="Reset" name="reset"></p>
-            </form>
-            <form method="GET" action="">
-                <input type="hidden" id="displayTuplesRequest" name="displayTuplesRequest">
-                <input type="submit" name="displayTuples"></p>
-            </form>
-
+        </form>
+        <hr />
+        <form method="POST" action="">
+            <!-- "action" specifies the file or page that will receive the form data for processing. As with this example, it can be this same file. -->
+            <input type="hidden" id="resetTablesRequest" name="resetTablesRequest">
+            <p><input type="submit" value="Reset" name="reset"></p>
+        </form>
+        <form method="GET" action="">
+            <input type="hidden" id="displayTuplesRequest" name="displayTuplesRequest">
+            <input type="submit" name="displayTuples"></p>
+        </form>
     </div>
-
 </body>
 <?php
 

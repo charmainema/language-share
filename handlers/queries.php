@@ -484,13 +484,31 @@ function insetTextSession($pair_id, $time, $record)
 // find the country with the highest average review rating
 function nestedAggregateReviewRating()
 {
-	return "SELECT country
-        	FROM Review
-			JOIN Users ON Review.reviewee_id = Users.user_id
-			WHERE AVG(rating) >= ALL(SELECT AVG(rating)
-								FROM Review
-								JOIN Users ON Review.reviewee_id = Users.user_id
-								GROUP BY country)";
+    return "SELECT
+                country,
+                avg_rating,
+                overall_stats.overall_avg,
+                overall_stats.global_min,
+                overall_stats.global_max
+            FROM (
+                SELECT u.country, AVG(r.rating) AS avg_rating
+                FROM Review r
+                JOIN Users u ON r.reviewee_id = u.user_id
+                GROUP BY u.country
+            ) country_avg
+            CROSS JOIN (
+                SELECT
+                    AVG(avg_rating) AS overall_avg,
+                    MIN(avg_rating) AS global_min,
+                    MAX(avg_rating) AS global_max
+                FROM (
+                    SELECT u.country, AVG(r.rating) AS avg_rating
+                    FROM Review r
+                    JOIN Users u ON r.reviewee_id = u.user_id
+                    GROUP BY u.country
+                )
+            ) overall_stats
+            ORDER BY country";
 }
 
 
