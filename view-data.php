@@ -50,6 +50,7 @@ connectToDB();
         <option value="gender">gender</option>
         <option value="bio">bio</option>
     </select>
+    <input type="submit" name="userColumns"></p>
     <br>
 
     <?php
@@ -77,7 +78,7 @@ connectToDB();
 
 	function handleDisplayRequest()
 	{
-        displayColumns("Users", $_POST['user']);
+        displayColumns("Users", $_POST['user[]']);
         // displayColumns("UserTimeZone", $_POST['UTZ']);
         // displayColumns("PracticeMode", $_POST['PM']);
         // displayColumns("Post", $_POST['post']);
@@ -94,7 +95,7 @@ connectToDB();
 	function handlePOSTRequest()
 	{
 		if (connectToDB()) {
-			if (array_key_exists('user', $_POST))
+			if (array_key_exists('userColumns', $_POST))
 				// handleDisplayRequest();
 			disconnectFromDB();
 		}
@@ -110,7 +111,7 @@ connectToDB();
 		}
 	}
 
-   if (isset($_POST['user']))
+   if (isset($_POST['userColumns']))
 		handlePOSTRequest();
 	else if (isset($_GET['displayTuplesRequest']))
 		handleGETRequest();
