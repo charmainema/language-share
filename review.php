@@ -234,12 +234,15 @@ function handleReviewSubmission()
 	function handleResetRequest()
 	{
 		resetReviewTable();
+        resetReviewTemplateTable();
         insertReviewData();
+        insertReviewTemplateData();
 	}
 
 	function handleDisplayRequest()
 	{
 		printReview();
+        printReviewTemplate();
 	}
 
 

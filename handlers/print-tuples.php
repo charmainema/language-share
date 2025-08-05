@@ -167,6 +167,23 @@ function printReview()
 	echo "</table>";
 }
 
+function printReviewTemplate()
+{
+	global $db_conn;
+	$result = executePlainSQL("SELECT * FROM ReviewTemplate ORDER BY rating DESC");
+	echo "<br>Retrieved data from table ReviewTemplate:<br>";
+	echo "<table>";
+	echo "<tr><th>rating</th><th>star_label</th><th>comment_template</th></tr>";
+	while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
+		echo "<tr>
+				<td>" . htmlspecialchars($row["RATING"]) . "</td>
+				<td>" . htmlspecialchars($row["STAR_LABEL"]) . "</td>
+				<td>" . htmlspecialchars($row["COMMENT_TEMPLATE"]) . "</td>
+			  </tr>";
+	}
+	echo "</table>";
+}
+
 function printOnlineSession()
 { //prints results from a select statement
 	global $db_conn;

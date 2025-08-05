@@ -156,6 +156,19 @@ function resetReviewTable() {
     oci_commit($db_conn);
 }
 
+function resetReviewTemplateTable() {
+	global $db_conn;
+	$table = "ReviewTemplate";
+	resetTable($table);
+	executePlainSQL("CREATE TABLE $table (
+					rating int PRIMARY KEY CHECK(rating >= 0 AND rating <= 5),
+					star_label char (45) NULL,
+					comment_template varchar (50)
+					)");
+	echo "<br>$table Table created successfully.<br>";
+    oci_commit($db_conn);
+}
+
 function resetTextSessionTable() {
     global $db_conn;
 	$table = "TextSession";

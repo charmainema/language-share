@@ -186,6 +186,22 @@ function insertReviewData()
     echo "<br>Inserted sample Review records<br>";
 }
 
+function insertReviewTemplateData() {
+    global $db_conn;
+    $sqls = [
+        "INSERT INTO ReviewTemplate (rating, star_label, comment_template) VALUES (1, '★☆☆☆☆', 'Not satisfied')",
+        "INSERT INTO ReviewTemplate (rating, star_label, comment_template) VALUES (2, '★★☆☆☆', 'Could be better')",
+        "INSERT INTO ReviewTemplate (rating, star_label, comment_template) VALUES (3, '★★★☆☆', 'Average experience')",
+        "INSERT INTO ReviewTemplate (rating, star_label, comment_template) VALUES (4, '★★★★☆', 'Quite good')",
+        "INSERT INTO ReviewTemplate (rating, star_label, comment_template) VALUES (5, '★★★★★', 'Excellent partner!')",
+    ];
+    foreach ($sqls as $sql) {
+        executePlainSQL($sql);
+    }
+    oci_commit($db_conn);
+    echo "Inserted ReviewTemplate records successfully.<br>";
+}
+
 
 function insertTextSessionData() {
 	global $db_conn;
