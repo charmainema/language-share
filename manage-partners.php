@@ -45,7 +45,6 @@ https://www.w3schools.com/bootstrap5/index.php
         echo "<table>";
         echo "<tr><th>user_id</th><th>name</th></tr>";
         while ($row = OCI_Fetch_Array($result, OCI_ASSOC))
-            // TODO
         	echo "<tr><td>" . $row["USER_ID"] . "</td><td>" . $row["NAME"] . "<button class='remove_partner'>Delete</button> </td></tr>";
         echo "</table>";
     }
@@ -57,7 +56,6 @@ https://www.w3schools.com/bootstrap5/index.php
 	function handlePOSTRequest()
 	{
 		if (connectToDB()) {
-            // TODO
 			if (array_key_exists('remove_partner', $_POST))
 				deleteExchangePair();
 			disconnectFromDB();
@@ -77,8 +75,6 @@ https://www.w3schools.com/bootstrap5/index.php
 
 	if (isset($_POST['remove_partner']))
 		handlePOSTRequest();
-
-	// End PHP parsing and send the rest of the HTML content
 	?>
 </body>
 
