@@ -29,6 +29,17 @@ function getPartnerByUserID($user_id)
 	return $resultArray;
 }
 
+function getInPersonSessionByUserID($user_id)
+{
+	global $db_conn;
+	$statement = executePlainSQL(getInPersonSessionByUserIDQuery($user_id));
+	$resultArray = [];
+	while ($row = oci_fetch_assoc($statement)) {
+		$resultArray[] = $row;
+	}
+	return $resultArray;
+}
+
 ?>
 <!--
 This page uses Bootstrap’s responsive grid system to create a three-column card layout.
@@ -80,6 +91,8 @@ https://www.w3schools.com/bootstrap5/index.php
 						data-partner-name="<?= $partner_name ?>"
 						data-partner-country="<?= $partner_country ?>"
 						data-partner-city="<?= $partner_city ?>"
+                        value="<?= $pair_id ?>"
+                        onclick="setPairId(this)"
 					>Invite Session</button>
 				</div>
 			</div>
@@ -90,24 +103,8 @@ https://www.w3schools.com/bootstrap5/index.php
     <!-- invites -->
     <h2>Your Invites</h2>
     <div class="row">
-        <div class="col-md-4">
-			<div class="card mb-3">
-				<div class="card-body">
-					<h5 class="card-title">Name</h5>
-                    <p><strong>Session Type:</strong> in-person</p>
-					<p><strong>Country:</strong> </p>
-					<p><strong>City:</strong> </p>
-                    <p><strong>Address:</strong> </p>
-					<p><strong>Teaching Language:</strong> </p>
-					<p><strong>Learning Language:</strong> </p>
-                    <p><strong>Session Date & Time:</strong> </p>
-					<form method="post">
-                        <button type="submit" name="approve" value="" class="btn btn-success btn-sm me-2" id="a">Accept</button>
-                        <button type="submit" name="decline" value="" class="btn btn-danger btn-sm" id="d">Decline</button>
-                    </form>
-				</div>
-			</div>
-		</div>
+        
+        
     </div>
 
     <!-- in-person sessions -->
@@ -206,66 +203,73 @@ https://www.w3schools.com/bootstrap5/index.php
 					</div>
 
                     <script>
-                    // remove session field identifed by id, if it exists
-                    function removeSessionField(id) {
-                        field = document.getElementById(id);
-                        if (field) {
-                            field.remove();
+                        // updates value of pair id value for submit button
+                        function setPairId(element) {
+                            pairId = element.value;
+                            submitBtn = document.getElementById("submit-btn");
+                            submitBtn.setAttribute("value", `${pairId}`);
                         }
-                    }
 
-                    // create new text input field with id and label and append it to element identified by
-                    // locationId
-                    function addTextInputField(id, labelText, locationId) {
-                        // create div container
-                        div = document.createElement("div");
-                        div.setAttribute("class", "mb-3");
-                        div.setAttribute("id", id);
+                        // remove session field identifed by id, if it exists
+                        function removeSessionField(id) {
+                            field = document.getElementById(id);
+                            if (field) {
+                                field.remove();
+                            }
+                        }
 
-                        // create label
-                        label = document.createElement("label");
-                        label.setAttribute("for", id);
-                        label.innerHTML = labelText;
+                        // create new text input field with id and label and append it to element identified by
+                        // locationId
+                        function addTextInputField(id, labelText, locationId) {
+                            // create div container
+                            div = document.createElement("div");
+                            div.setAttribute("class", "mb-3");
+                            div.setAttribute("id", id);
 
-                        // create text input
-                        input = document.createElement("input");
-                        input.setAttribute("type", "text");
-                        input.setAttribute("class", "form-control");
-                        input.setAttribute("name", id);
-                        input.required = true;
+                            // create label
+                            label = document.createElement("label");
+                            label.setAttribute("for", id);
+                            label.innerHTML = labelText;
 
-                        // append label and input to div container
-                        div.appendChild(label);
-                        div.appendChild(input);
+                            // create text input
+                            input = document.createElement("input");
+                            input.setAttribute("type", "text");
+                            input.setAttribute("class", "form-control");
+                            input.setAttribute("name", id);
+                            input.required = true;
 
-                        // append div container to location element
-                        radioSelect = document.getElementById(locationId);
-                        radioSelect.appendChild(div);
-                    }
+                            // append label and input to div container
+                            div.appendChild(label);
+                            div.appendChild(input);
 
-                    // create fields for in-person session and add to form
-                    // clear other session fields
-                    function displayInPersonFields() {
-                        // clear other fields
-                        removeSessionField("session-link");
-                        // create field for address
-                        addTextInputField("address", "Address:", "session-type")
-                    }
+                            // append div container to location element
+                            radioSelect = document.getElementById(locationId);
+                            radioSelect.appendChild(div);
+                        }
 
-                    // create fields for online session and add to form
-                    // clear other session fields
-                    function displayOnlineFields() {
-                        // clear other fields
-                        removeSessionField("address");
-                        // create field for session link
-                        addTextInputField("session-link", "Session Link:", "session-type")
-                    }
+                        // create fields for in-person session and add to form
+                        // clear other session fields
+                        function displayInPersonFields() {
+                            // clear other fields
+                            removeSessionField("session-link");
+                            // create field for address
+                            addTextInputField("address", "Address:", "session-type")
+                        }
 
-                    // remove all session fields
-                    function displayTextSessionFields() {
-                        removeSessionField("address");
-                        removeSessionField("session-link");
-                    }
+                        // create fields for online session and add to form
+                        // clear other session fields
+                        function displayOnlineFields() {
+                            // clear other fields
+                            removeSessionField("address");
+                            // create field for session link
+                            addTextInputField("session-link", "Session Link:", "session-type")
+                        }
+
+                        // remove all session fields
+                        function displayTextSessionFields() {
+                            removeSessionField("address");
+                            removeSessionField("session-link");
+                        }
                     </script>
 				</div>
 			</form>
