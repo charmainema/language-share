@@ -50,7 +50,7 @@ connectToDB();
         <option value="gender">gender</option>
         <option value="bio">bio</option>
     </select>
-    <input type="submit" name="userColumns"></p>
+    <input type="submit" name="user"></p>
     <br>
 
     <?php
@@ -95,7 +95,7 @@ connectToDB();
 	function handlePOSTRequest()
 	{
 		if (connectToDB()) {
-			if (array_key_exists('userColumns', $_POST))
+			if (array_key_exists('user', $_POST))
 				// handleDisplayRequest();
 			disconnectFromDB();
 		}
@@ -111,7 +111,7 @@ connectToDB();
 		}
 	}
 
-   if (isset($_POST['userColumns']))
+   if (isset($_POST['user']))
 		handlePOSTRequest();
 	else if (isset($_GET['displayTuplesRequest']))
 		handleGETRequest();
