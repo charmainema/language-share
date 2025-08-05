@@ -96,7 +96,7 @@ connectToDB();
 	function handlePOSTRequest()
 	{
 		if (connectToDB()) {
-			if (array_key_exists('user', $_POST))
+			if (array_key_exists('userColumns', $_POST))
 				// handleDisplayRequest();
 			disconnectFromDB();
 		}
