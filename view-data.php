@@ -31,5 +31,38 @@ connectToDB();
     <?php include 'includes/header.php';?>
 </body>
 
+	<h2>Display Select Columns in Tables</h2>
+	<form method="GET" action="view-data.php">
+		<input type="hidden" id="displayTuplesRequest" name="displayTuplesRequest">
+		<input type="submit" name="displayTuples"></p>
+	</form>
+
+    <?php
+
+    // TODO: let the user select which columns to display
+    // TODO: add more tables to display
+	function handleDisplayRequest()
+	{
+		printRequest();
+		printPost();
+		printUsers();
+		printExchangePair();
+		printUserPair();
+	}
+
+    // HANDLE ALL GET ROUTES
+	function handleGETRequest()
+	{
+		if (connectToDB()) {
+			if (array_key_exists('displayTuples', $_GET))
+				handleDisplayRequest();
+			disconnectFromDB();
+		}
+	}
+
+    if (isset($_GET['displayTuplesRequest']))
+		handleGETRequest();
+
+    ?>
 </html>
 
