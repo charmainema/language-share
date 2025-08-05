@@ -296,6 +296,35 @@ function getPartnerByUserIDQuery($user_id)
             LEFT JOIN UserTimeZone UTZ ON UTZ.country = U.country AND UTZ.city = U.city";
 }
 
+function getInPersonSessionByUserIDQuery($user_id)
+{
+    return "SELECT IPS.*, U2.name
+            FROM ExchangePair EP
+            JOIN InPersonSession IPS ON EP.pair_id = IPS.pair_id
+            JOIN Post P ON EP.pair_id = P.pair_id
+            JOIN Users U2 ON U2.user_id = EP.user2_id
+            JOIN Users U1 ON EP.user2_id = '$user_id' AND U1.user_id = EP.user1_id";
+}
+
+function getOnlineSessionByUserIDQuery($user_id)
+{
+    return "SELECT OS.*, U2.name
+            FROM ExchangePair EP
+            JOIN OnlineSession OS ON EP.pair_id = OS.pair_id
+            JOIN Post P ON EP.pair_id = P.pair_id
+            JOIN Users U2 ON U2.user_id = EP.user2_id
+            JOIN Users U1 ON EP.user2_id = '$user_id' AND U1.user_id = EP.user1_id";
+}
+
+function getTextSessionByUserIDQuery($user_id)
+{
+    return "SELECT TS.*, U2.name
+            FROM ExchangePair EP
+            JOIN TextSession TS ON EP.pair_id = TS.pair_id
+            JOIN Post P ON EP.pair_id = P.pair_id
+            JOIN Users U2 ON U2.user_id = EP.user2_id
+            JOIN Users U1 ON EP.user2_id = '$user_id' AND U1.user_id = EP.user1_id";
+}
 
 function insertInPersonSession($pair_id, $time, $address)
 {
