@@ -38,46 +38,6 @@ function loadColumnDistinctTuples($table, $column)
     return $values;
 }
 
-/**
- * Searches for open language exchange posts based on specified teaching and learning languages
- * @param string $teachingLanguage  The language the user offers to teach
- * @param string $learningLanguage  The language the user wants to learn
- * @return array An array of associative arrays. Each array represents a matching post with the following keys:
- *   - POST_ID           : string   — Unique identifier of the post
- *   - USER_ID           : string   — ID of the user who created the post
- *   - NAME              : string   — User’s full name
- *   - AGE               : int      — User’s age
- *   - GENDER            : string   — User’s gender
- *   - COUNTRY           : string   — User’s country
- *   - CITY              : string   — User’s city
- *   - AVAILABILITY      : string   — User’s available schedule (converted from CLOB if needed)
- *   - LEARNING_LANGUAGE : string   — Language the user wants to learn
- *   - TEACHING_LANGUAGE : string   — Language the user can teach
- *   - CONTENT           : string   — Description of the post (converted from CLOB if needed)
- *   - CREATED_AT        : string   — Post creation timestamp
- *   - ACCEPTED_AT       : string|null — When the post was accepted (nullable)
- *   - STATUS            : string   — Must be one of: 'Open', 'Accepted', or 'Cancelled'
- *   - BIO               : string|null — Optional user biography (converted from CLOB if needed)
- * @example
- *   $posts = searchPostbyLanguage("English", "Spanish");
- *   foreach ($posts as $post) {
- *       echo $post['NAME'];
- *   }
- */
-function searchPostbyLanguage($teachingLanguage, $learningLanguage) 
-{
-    global $db_conn;
-    $statement = executePlainSQL(getPostsQueryByLanguages($teachingLanguage, $learningLanguage));
-    $resultArray = [];
-    while ($row = oci_fetch_assoc($statement)) {
-        $row['CONTENT'] = is_object($row['CONTENT']) ? $row['CONTENT']->load() : $row['CONTENT'];
-        $row['AVAILABILITY'] = is_object($row['AVAILABILITY']) ? $row['AVAILABILITY']->load() : $row['AVAILABILITY'];
-        $row['BIO'] = is_object($row['BIO']) ? $row['BIO']->load() : $row['BIO'];
-        #echo "<p>tuple：</p><pre>" . print_r($row, true) . "</pre>";
-        $resultArray[] = $row;
-    }
-    return $resultArray;
-}
 
 /**
  * Fetches all reviews written for a given user (as reviewee).
@@ -152,7 +112,7 @@ https://www.w3schools.com/bootstrap5/index.php
                 </div>
 
                 <div class="col-md-3 align-self-end">
-                    <button type="submit" class="btn btn-primary w-100">Search Partner</button>
+                    <button type="submit" class="btn btn-primary w-100" name="search_post">Search Partner</button>
                 </div>
             </div>
 
@@ -161,9 +121,8 @@ https://www.w3schools.com/bootstrap5/index.php
                     <label class="form-label">Gender</label>
                     <select class="form-select" name="gender">
                         <option value="" selected>Any</option>
-                        <option value="male">Male</option>
-                        <option value="female">Female</option>
-                        <option value="other">Other</option>
+                        <option value="M">Male</option>
+                        <option value="F">Female</option>
                     </select>
                 </div>
 
@@ -177,9 +136,15 @@ https://www.w3schools.com/bootstrap5/index.php
                     <div class="mt-2">
                         <span id="age-min">18</span> - <span id="age-max">35</span>
                     </div>
-                    <input type="hidden" name="min_age" id="min_age">
-                    <input type="hidden" name="max_age" id="max_age">
+                    <input type="hidden" name="min_age" id="min_age" value="">
+                    <input type="hidden" name="max_age" id="max_age" value="">
                 </div>
+
+                <div class="col-md-3">
+                    <label for="top-n" class="form-label">Top N Users</label>
+                    <input type="number" min="1" class="form-control" name="top_n" id="top-n" placeholder="e.g. 10">
+                </div>
+
             </div>
 
             <script>
@@ -205,12 +170,19 @@ https://www.w3schools.com/bootstrap5/index.php
             const maxAgeInput = document.getElementById('max_age');
 
             ageSlider.noUiSlider.on('update', (values, handle) => {
-                const minAge = parseInt(values[0]);
-                const maxAge = parseInt(values[1]);
+                const minAge = Math.round(values[0]);
+                const maxAge = Math.round(values[1]);
+                const defaultMin = 18;
+                const defaultMax = 35;
                 minAgeSpan.textContent = minAge;
                 maxAgeSpan.textContent = maxAge;
-                minAgeInput.value = minAge;
-                maxAgeInput.value = maxAge;
+                if (minAge !== defaultMin || maxAge !== defaultMax) {
+                    minAgeInput.value = minAge;
+                    maxAgeInput.value = maxAge;
+                } else {
+                    minAgeInput.value = '';
+                    maxAgeInput.value = '';
+                }
             });
             </script>
 
@@ -224,10 +196,8 @@ https://www.w3schools.com/bootstrap5/index.php
         <h4 class="mb-3">Matching Partners</h4>
         <?php
         $posts = [];
-        if (isset($_GET['native_language']) && isset($_GET['target_language'])) {
-            $native = $_GET['native_language'];
-            $target = $_GET['target_language'];
-            $posts = searchPostbyLanguage($native, $target);
+        if (isset($_GET['search_post'])) {
+            $posts = handlePostSelection();
         }
         echo '<ul class="list-group">';
         foreach ($posts as $post) {
@@ -258,6 +228,58 @@ https://www.w3schools.com/bootstrap5/index.php
         echo '</ul>';
         ?>
     </div>
+    <?php
 
+    function searchPostsWithFilters($native, $target, $gender, $minAge, $maxAge, $topN) {
+        global $db_conn;
+        $cmdStr = getPostsQueryByLanguages($native, $target);
+
+        if ($gender !== '')
+            $cmdStr .= " AND U.gender = '" . addslashes($gender) . "'";
+        
+        if (is_numeric($minAge) && is_numeric($maxAge)) {
+            $defaultMin = 18;
+            $defaultMax = 35;
+            if ($minAge != $defaultMin || $maxAge != $defaultMax) 
+                $cmdStr .= " AND U.age BETWEEN " . intval($minAge) . " AND " . intval($maxAge);
+        }
+
+        if (is_numeric($topN) && intval($topN) > 0)
+            $cmdStr .= " FETCH FIRST " . intval($topN) . " ROWS ONLY";
+
+        $statement = executePlainSQL($cmdStr);
+        oci_execute($statement);
+
+        $resultArray = [];
+        while ($row = oci_fetch_assoc($statement)) {
+            $row['CONTENT'] = is_object($row['CONTENT']) ? $row['CONTENT']->load() : $row['CONTENT'];
+            $row['AVAILABILITY'] = is_object($row['AVAILABILITY']) ? $row['AVAILABILITY']->load() : $row['AVAILABILITY'];
+            $row['BIO'] = is_object($row['BIO']) ? $row['BIO']->load() : $row['BIO'];
+            $resultArray[] = $row;
+        }
+        return $resultArray;
+    }
+
+    function handlePostSelection()
+    {
+        $native = $_GET['native_language'] ?? '';
+        $target = $_GET['target_language'] ?? '';
+        $gender = $_GET['gender'] ?? '';
+        $minAge = $_GET['min_age'] ?? '';
+        $maxAge = $_GET['max_age'] ?? '';
+        $topN = $_GET['top_n'] ?? '';
+
+        if ($native && $target) {
+            return searchPostsWithFilters($native, $target, $gender, $minAge, $maxAge, $topN);
+        } else {
+            return [];
+        }
+    } 
+
+    if (isset($_GET['search_post']))
+        handlePostSelection();
+
+    ?>
 </body>
+
 </html>
