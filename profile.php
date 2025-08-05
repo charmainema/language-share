@@ -246,9 +246,6 @@ https://www.w3schools.com/bootstrap5/index.php
 			$timestamp = time();
 			$timezone = getTimezoneGoogle($lat, $lon, $timestamp, $apiKey);
 			if ($timezone !== null) {
-				echo "Latitude: $lat<br>";
-				echo "Longitude: $lon<br>";
-				echo "TimeZone: $timezone<br>";
 				insertUserTimezone($_POST['city'], $timezone);
 			} else {
 				echo "not able to get timezone";

@@ -72,6 +72,7 @@ https://www.w3schools.com/bootstrap5/index.php
 			$partner_city 		= htmlspecialchars($partner['CITY']);
 			$partner_teach_lang = htmlspecialchars($partner['TEACHING_LANGUAGE']);
 			$partner_learn_lang = htmlspecialchars($partner['LEARNING_LANGUAGE']);
+			$partner_time_zone	= htmlspecialchars($partner['TIME_ZONE']);
 		?>
 
 		<div class="col-md-4">
@@ -91,6 +92,7 @@ https://www.w3schools.com/bootstrap5/index.php
 						data-partner-name="<?= $partner_name ?>"
 						data-partner-country="<?= $partner_country ?>"
 						data-partner-city="<?= $partner_city ?>"
+						data-partner-timezone="<?= $partner_time_zone ?>"
                         value="<?= $pair_id ?>"
                         onclick="setPairId(this)"
 					>Invite Session</button>

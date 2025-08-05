@@ -279,15 +279,16 @@ function updateReviewQuery($pair_id, $reviewee_id, $rating, $comment)
 
 function getPartnerByUserIDQuery($user_id)
 {
-    return "SELECT U.*, EP.pair_id, P.teaching_language, P.learning_language
+    return "SELECT U.*, EP.pair_id, P.teaching_language, P.learning_language, UTZ.time_zone
             FROM ExchangePair EP
-			JOIN Post P ON EP.pair_id = P.pair_id 
-            JOIN Users U ON (
+            JOIN Post P ON EP.pair_id = P.pair_id 
+            JOIN Users U ON 
                 (EP.user1_id = '$user_id' AND U.user_id = EP.user2_id)
-                OR
+                OR 
                 (EP.user2_id = '$user_id' AND U.user_id = EP.user1_id)
-            )";
+            LEFT JOIN UserTimeZone UTZ ON UTZ.country = U.country AND UTZ.city = U.city";
 }
+
 
 function insertInPersonSession($pair_id, $time, $address)
 {
