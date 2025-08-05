@@ -78,9 +78,16 @@ connectToDB();
 	function handleDisplayRequest()
 	{
         displayColumns("Users", $_POST['user']);
-        // TODO: add more tables
-        // displayColumns("UserTimeZone", ["Country", "City", "TimeZone"]);
-        // displayColumns("PracticeMode", ["Mode_Name", "Mode_Description"]);
+        // displayColumns("UserTimeZone", $_POST['UTZ']);
+        // displayColumns("PracticeMode", $_POST['PM']);
+        // displayColumns("Post", $_POST['post']);
+        // displayColumns("Request", $_POST['request']);
+        // displayColumns("ExchangePair", $_POST['EP']);
+        // displayColumns("UserPair", $_POST['UP']);
+        // displayColumns("Review", $_POST['review']);
+        // displayColumns("TextSession", $_POST['TS']);
+        // displayColumns("OnlineSession", $_POST['OS']);
+        // displayColumns("InPersonSession", $_POST['IPS']);
 	}
 
     // HANDLE ALL POST ROUTES
