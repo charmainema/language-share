@@ -37,17 +37,49 @@ connectToDB();
 		<input type="submit" name="displayTuples"></p>
 	</form>
 
+    <h3>User Table</h3>
+    <label for="user">Choose columns:</label>
+    <select name="user" id="user" multiple>
+    <option value="user_id">user_id</option>
+    <option value="name">name</option>
+    <option value="email">email</option>
+    <option value="country">country</option>
+    <option value="city">city</option>
+    <option value="age">age</option>
+    <option value="gender">gender</option>
+    <option value="bio">bio</option>
+    </select>
+
     <?php
 
-    // TODO: let the user select which columns to display
-    // TODO: add more tables to display
+    function displayColumns($table, $columns)
+    {
+        global $db_conn;
+        $query = "SELECT " . implode(", ", $columns) . " FROM " . $table;
+        $result = executePlainSQL($query);
+        echo "<table class='table'>";
+        echo "<thead><tr>";
+        foreach ($columns as $column) {
+            echo "<th>" . htmlspecialchars($column) . "</th>";
+        }
+        echo "</tr></thead><tbody>";
+        while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
+            echo "<tr>";
+            foreach ($columns as $column) {
+                echo "<td>" . htmlspecialchars($row[$column]) . "</td>";
+            }
+            echo "</tr>";
+        }
+        echo "</tbody></table>";
+    }
+
 	function handleDisplayRequest()
 	{
-		printRequest();
-		printPost();
-		printUsers();
-		printExchangePair();
-		printUserPair();
+        $user = $_POST['user'];
+        displayColumns("Users", user);
+        // TODO: add more tables here
+        // displayColumns("UserTimeZone", ["Country", "City", "TimeZone"]);
+        // displayColumns("PracticeMode", ["Mode_Name", "Mode_Description"]);
 	}
 
     // HANDLE ALL GET ROUTES
