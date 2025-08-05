@@ -41,7 +41,7 @@ https://www.w3schools.com/bootstrap5/index.php
     function printPartners($user_id)
     {
         global $db_conn;
-        $result = loadPartnerByUserIDQuery($user_id);
+        $result = executePlainSQL(loadPartnerByUserIDQuery($user_id));
         echo "<table>";
         echo "<tr><th>user_id</th><th>name</th></tr>";
         while ($row = OCI_Fetch_Array($result, OCI_ASSOC))
