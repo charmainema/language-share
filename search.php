@@ -117,42 +117,107 @@ https://www.w3schools.com/bootstrap5/index.php
     <title>Language Exchange</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/nouislider@15.7.1/dist/nouislider.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/nouislider@15.7.1/dist/nouislider.min.js"></script>
 </head>
 <body>
     <?php include 'includes/header.php'; ?>
     <!-- Search Form -->
     <div class="container my-4">
-        <form class="row g-3" method="GET" action="">            
-            <div class="col-md-3">
-                <label class="form-label">Native Language</label>
-                <select class="form-select" name="native_language">
-                    <option selected disabled>Select...</option>
-                    <?php
-                    $languages = loadColumnDistinctTuples('POST', 'TEACHING_LANGUAGE');
-                    foreach ($languages as $lang) {
-                        echo '<option value="' . htmlspecialchars($lang) . '">' . htmlspecialchars($lang) . '</option>';
-                    }
-                    ?>
-                </select>
-            </div>
-            <div class="col-md-3">
-                <label class="form-label">Target Language</label>
-                <select class="form-select" name="target_language">
-                    <option selected disabled>Select...</option>
-                    <?php
-                    $languages = loadColumnDistinctTuples('POST', 'LEARNING_LANGUAGE');
-                    foreach ($languages as $lang) {
-                        echo '<option value="' . htmlspecialchars($lang) . '">' . htmlspecialchars($lang) . '</option>';
-                    }
-                    ?>
-                </select>
+        <form method="GET" action="">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Native Language</label>
+                    <select class="form-select" name="native_language">
+                        <option selected disabled>Select...</option>
+                        <?php
+                        $languages = loadColumnDistinctTuples('POST', 'TEACHING_LANGUAGE');
+                        foreach ($languages as $lang) {
+                            echo '<option value="' . htmlspecialchars($lang) . '">' . htmlspecialchars($lang) . '</option>';
+                        }
+                        ?>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Target Language</label>
+                    <select class="form-select" name="target_language">
+                        <option selected disabled>Select...</option>
+                        <?php
+                        $languages = loadColumnDistinctTuples('POST', 'LEARNING_LANGUAGE');
+                        foreach ($languages as $lang) {
+                            echo '<option value="' . htmlspecialchars($lang) . '">' . htmlspecialchars($lang) . '</option>';
+                        }
+                        ?>
+                    </select>
+                </div>
+
+                <div class="col-md-3 align-self-end">
+                    <button type="submit" class="btn btn-primary w-100">Search Partner</button>
+                </div>
             </div>
 
-            <div class="col-md-3 align-self-end">
-                <button type="submit" class="btn btn-primary w-100">Search Partner</button>
+            <div class="row mt-3">
+                <div class="col-md-3">
+                    <label class="form-label">Gender</label>
+                    <select class="form-select" name="gender">
+                        <option value="" selected>Any</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <!--
+                The age range slider component is adopted from noUiSlider JavaScript library
+                Official website: https://refreshless.com/nouislider/
+                -->
+                <div class="col-md-6">
+                    <label for="age-range-slider" class="form-label">Age Range</label>
+                    <div id="age-range-slider"></div>
+                    <div class="mt-2">
+                        <span id="age-min">18</span> - <span id="age-max">35</span>
+                    </div>
+                    <input type="hidden" name="min_age" id="min_age">
+                    <input type="hidden" name="max_age" id="max_age">
+                </div>
             </div>
+
+            <script>
+            const ageSlider = document.getElementById('age-range-slider');
+            noUiSlider.create(ageSlider, {
+                start: [18, 35],
+                connect: true,
+                range: {
+                'min': 1,
+                'max': 100
+                },
+                step: 1,
+                tooltips: false,
+                format: {
+                to: value => Math.round(value),
+                from: value => Number(value)
+                }
+            });
+
+            const minAgeSpan = document.getElementById('age-min');
+            const maxAgeSpan = document.getElementById('age-max');
+            const minAgeInput = document.getElementById('min_age');
+            const maxAgeInput = document.getElementById('max_age');
+
+            ageSlider.noUiSlider.on('update', (values, handle) => {
+                const minAge = parseInt(values[0]);
+                const maxAge = parseInt(values[1]);
+                minAgeSpan.textContent = minAge;
+                maxAgeSpan.textContent = maxAge;
+                minAgeInput.value = minAge;
+                maxAgeInput.value = maxAge;
+            });
+            </script>
+
         </form>
     </div>
+
+    <hr />
 
     <!-- Matching Results Placeholder -->
     <div class="container mb-5">
