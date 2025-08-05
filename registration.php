@@ -18,8 +18,9 @@ include('handlers/create-tuples.php');
 include('handlers/print-tuples.php');
 include('handlers/queries.php');
 connectToDB();
-?>
 
+$languages = ['English', 'French', 'Spanish', 'Chinese', 'Japanese'];
+?>
 
 <!--
 This page uses Bootstrap to structure the form with containers, fieldsets, and grids for layout and spacing.
@@ -46,7 +47,9 @@ https://www.w3schools.com/bootstrap5/index.php
 				<label for="nativeLanguage" class="form-label">Native Language</label>
 				<select class="form-select" name="nativeLanguage" id="nativeLanguage" required>
 					<option selected disabled value="">Choose...</option>
-					<option>English</option>
+					<?php foreach ($languages as $lang): ?>
+					  <option value="<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($lang) ?></option>
+					<?php endforeach; ?>
 				</select>
 			</div>
 
@@ -54,7 +57,9 @@ https://www.w3schools.com/bootstrap5/index.php
 				<label for="languagePractice" class="form-label">Language to Practice</label>
 				<select class="form-select" name="languagePractice" id="languagePractice" required>
 					<option selected disabled value="">Choose...</option>
-					<option>English</option>
+					<?php foreach ($languages as $lang): ?>
+					  <option value="<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($lang) ?></option>
+					<?php endforeach; ?>
 				</select>
 			</div>
 		</fieldset>
