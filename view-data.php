@@ -38,17 +38,19 @@ connectToDB();
 	</form>
 
     <h3>User Table</h3>
+    <form method="POST" action="view-data.php">
     <label for="user">Choose columns:</label>
-    <select name="user" id="user" multiple>
-    <option value="user_id">user_id</option>
-    <option value="name">name</option>
-    <option value="email">email</option>
-    <option value="country">country</option>
-    <option value="city">city</option>
-    <option value="age">age</option>
-    <option value="gender">gender</option>
-    <option value="bio">bio</option>
+    <select name="user[]" id="user" multiple>
+        <option value="user_id">user_id</option>
+        <option value="name">name</option>
+        <option value="email">email</option>
+        <option value="country">country</option>
+        <option value="city">city</option>
+        <option value="age">age</option>
+        <option value="gender">gender</option>
+        <option value="bio">bio</option>
     </select>
+    <br>
 
     <?php
 
@@ -75,11 +77,20 @@ connectToDB();
 
 	function handleDisplayRequest()
 	{
-        $user = $_POST['user'];
-        displayColumns("Users", user);
-        // TODO: add more tables here
+        displayColumns("Users", $_POST['user']);
+        // TODO: add more tables
         // displayColumns("UserTimeZone", ["Country", "City", "TimeZone"]);
         // displayColumns("PracticeMode", ["Mode_Name", "Mode_Description"]);
+	}
+
+    // HANDLE ALL POST ROUTES
+	function handlePOSTRequest()
+	{
+		if (connectToDB()) {
+			if (array_key_exists('user', $_POST))
+				// handleDisplayRequest();
+			disconnectFromDB();
+		}
 	}
 
     // HANDLE ALL GET ROUTES
@@ -92,7 +103,9 @@ connectToDB();
 		}
 	}
 
-    if (isset($_GET['displayTuplesRequest']))
+   if (isset($_POST['user']))
+		handlePOSTRequest();
+	else if (isset($_GET['displayTuplesRequest']))
 		handleGETRequest();
 
     ?>
