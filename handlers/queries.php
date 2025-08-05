@@ -275,6 +275,11 @@ function updateReviewQuery($pair_id, $reviewee_id, $rating, $comment)
             WHERE pair_id = '" . $pair_id . "' AND reviewee_id = '" . $reviewee_id . "'";
 }
 
+function getReviewTemplateByRatingQuery($rating)
+{
+	return "SELECT * FROM ReviewTemplate WHERE rating = '" . $rating . "'";
+}
+
 
 // ==============================
 // session.php queries
