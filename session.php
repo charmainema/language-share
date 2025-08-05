@@ -318,39 +318,71 @@ https://www.w3schools.com/bootstrap5/index.php
     <!-- online sessions -->
     <h2>Upcoming Online Sessions</h2>
     <div class="row">
-        <div class="col-md-4">
-			<div class="card mb-3">
-				<div class="card-body">
-					<h5 class="card-title">Name</h5>
-					<p><strong>Teaching Language:</strong> </p>
-					<p><strong>Learning Language:</strong> </p>
-                    <p><strong>Session Date & Time:</strong> </p>
-                    <p><strong>Session link:</strong> </p>
-				</div>
-			</div>
-		</div>
+        <!-- load online sessions -->
+        <?php
+            $sessions = getRequestDataByFunction($logged_in_user_id, "getAllOnlineSessionByUserIDQuery");
+            foreach ($sessions as $session) {
+                $confirmed              = htmlspecialchars($session['CONFIRMED']); 
+                if ($confirmed == '1')
+                { 
+                    $partner_name 		= htmlspecialchars($session['NAME']);
+                    $session_link       = htmlspecialchars($session['ACCESS_LINK']);
+                    $time 	            = htmlspecialchars($session['TIME']);
+                    $time_zone          = htmlspecialchars($session['TIME_ZONE']);
+                    echo '
+                    <div class="col-md-4">
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <h5 class="card-title">' . $partner_name . '</h5>
+                                <p><strong>Session Type:</strong> Online</p>
+                                <p><strong>Session Date & Time:</strong> ' . $time . '</p>
+                                <p><strong>Time Zone:</strong> ' . $time_zone . '</p>
+                                <p><strong>Session link:</strong>  
+                                    <a href="' . $session_link . '">' . $session_link . '</a>
+                                </p>
+                            </div>
+                        </div>
+                    </div>';
+                }
+            }
+		?>
     </div>
 
-    <!-- online sessions -->
+    <!-- text sessions -->
     <h2>Upcoming Text Sessions</h2>
     <div class="row">
-        <div class="col-md-4">
-			<div class="card mb-3">
-				<div class="card-body">
-					<h5 class="card-title">Name</h5>
-					<p><strong>Teaching Language:</strong> </p>
-					<p><strong>Learning Language:</strong> </p>
-                    <p><strong>Session Date & Time:</strong> </p>
-                    <form method="post">
-                        <div class="mb-3">
-                            <label class="form-label" for="record"><strong>Record:</strong></label>
-                            <textarea class="form-control" name="record">display record here</textarea>
+        <!-- load text invites -->
+        <?php
+            $sessions = getRequestDataByFunction($logged_in_user_id, "getAllTextSessionByUserIDQuery");
+            foreach ($sessions as $session) {
+                $confirmed              = htmlspecialchars($session['CONFIRMED']); 
+                if ($confirmed == '1')
+                {
+                    $partner_name 		= htmlspecialchars($session['NAME']);
+                    $time 	            = htmlspecialchars($session['TIME']);
+                    $time_zone          = htmlspecialchars($session['TIME_ZONE']);
+                    //$record             = htmlspecialchars($session['RECORD']);
+                    echo '
+                    <div class="col-md-4">
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <h5 class="card-title">' . $partner_name . '</h5>
+                                <p><strong>Session Type:</strong> Text</p>
+                                <p><strong>Session Date & Time:</strong> ' . $time . '</p>
+                                <p><strong>Time Zone:</strong> ' . $time_zone . '</p>
+                                <form method="post">
+                                    <div class="mb-3">
+                                        <label class="form-label" for="record"><strong>Record:</strong></label>
+                                        <textarea class="form-control" name="record">display record here</textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Submit</button>
+                                </form>
+                            </div>
                         </div>
-                    <button type="submit" class="btn btn-primary">Submit</button>
-                    </form>
-				</div>
-			</div>
-		</div>
+                    </div>';
+                }
+            }
+		?>
     </div>
 
 	<!-- Modal -->
