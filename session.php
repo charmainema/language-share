@@ -345,21 +345,6 @@ https://www.w3schools.com/bootstrap5/index.php
 		printInPersonSession();
 	}
 
-	function handleInPersonSessionCreation()
-	{
-
-	}
-
-	function handleOnlineSeesionCreation()
-	{
-
-	}
-
-	function handleTextSessionCreation()
-	{
-
-	}
-
 	function handleSessionCreation()
 	{
 		$pair_id = $_POST['pair_id'] ?? null;
@@ -367,7 +352,6 @@ https://www.w3schools.com/bootstrap5/index.php
 		$session_type = $_POST['session-type'];
 		$session_datetime = $_POST['sessionDatetime'];
 		$oracleFormattedDatetime = null;
-		$access_link = 'https://example.com/';
 
 		if (!empty($session_datetime)) 
 			$oracleFormattedDatetime = str_replace('T', ' ', $session_datetime) . ':00';
@@ -377,9 +361,9 @@ https://www.w3schools.com/bootstrap5/index.php
 			insertInPersonSession($pair_id, $oracleFormattedDatetime, $address);
 		} elseif ($session_type === 'online') {
 			$session_link = $_POST['session-link'] ?? 'null';
-			insertOnlineSession($pair_id, $oracleFormattedDatetime, $access_link);
+			insertOnlineSession($pair_id, $oracleFormattedDatetime, $session_link);
 		} elseif ($session_type === 'text') {
-
+			insetTextSession($pair_id, $oracleFormattedDatetime, ' ');
 		} else {
 			echo "Invalid session type.\n";
 		}

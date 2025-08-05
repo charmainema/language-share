@@ -326,6 +326,28 @@ function insertOnlineSession($pair_id, $time, $access_link)
     oci_commit($db_conn);
 }
 
+function insetTextSession($pair_id, $time, $record)
+{
+	global $db_conn;
+	$result = executePlainSQL("SELECT TextSession_seq.NEXTVAL FROM dual");
+	$row = oci_fetch_array($result, OCI_ASSOC);
+    $session_id = $row['NEXTVAL'];
+
+	 $tuple = array(
+        ":bind1" => $session_id,
+        ":bind2" => $pair_id,
+        ":bind3" => 0,
+        ":bind4" => $time,
+        ":bind5" => $record
+    );
+
+    executeBoundSQL(
+        "INSERT INTO TextSession (session_id, pair_id, confirmed, time, record)
+         VALUES (:bind1, :bind2, :bind3, TO_TIMESTAMP(:bind4, 'YYYY-MM-DD HH24:MI:SS'), :bind5)",
+        array($tuple)
+    );
+    oci_commit($db_conn);
+}
 
 // TODO: nested aggregation!!
 
