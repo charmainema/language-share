@@ -199,10 +199,11 @@ function loadPartnerByUserIDQuery($user_id)
 			)";
 }
 
-function deletePair($user_id, $pair_id)
+function deleteExchangePair($user1_id, $user2_id)
 {
-	return "DELETE FROM UserPair
-			WHERE user_id = '$user_id' AND pair_id = '$pair_id'";
+	return "DELETE FROM ExchangePair
+			WHERE (user1_id = '$user1_id' AND user2_id = '$user2_id') OR
+				  (user1_id = '$user2_id' AND user2_id = '$user1_id')";
 }
 
 function loadReviewByReviewerQuery($user_id)

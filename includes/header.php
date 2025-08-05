@@ -25,6 +25,7 @@ if (session_status() === PHP_SESSION_NONE)
           <li><a href="quiz.php" class="nav-link px-2 text-white">Quiz</a></li>
           <li><a href="review.php" class="nav-link px-2 text-white">Review</a></li>
           <li><a href="registration.php" class="nav-link px-2 text-white">Registration</a></li>
+          <li><a href="manage-partners.php" class="nav-link px-2 text-white">Manage Partners</a></li>
         </ul>
 
         <div class="flex-shrink-0 dropdown"> 
@@ -63,6 +64,7 @@ if (session_status() === PHP_SESSION_NONE)
           <li><a href="quiz.php" class="nav-link px-2 text-white">Quiz</a></li>
           <li><a href="review.php" class="nav-link px-2 text-white">Review</a></li>
           <li><a href="registration.php" class="nav-link px-2 text-white">Registration</a></li>
+          <li><a href="manage-partners.php" class="nav-link px-2 text-white">Manage Partners</a></li>
         </ul>
 
         <div class="text-end">
