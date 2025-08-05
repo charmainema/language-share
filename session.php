@@ -275,6 +275,7 @@ https://www.w3schools.com/bootstrap5/index.php
 			</form>
 		</div>
 	</div>
+
 	<script>
 		const inviteModal = document.getElementById('inviteModal');
 		const partnerNameSpan = document.getElementById('partnerName');
@@ -361,7 +362,7 @@ https://www.w3schools.com/bootstrap5/index.php
 
 	function handleSessionCreation()
 	{
-		$partner_id = $_POST['partner_id'] ?? null;
+		$partner_id = $_POST['pair_id'] ?? null;
 		$availability = $_POST['availability'] ?? null;
 		$time_zone = $_POST['time_zone'] ?? null;
 		$session_type = $_POST['session-type'] ?? null;
@@ -401,7 +402,7 @@ https://www.w3schools.com/bootstrap5/index.php
 		if (connectToDB()) {
 			if (array_key_exists('resetTablesRequest', $_POST))
 				handleResetRequest();
-			else if (isset($_POST['sendInvite']))
+			else if (isset($_POST['pair_id']))
 				handleSessionCreation();
 			disconnectFromDB();
 		}
@@ -418,7 +419,7 @@ https://www.w3schools.com/bootstrap5/index.php
 		}
 	}
 
-	if (isset($_POST['reset']) || isset($_POST['sendInvite']))
+	if (isset($_POST['reset']) || isset($_POST['pair_id']))
 		handlePOSTRequest();
 	else if (isset($_GET['displayTuplesRequest'])) 
 		handleGETRequest();
