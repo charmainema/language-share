@@ -18,43 +18,9 @@ include('handlers/print-tuples.php');
 include('handlers/queries.php');
 connectToDB();
 
-function getPartnerByUserID($user_id)
-{
+function getRequestDataByFunction($user_id, $queryFuncName) {
 	global $db_conn;
-	$statement = executePlainSQL(getPartnerByUserIDQuery($user_id));
-	$resultArray = [];
-	while ($row = oci_fetch_assoc($statement)) {
-		$resultArray[] = $row;
-	}
-	return $resultArray;
-}
-
-function getInPersonSessionByUserID($user_id)
-{
-	global $db_conn;
-	$statement = executePlainSQL(getInPersonSessionByUserIDQuery($user_id));
-	$resultArray = [];
-	while ($row = oci_fetch_assoc($statement)) {
-		$resultArray[] = $row;
-	}
-	return $resultArray;
-}
-
-function getOnlineSessionByUserID($user_id)
-{
-	global $db_conn;
-	$statement = executePlainSQL(getOnlineSessionByUserIDQuery($user_id));
-	$resultArray = [];
-	while ($row = oci_fetch_assoc($statement)) {
-		$resultArray[] = $row;
-	}
-	return $resultArray;
-}
-
-function getTextSessionByUserID($user_id)
-{
-	global $db_conn;
-	$statement = executePlainSQL(getTextSessionByUserIDQuery($user_id));
+	$statement = executePlainSQL($queryFuncName($user_id));
 	$resultArray = [];
 	while ($row = oci_fetch_assoc($statement)) {
 		$resultArray[] = $row;
@@ -85,7 +51,7 @@ https://www.w3schools.com/bootstrap5/index.php
 	<h2>Your Partners</h2>
 	<div class="row">
 		<?php
-		$partners = getPartnerByUserID($logged_in_user_id);
+		$partners = getRequestDataByFunction($logged_in_user_id, "getPartnerByUserIDQuery");
 		foreach ($partners as $partner):
 			$partner_id 		= htmlspecialchars($partner['USER_ID']);
 			$pair_id			= htmlspecialchars($partner['PAIR_ID']);
@@ -105,6 +71,7 @@ https://www.w3schools.com/bootstrap5/index.php
 					<p><strong>City:</strong> <?= $partner_city ?></p>
 					<p><strong>Teaching Language:</strong> <?= $partner_teach_lang ?></p>
 					<p><strong>Learning Language:</strong> <?= $partner_learn_lang ?></p>
+                    <p><strong>Time Zone:</strong> <?= $partner_time_zone ?></p>
 					<button
 						class="btn btn-primary"
 						data-bs-toggle="modal"
@@ -124,12 +91,12 @@ https://www.w3schools.com/bootstrap5/index.php
 		<?php endforeach; ?>
 	</div>
 
-    <!-- invites -->
-    <h2>Your Invites</h2>
-    <div class="row">
-        <!-- load in-person invites -->
+    <!-- sent invites -->
+    <h2>Sent Invites</h2>
+    <div class="row"> 
+        <!-- load sent in-person invites -->
         <?php
-            $sessions = getInPersonSessionByUserID($logged_in_user_id);
+            $sessions = getRequestDataByFunction($logged_in_user_id, "getSentInPersonSessionByUserIDQuery");
             foreach ($sessions as $session) {
                 $confirmed              = htmlspecialchars($session['CONFIRMED']); 
                 if ($confirmed == '0')
@@ -138,7 +105,97 @@ https://www.w3schools.com/bootstrap5/index.php
                     $country    		= htmlspecialchars($session['COUNTRY']);
                     $city          		= htmlspecialchars($session['CITY']);
                     $address          	= htmlspecialchars($session['ADDRESS']);
-                    $time 	= htmlspecialchars($session['TIME']);
+                    $time 	            = htmlspecialchars($session['TIME']);
+                    $time_zone          = htmlspecialchars($session['TIME_ZONE']);
+                    echo '
+                    <div class="col-md-4">
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <h5 class="card-title">Sent to: ' . $partner_name . '</h5>
+                                <p><strong>Session Type:</strong> In-person</p>
+                                <p><strong>Country:</strong> ' . $country . '</p>
+                                <p><strong>City:</strong> ' . $city . '</p>
+                                <p><strong>Address:</strong> ' . $address . '</p>
+                                <p><strong>Session Date & Time:</strong> ' . $time . '</p>
+                                <p><strong>Time Zone:</strong> ' . $time_zone . '</p>
+                            </div>
+                        </div>
+                    </div>';
+                }
+            }
+		?>   
+        
+        <!-- load sent online invites -->
+        <?php
+            $sessions = getRequestDataByFunction($logged_in_user_id, "getSentOnlineSessionByUserIDQuery");
+            foreach ($sessions as $session) {
+                $confirmed              = htmlspecialchars($session['CONFIRMED']); 
+                if ($confirmed == '0')
+                { 
+                    $partner_name 		= htmlspecialchars($session['NAME']);
+                    $session_link       = htmlspecialchars($session['ACCESS_LINK']);
+                    $time 	            = htmlspecialchars($session['TIME']);
+                    $time_zone          = htmlspecialchars($session['TIME_ZONE']);
+                    echo '
+                    <div class="col-md-4">
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <h5 class="card-title">Sent to: ' . $partner_name . '</h5>
+                                <p><strong>Session Type:</strong> Online</p>
+                                <p><strong>Session Date & Time:</strong> ' . $time . '</p>
+                                <p><strong>Time Zone:</strong> ' . $time_zone . '</p>
+                                <p><strong>Session link:</strong>  
+                                    <a href="' . $session_link . '">' . $session_link . '</a>
+                                </p>
+                            </div>
+                        </div>
+                    </div>';
+                }
+            }
+		?>
+
+        <!-- load sent text invites -->
+        <?php
+            $sessions = getRequestDataByFunction($logged_in_user_id, "getSentTextSessionByUserIDQuery");
+            foreach ($sessions as $session) {
+                $confirmed              = htmlspecialchars($session['CONFIRMED']); 
+                if ($confirmed == '0')
+                {
+                    $partner_name 		= htmlspecialchars($session['NAME']);
+                    $time 	            = htmlspecialchars($session['TIME']);
+                    $time_zone          = htmlspecialchars($session['TIME_ZONE']);
+                    echo '
+                    <div class="col-md-4">
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <h5 class="card-title">Sent to: ' . $partner_name . '</h5>
+                                <p><strong>Session Type:</strong> Text</p>
+                                <p><strong>Session Date & Time:</strong> ' . $time . '</p>
+                                <p><strong>Time Zone:</strong> ' . $time_zone . '</p>
+                            </div>
+                        </div>
+                    </div>';
+                }
+            }
+		?>
+    </div>
+
+    <!-- invites -->
+    <h2>Your Invites</h2>
+    <div class="row">
+        <!-- load in-person invites -->
+        <?php
+            $sessions = getRequestDataByFunction($logged_in_user_id, "getInPersonSessionByUserIDQuery");
+            foreach ($sessions as $session) {
+                $confirmed              = htmlspecialchars($session['CONFIRMED']); 
+                if ($confirmed == '0')
+                {  
+                    $partner_name 		= htmlspecialchars($session['NAME']);
+                    $country    		= htmlspecialchars($session['COUNTRY']);
+                    $city          		= htmlspecialchars($session['CITY']);
+                    $address          	= htmlspecialchars($session['ADDRESS']);
+                    $time 	            = htmlspecialchars($session['TIME']);
+                    $time_zone          = htmlspecialchars($session['TIME_ZONE']);
                     echo '
                     <div class="col-md-4">
                         <div class="card mb-3">
@@ -149,6 +206,7 @@ https://www.w3schools.com/bootstrap5/index.php
                                 <p><strong>City:</strong> ' . $city . '</p>
                                 <p><strong>Address:</strong> ' . $address . '</p>
                                 <p><strong>Session Date & Time:</strong> ' . $time . '</p>
+                                <p><strong>Time Zone:</strong> ' . $time_zone . '</p>
                                 <form method="post">
                                     <button type="submit" name="accept" value="" class="btn btn-success btn-sm me-2" id="a">Accept</button>
                                     <button type="submit" name="decline" value="" class="btn btn-danger btn-sm" id="d">Decline</button>
@@ -162,14 +220,15 @@ https://www.w3schools.com/bootstrap5/index.php
 
         <!-- load online invites -->
         <?php
-            $sessions = getOnlineSessionByUserID($logged_in_user_id);
+            $sessions = getRequestDataByFunction($logged_in_user_id, "getOnlineSessionByUserIDQuery");
             foreach ($sessions as $session) {
                 $confirmed              = htmlspecialchars($session['CONFIRMED']); 
                 if ($confirmed == '0')
                 { 
                     $partner_name 		= htmlspecialchars($session['NAME']);
                     $session_link       = htmlspecialchars($session['ACCESS_LINK']);
-                    $time 	= htmlspecialchars($session['TIME']);
+                    $time 	            = htmlspecialchars($session['TIME']);
+                    $time_zone          = htmlspecialchars($session['TIME_ZONE']);
                     echo '
                     <div class="col-md-4">
                         <div class="card mb-3">
@@ -177,10 +236,10 @@ https://www.w3schools.com/bootstrap5/index.php
                                 <h5 class="card-title">' . $partner_name . '</h5>
                                 <p><strong>Session Type:</strong> Online</p>
                                 <p><strong>Session Date & Time:</strong> ' . $time . '</p>
+                                <p><strong>Time Zone:</strong> ' . $time_zone . '</p>
                                 <p><strong>Session link:</strong>  
                                     <a href="' . $session_link . '">' . $session_link . '</a>
                                 </p>
-                                
                                 <form method="post">
                                     <button type="submit" name="accept" value="" class="btn btn-success btn-sm me-2" id="a">Accept</button>
                                     <button type="submit" name="decline" value="" class="btn btn-danger btn-sm" id="d">Decline</button>
@@ -194,13 +253,14 @@ https://www.w3schools.com/bootstrap5/index.php
 
         <!-- load text invites -->
         <?php
-            $sessions = getTextSessionByUserID($logged_in_user_id);
+            $sessions = getRequestDataByFunction($logged_in_user_id, "getTextSessionByUserIDQuery");
             foreach ($sessions as $session) {
                 $confirmed              = htmlspecialchars($session['CONFIRMED']); 
                 if ($confirmed == '0')
                 {
                     $partner_name 		= htmlspecialchars($session['NAME']);
-                    $time 	= htmlspecialchars($session['TIME']);
+                    $time 	            = htmlspecialchars($session['TIME']);
+                    $time_zone          = htmlspecialchars($session['TIME_ZONE']);
                     echo '
                     <div class="col-md-4">
                         <div class="card mb-3">
@@ -208,6 +268,7 @@ https://www.w3schools.com/bootstrap5/index.php
                                 <h5 class="card-title">' . $partner_name . '</h5>
                                 <p><strong>Session Type:</strong> Text</p>
                                 <p><strong>Session Date & Time:</strong> ' . $time . '</p>
+                                <p><strong>Time Zone:</strong> ' . $time_zone . '</p>
                                 <form method="post">
                                     <button type="submit" name="accept" value="" class="btn btn-success btn-sm me-2" id="a">Accept</button>
                                     <button type="submit" name="decline" value="" class="btn btn-danger btn-sm" id="d">Decline</button>
@@ -224,19 +285,34 @@ https://www.w3schools.com/bootstrap5/index.php
     <!-- in-person sessions -->
     <h2>Upcoming In-Person Sessions</h2>
     <div class="row">
-        <div class="col-md-4">
-			<div class="card mb-3">
-				<div class="card-body">
-					<h5 class="card-title">Name</h5>
-					<p><strong>Country:</strong> </p>
-					<p><strong>City:</strong> </p>
-                    <p><strong>Address:</strong> </p>
-					<p><strong>Teaching Language:</strong> </p>
-					<p><strong>Learning Language:</strong> </p>
-                    <p><strong>Session Date & Time:</strong> </p>
-				</div>
-			</div>
-		</div>
+        <!-- load in-person sessions -->
+        <?php
+            $sessions = getRequestDataByFunction($logged_in_user_id, "getAllInPersonSessionByUserIDQuery");
+            foreach ($sessions as $session) {
+                $confirmed              = htmlspecialchars($session['CONFIRMED']); 
+                if ($confirmed == '1')
+                {  
+                    $partner_name 		= htmlspecialchars($session['NAME']);
+                    $country    		= htmlspecialchars($session['COUNTRY']);
+                    $city          		= htmlspecialchars($session['CITY']);
+                    $address          	= htmlspecialchars($session['ADDRESS']);
+                    $time 	            = htmlspecialchars($session['TIME']);
+                    echo '
+                    <div class="col-md-4">
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <h5 class="card-title">' . $partner_name . '</h5>
+                                <p><strong>Session Type:</strong> In-person</p>
+                                <p><strong>Country:</strong> ' . $country . '</p>
+                                <p><strong>City:</strong> ' . $city . '</p>
+                                <p><strong>Address:</strong> ' . $address . '</p>
+                                <p><strong>Session Date & Time:</strong> ' . $time . '</p>
+                            </div>
+                        </div>
+                    </div>';
+                }
+            }
+		?>
     </div>
 
     <!-- online sessions -->
