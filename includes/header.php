@@ -28,7 +28,8 @@ $isAdmin = $isLoggedIn && ($_SESSION['logged_in_user_id'] === 'admin');
           <li><a href="review.php" class="nav-link px-2 text-white">Review</a></li>
           <li><a href="registration.php" class="nav-link px-2 text-white">Registration</a></li>
           <li><a href="manage-partners.php" class="nav-link px-2 text-white">Manage Partners</a></li>
-          <? /* php if ($isAdmin): */ ?>
+          <li><a href="view-data.php" class="nav-link px-2 text-warning">View Data</a></li>
+          <?php if ($isAdmin): ?>
             <li><a href="admin.php" class="nav-link px-2 text-warning">Admin Dashboard</a></li>
             <li><a href="user-management.php" class="nav-link px-2 text-warning">User Management</a></li>
           <? /* php endif; */?>
@@ -71,6 +72,7 @@ $isAdmin = $isLoggedIn && ($_SESSION['logged_in_user_id'] === 'admin');
           <li><a href="review.php" class="nav-link px-2 text-white">Review</a></li>
           <li><a href="registration.php" class="nav-link px-2 text-white">Registration</a></li>
           <li><a href="manage-partners.php" class="nav-link px-2 text-white">Manage Partners</a></li>
+          <li><a href="view-data.php" class="nav-link px-2 text-warning">View Data</a></li>
         </ul>
 
         <div class="text-end">
