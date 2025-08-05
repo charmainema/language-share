@@ -198,7 +198,7 @@ https://www.w3schools.com/bootstrap5/index.php
 					</div>
 					</div>
 					<div class="modal-footer">
-					<button type="submit" name="sendInvite" class="btn btn-primary" id="submit-btn">Send Invite</button>
+					<button type="submit" name="pair_id" class="btn btn-primary" id="submit-btn">Send Invite</button>
 					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
 					</div>
 
@@ -276,6 +276,12 @@ https://www.w3schools.com/bootstrap5/index.php
 		</div>
 	</div>
 
+            <?php 
+                if (isset($_POST["sendInvite"]))
+                {
+                    echo "<p>" . $_POST["sendInvite"] ."</p>";
+                }
+            ?>
 	<script>
 		const inviteModal = document.getElementById('inviteModal');
 		const partnerNameSpan = document.getElementById('partnerName');
