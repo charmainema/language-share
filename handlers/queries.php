@@ -21,7 +21,7 @@ function getUserCountQueryByEmail($email)
 }
 
 // ==============================
-// login-in.php queries
+// login.php queries
 // ==============================
 
 function getUserCountQueryByUserIDAndEmail($user_id, $email)
@@ -197,6 +197,12 @@ function loadPartnerByUserIDQuery($user_id)
 				FROM ExchangePair P
 				WHERE user2_id = '" . $user_id . "'
 			)";
+}
+
+function deletePair($user_id, $pair_id)
+{
+	return "DELETE FROM UserPair
+			WHERE user_id = '$user_id' AND pair_id = '$pair_id'";
 }
 
 function loadReviewByReviewerQuery($user_id)

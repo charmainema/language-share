@@ -66,7 +66,7 @@ if (session_status() === PHP_SESSION_NONE)
         </ul>
 
         <div class="text-end">
-          <a href="login-in.php" class="btn btn-outline-light me-2">Login</a>
+          <a href="login.php" class="btn btn-outline-light me-2">Login</a>
           <a href="sign-up.php" class="btn btn-warning">Sign-up</a>
         </div>
       </div>

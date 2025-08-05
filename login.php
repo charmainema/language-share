@@ -35,7 +35,7 @@ connectToDB();
 
     <main class="d-flex flex-column justify-content-center align-items-center" style="min-height: 60vh;">
         <section class="form-signin w-100 m-auto" style="max-width: 420px;">
-            <form action="login-in.php" method="POST"> 
+            <form action="login.php" method="POST"> 
                 <img class="mb-4" src="/docs/5.3/assets/brand/bootstrap-logo.svg" alt="" width="72" height="57"> 
                 <h1 class="h3 mb-3 fw-normal">Please sign in</h1> 
                 <div class="form-floating"> 
@@ -53,14 +53,14 @@ connectToDB();
 
         <section class="form-signin w-100 m-auto" style="max-width: 420px;">
             <h2>Reset</h2>
-            <form method="POST" action="login-in.php">
+            <form method="POST" action="login.php">
                 <!-- "action" specifies the file or page that will receive the form data for processing. As with this example, it can be this same file. -->
                 <input type="hidden" id="resetTablesRequest" name="resetTablesRequest">
                 <p><input type="submit" value="Reset" name="reset"></p>
             </form>
             <hr />
             <h2>Display Tuples in Users</h2>
-            <form method="GET" action="login-in.php">
+            <form method="GET" action="login.php">
                 <input type="hidden" id="displayTuplesRequest" name="displayTuplesRequest">
                 <input type="submit" name="displayTuples"></p>
             </form>
