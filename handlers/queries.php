@@ -199,9 +199,6 @@ function aggregateReviewRating()
             GROUP BY age";
 }
 
-// Nested Aggregation with Group By
-// TODO
-
 function loadPartnerByUserIDQuery($user_id)
 {
 	return "SELECT U.user_id, U.name 
@@ -397,6 +394,17 @@ function insetTextSession($pair_id, $time, $record)
     oci_commit($db_conn);
 }
 
-// TODO: nested aggregation!!
+// Nested Aggregation with Group By
+// find the country with the highest average review rating
+function nestedAggregateReviewRating()
+{
+	return "SELECT country
+        	FROM Review
+			JOIN Users ON Review.reviewee_id = Users.user_id
+			WHERE AVG(rating) >= ALL(SELECT AVG(rating)
+								FROM Review
+								JOIN Users ON Review.reviewee_id = Users.user_id
+								GROUP BY country)";
+}
 
 ?>
