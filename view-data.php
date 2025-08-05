@@ -51,6 +51,7 @@ connectToDB();
         <option value="bio">bio</option>
     </select>
     <input type="submit" name="user"></p>
+    </form>
     <br>
 
     <?php
@@ -79,16 +80,16 @@ connectToDB();
 	function handleDisplayRequest()
 	{
         displayColumns("Users", $_POST['user[]']);
-        // displayColumns("UserTimeZone", $_POST['UTZ']);
-        // displayColumns("PracticeMode", $_POST['PM']);
-        // displayColumns("Post", $_POST['post']);
-        // displayColumns("Request", $_POST['request']);
-        // displayColumns("ExchangePair", $_POST['EP']);
-        // displayColumns("UserPair", $_POST['UP']);
-        // displayColumns("Review", $_POST['review']);
-        // displayColumns("TextSession", $_POST['TS']);
-        // displayColumns("OnlineSession", $_POST['OS']);
-        // displayColumns("InPersonSession", $_POST['IPS']);
+        // displayColumns("UserTimeZone", $_POST['UTZ[]']);
+        // displayColumns("PracticeMode", $_POST['PM[]']);
+        // displayColumns("Post", $_POST['post[]']);
+        // displayColumns("Request", $_POST['request[]']);
+        // displayColumns("ExchangePair", $_POST['EP[]']);
+        // displayColumns("UserPair", $_POST['UP[]']);
+        // displayColumns("Review", $_POST['review[]']);
+        // displayColumns("TextSession", $_POST['TS[]']);
+        // displayColumns("OnlineSession", $_POST['OS[]']);
+        // displayColumns("InPersonSession", $_POST['IPS[]']);
 	}
 
     // HANDLE ALL POST ROUTES
