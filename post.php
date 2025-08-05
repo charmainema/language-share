@@ -17,10 +17,8 @@ include('handlers/create-tuples.php');
 include('handlers/print-tuples.php');
 include('handlers/queries.php');
 connectToDB();
-
-
-
 ?>
+
 <html>
 <head>
     <meta charset="UTF-8">
