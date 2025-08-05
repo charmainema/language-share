@@ -63,15 +63,15 @@ https://www.w3schools.com/bootstrap5/index.php
 		<fieldset class="mb-4 p-4 border rounded shadow-sm">
 			<legend class="w-auto px-2 fw-bold">Type of Exchange Wanted</legend>
 			<div class="form-check form-switch mb-2">
-				<input class="form-check-input" type="checkbox" id="textChatToggle" name="exchange[]" value="text" checked>
+				<input class="form-check-input" type="checkbox" id="textChatToggle" name="exchange[]" value="Text" checked>
 				<label class="form-check-label" for="textChatToggle">Text Chat</label>
 			</div>
 			<div class="form-check form-switch mb-2">
-				<input class="form-check-input" type="checkbox" id="onlineToggle" name="exchange[]" value="online" checked>
+				<input class="form-check-input" type="checkbox" id="onlineToggle" name="exchange[]" value="Online" checked>
 				<label class="form-check-label" for="onlineToggle">Online</label>
 			</div>
 			<div class="form-check form-switch">
-				<input class="form-check-input" type="checkbox" id="inPersonToggle" name="exchange[]" value="inperson" checked>
+				<input class="form-check-input" type="checkbox" id="inPersonToggle" name="exchange[]" value="In-Person" checked>
 				<label class="form-check-label" for="inPersonToggle">In-Person</label>
 			</div>
 		</fieldset>
