@@ -5,8 +5,7 @@ error_reporting(E_ALL);
 
 // parameters
 session_start();
-$user_id = $_SESSION['pending_user_id'] ?? '';
-$email = $_SESSION['pending_email'] ?? '';
+$logged_in_user_id = $_SESSION['logged_in_user_id'] ?? '';
 
 $db_conn = NULL;	// login credentials are used in connectToDB()
 $success = true;	// keep track of errors so page redirects only if there are no errors
@@ -39,7 +38,7 @@ https://www.w3schools.com/bootstrap5/index.php
 
 	<?php
 
-    function printPartners()
+    function printPartners($user_id)
     {
         global $db_conn;
         $result = loadPartnerByUserIDQuery($user_id);
@@ -51,7 +50,7 @@ https://www.w3schools.com/bootstrap5/index.php
         echo "</table>";
     }
 
-    printPartners();
+    printPartners($logged_in_user_id);
 
 	// HANDLE ALL POST ROUTES
 	// A better coding practice is to have one method that reroutes your requests accordingly. It will make it easier to add/remove functionality.
