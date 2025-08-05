@@ -261,7 +261,7 @@ function updateReviewQuery($pair_id, $reviewee_id, $rating, $comment)
 
 function getPartnerByUserIDQuery($user_id)
 {
-    return "SELECT U.*, P.teaching_language, P.learning_language
+    return "SELECT U.*, EP.pair_id, P.teaching_language, P.learning_language
             FROM ExchangePair EP
 			JOIN Post P ON EP.pair_id = P.pair_id 
             JOIN Users U ON (
