@@ -299,11 +299,31 @@ function insertInPersonSession($pair_id, $time, $address)
          VALUES (:bind1, :bind2, :bind3, TO_TIMESTAMP(:bind4, 'YYYY-MM-DD HH24:MI:SS'), :bind5, :bind6, :bind7)",
         array($tuple)
     );
-
     oci_commit($db_conn);
 }
 
+function insertOnlineSession($pair_id, $time, $access_link)
+{
+    global $db_conn;
+    $result = executePlainSQL("SELECT OnlineSession_seq.NEXTVAL FROM dual");
+    $row = oci_fetch_array($result, OCI_ASSOC);
+    $session_id = $row['NEXTVAL'];
 
+    $tuple = array(
+        ":bind1" => $session_id,
+        ":bind2" => $pair_id,
+        ":bind3" => 0,
+        ":bind4" => $time,
+        ":bind5" => $access_link
+    );
+
+    executeBoundSQL(
+        "INSERT INTO OnlineSession (session_id, pair_id, confirmed, time, access_link)
+         VALUES (:bind1, :bind2, :bind3, TO_TIMESTAMP(:bind4, 'YYYY-MM-DD HH24:MI:SS'), :bind5)",
+        array($tuple)
+    );
+    oci_commit($db_conn);
+}
 
 
 // TODO: nested aggregation!!
