@@ -493,4 +493,34 @@ function nestedAggregateReviewRating()
 								GROUP BY country)";
 }
 
+
+// ==============================
+// post.php queries
+// ==============================
+
+function insertPost($user_id, $availability, $learningLang, $teachingLang, $content)
+{
+	global $db_conn;
+    $result = executePlainSQL("SELECT Post_seq.NEXTVAL FROM dual");
+    $row = oci_fetch_array($result, OCI_ASSOC);
+    $post_id = $row['NEXTVAL'];
+
+    $tuple = array(
+        ":bind1" => $post_id,
+        ":bind2" => $user_id,
+        ":bind3" => $availability,
+        ":bind4" => $learningLang,
+        ":bind5" => $teachingLang,
+        ":bind6" => $content
+    );
+
+    executeBoundSQL(
+        "INSERT INTO Post (post_id, user_id, availability, learning_language, teaching_language, content, created_at)
+         VALUES (:bind1, :bind2, :bind3, :bind4, :bind5, :bind6, SYSDATE)",
+        array($tuple)
+    );
+    oci_commit($db_conn);
+}
+
+
 ?>

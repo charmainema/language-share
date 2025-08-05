@@ -42,27 +42,45 @@ function insertUserTimeZoneData()
 	oci_commit($db_conn);
 }
 
-
 function insertPostData()
 {
-	global $db_conn;
-	$posts = [
-        ['P001', 'U002U005', 'U002', 'Evenings', 'Spanish', 'English', 'Looking for Spanish speakers to exchange with.', '2025-07-01', '2025-07-12', 'Accepted'],
-        ['P002', '',         'U003', 'Weekends', 'French',  'English', 'Can teach English on weekends, learning French.', '2025-07-02', null,           'Open'],
-        ['P003', 'U003U004', 'U004', 'Mornings', 'Mandarin','English', 'Serious learner looking for native Mandarin speakers.', '2025-07-03', '2025-07-17', 'Accepted'],
-        ['P004', 'U001U005', 'U005', 'Flexible', 'Japanese','English', 'Beginner looking for Japanese speaking partner.', '2025-07-04', '2025-07-19', 'Accepted'],
-        ['P005', '',         'U001', 'Evenings', 'English', 'Spanish', 'Native Spanish speaker offering conversation practice.', '2025-07-05', null,       'Open'],
+    global $db_conn;
+
+    $posts = [
+        // pair_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status
+        ['U002U005', 'U002', 'Evenings', 'Spanish', 'English', "Looking for Spanish speakers to exchange with.", '2025-07-01', '2025-07-12', 'Accepted'],
+        [null,       'U003', 'Weekends', 'French',  'English', "Can teach English on weekends, learning French.", '2025-07-02', null,       'Open'],
+        ['U003U004', 'U004', 'Mornings', 'Mandarin','English', "Serious learner looking for native Mandarin speakers.", '2025-07-03', '2025-07-17', 'Accepted'],
+        ['U001U005', 'U005', 'Flexible', 'Japanese','English', "Beginner looking for Japanese speaking partner.", '2025-07-04', '2025-07-19', 'Accepted'],
+        [null,       'U001', 'Evenings', 'English', 'Spanish', "Native Spanish speaker offering conversation practice.", '2025-07-05', null,       'Open'],
     ];
+
     foreach ($posts as $p) {
-        $accepted_at = $p[8] ? "DATE '{$p[8]}'" : "NULL";
-        executePlainSQL("
-            INSERT INTO Post (post_id, pair_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status)
-            VALUES ('{$p[0]}', '{$p[1]}', '{$p[2]}', '{$p[3]}', '{$p[4]}', '{$p[5]}', '{$p[6]}', DATE '{$p[7]}', $accepted_at, '{$p[9]}')
-        ");
+        $pair_id = $p[0] === null ? "NULL" : "'{$p[0]}'";
+        $user_id = $p[1];
+        $availability = str_replace("'", "''", $p[2]);
+        $learning_lang = $p[3];
+        $teaching_lang = $p[4];
+        $content = str_replace("'", "''", $p[5]);
+        $created_at = "DATE '{$p[6]}'";
+        $accepted_at = $p[7] ? "DATE '{$p[7]}'" : "NULL";
+        $status = $p[8];
+
+        $sql = "
+            INSERT INTO Post
+            (post_id, pair_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status)
+            VALUES
+            (Post_seq.NEXTVAL, $pair_id, '$user_id', '$availability', '$learning_lang', '$teaching_lang', '$content', $created_at, $accepted_at, '$status')
+        ";
+        executePlainSQL($sql);
     }
+
+    oci_commit($db_conn);
     echo "<br>Inserted sample Post records<br>";
-	oci_commit($db_conn);
 }
+
+
+
 
 
 function insertRequestData()

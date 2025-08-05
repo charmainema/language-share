@@ -113,15 +113,24 @@ function printRequest()
 
 function printPost()
 {
-	global $db_conn;
-	$result = executePlainSQL("SELECT * FROM Post");
-	echo "<br>Retrieved data from table Post:<br>";
-	echo "<table>";
-	echo "<tr><th>POST_ID</th><th>USER_ID</th></tr>";
-	while ($row = OCI_Fetch_Array($result, OCI_ASSOC))
-		echo "<tr><td>" . $row["POST_ID"] . "</td><td>" . $row["USER_ID"] . "</td></tr>";
-	echo "</table>";
+    global $db_conn;
+    $result = executePlainSQL("SELECT * FROM Post ORDER BY Post_id DESC");
+    echo "<br>Retrieved data from table Post:<br>";
+    echo "<table border='1'>";
+    echo "<tr>
+            <th>POST_ID</th><th>PAIR_ID</th><th>USER_ID</th><th>Availability</th>
+            <th>Learning Lang</th><th>Teaching Lang</th>
+            <th>Content</th><th>Created At</th><th>Accepted At</th><th>Status</th>
+          </tr>";
+    while ($row = oci_fetch_array($result, OCI_ASSOC+OCI_RETURN_LOBS)) {
+        echo "<tr>";
+        foreach ($row as $key => $value)
+            echo "<td>" . htmlspecialchars($value ?? '') . "</td>";
+        echo "</tr>";
+    }
+    echo "</table>";
 }
+
 
 function printExchangePair()
 {

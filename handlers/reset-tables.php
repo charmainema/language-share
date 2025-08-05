@@ -80,9 +80,10 @@ function resetPreferredPracticeModeTable() {
 function resetPostTable() {
 	global $db_conn;
 	$table = "Post";
+	$seqName = $table . '_seq';
 	resetTable($table);
 	executePlainSQL("CREATE TABLE $table (
-					post_id varchar(10) PRIMARY KEY,
+					post_id int PRIMARY KEY,
 					pair_id varchar(20) NULL,
 					user_id varchar(10) NULL,
 					availability clob NULL,
@@ -93,6 +94,19 @@ function resetPostTable() {
 					accepted_at date NULL,
 					status varchar(9) DEFAULT 'Open' CHECK (status IN ('Open', 'Cancelled', 'Accepted'))
 					)");
+	// this part of code is adopted from:
+	// https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/DROP-SEQUENCE.html
+	// https://www.jooq.org/doc/latest/manual/sql-building/ddl-statements/drop-statement/drop-sequence-statement/drop-sequence-if-exists/
+	// -2289 is Oracle error code means the sequence does not exist
+	executePlainSQL("BEGIN
+					EXECUTE IMMEDIATE 'DROP SEQUENCE $seqName';
+                    EXCEPTION
+					WHEN OTHERS THEN
+						IF SQLCODE != -2289 THEN
+							RAISE;
+						END IF;
+                    END;");
+    executePlainSQL("CREATE SEQUENCE $seqName START WITH 1 INCREMENT BY 1");
 	echo "<br>$table Table created successfully.<br>";
     oci_commit($db_conn);
 }

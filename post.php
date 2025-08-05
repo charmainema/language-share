@@ -3,6 +3,10 @@ ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
+// parameters
+session_start();
+$logged_in_user_id = $_SESSION['logged_in_user_id'] ?? '';
+
 $db_conn = NULL;	// login credentials are used in connectToDB()
 $success = true;	// keep track of errors so page redirects only if there are no errors
 $show_debug_alert_messages = False; // show which methods are being triggered (see debugAlertMessage())
@@ -15,14 +19,8 @@ include('handlers/queries.php');
 connectToDB();
 
 
-// Post(post_id: varchar(10), user_id: varchar(10), learning_language: varchar(40),
-// teaching_language: varchar(40), availability: clob, content: clob,
-// created_at: date, accepted_at: date, status: varchar(9))
-
-// TODO: HTML and DB handling
 
 ?>
-
 <html>
 <head>
     <meta charset="UTF-8">
@@ -49,7 +47,7 @@ connectToDB();
         </ul>
 
         <!-- Tab content -->
-        <form id="postForm" action="submit_post.php" method="POST" class="needs-validation" novalidate>
+        <form id="postForm" action="" method="POST" class="needs-validation" novalidate>
             <div class="row g-3">
 
                 <!-- Teaching Language -->
@@ -114,18 +112,73 @@ connectToDB();
 
                 <!-- Submit Button -->
                 <div class="col-12 text-end mt-3">
-                    <button type="submit" class="btn btn-primary">Post</button>
+                    <button type="submit" class="btn btn-primary" name="submit_post">Post</button>
+                    <input type="hidden" id="submitRequest" name="submitRequest" value="1">
                 </div>
             </div>
             </form>
-
-
-
-
-
+            <hr />
+            <form method="POST" action="">
+                <!-- "action" specifies the file or page that will receive the form data for processing. As with this example, it can be this same file. -->
+                <input type="hidden" id="resetTablesRequest" name="resetTablesRequest">
+                <p><input type="submit" value="Reset" name="reset"></p>
+            </form>
+            <form method="GET" action="">
+                <input type="hidden" id="displayTuplesRequest" name="displayTuplesRequest">
+                <input type="submit" name="displayTuples"></p>
+            </form>
 
     </div>
 
 </body>
+<?php
 
+    function handleResetRequest()
+    {
+        resetPostTable();
+        insertPostData();
+    }
+
+    function handleDisplayRequest()
+    {
+        printPost();
+    }
+
+    function handleNewPostRequest()
+    {
+        global $logged_in_user_id;
+        $teaching_lang = $_POST['teaching_language'] ?? '';
+        $learning_lang = $_POST['learning_language'] ?? '';
+        $availability = $_POST['availability'] ?? '';
+        $post_content = $_POST['content'] ?? '';
+        insertPost($logged_in_user_id, $availability, $learning_lang, $teaching_lang, $post_content);
+
+    }
+
+	function handlePOSTRequest()
+	{
+		if (connectToDB()) {
+			if (array_key_exists('resetTablesRequest', $_POST))
+				handleResetRequest();
+			else if (array_key_exists('submitRequest', $_POST))
+				handleNewPostRequest();
+			disconnectFromDB();
+		}
+	}
+
+    function handleGETRequest()
+    {
+        if (connectToDB()) {
+            if (array_key_exists('displayTuples', $_GET))
+                handleDisplayRequest();
+            disconnectFromDB();
+        }
+    }
+
+    if (isset($_POST['reset']) || isset($_POST['submit_post']))
+            handlePOSTRequest();
+    else if (isset($_GET['displayTuplesRequest']))
+            handleGETRequest();
+
+?>
 </html>
