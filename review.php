@@ -89,7 +89,7 @@ function loadReviewTemplateByRating($rating)
     $statement = executePlainSQL(getReviewTemplateByRatingQuery($rating));
     $resultArray = [];
     while ($row = oci_fetch_assoc($statement)) {
-        print_r($row);
+        //print_r($row);
         $resultArray[] = $row;
     }
     return $resultArray;
