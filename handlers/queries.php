@@ -480,37 +480,6 @@ function insetTextSession($pair_id, $time, $record)
     oci_commit($db_conn);
 }
 
-// Nested Aggregation with Group By
-// find the country with the highest average review rating
-function nestedAggregateReviewRating()
-{
-    return "SELECT
-                country,
-                avg_rating,
-                overall_stats.overall_avg,
-                overall_stats.global_min,
-                overall_stats.global_max
-            FROM (
-                SELECT u.country, AVG(r.rating) AS avg_rating
-                FROM Review r
-                JOIN Users u ON r.reviewee_id = u.user_id
-                GROUP BY u.country
-            ) country_avg
-            CROSS JOIN (
-                SELECT
-                    AVG(avg_rating) AS overall_avg,
-                    MIN(avg_rating) AS global_min,
-                    MAX(avg_rating) AS global_max
-                FROM (
-                    SELECT u.country, AVG(r.rating) AS avg_rating
-                    FROM Review r
-                    JOIN Users u ON r.reviewee_id = u.user_id
-                    GROUP BY u.country
-                )
-            ) overall_stats
-            ORDER BY country";
-}
-
 
 // ==============================
 // post.php queries
@@ -539,6 +508,63 @@ function insertPost($user_id, $availability, $learningLang, $teachingLang, $cont
     );
     oci_commit($db_conn);
 }
+
+
+// ==============================
+// admin.php queries
+// ==============================
+
+// Nested Aggregation with Group By
+// find the country with the highest average review rating
+function getCountryReviewStatsWithGlobalAvgComparisonQuery()
+{
+    return "SELECT
+                country,
+                avg_rating,
+                overall_stats.overall_avg,
+                overall_stats.global_min,
+                overall_stats.global_max
+            FROM (
+                SELECT u.country, AVG(r.rating) AS avg_rating
+                FROM Review r
+                JOIN Users u ON r.reviewee_id = u.user_id
+                GROUP BY u.country
+            ) country_avg
+            CROSS JOIN (
+                SELECT
+                    AVG(avg_rating) AS overall_avg,
+                    MIN(avg_rating) AS global_min,
+                    MAX(avg_rating) AS global_max
+                FROM (
+                    SELECT u.country, AVG(r.rating) AS avg_rating
+                    FROM Review r
+                    JOIN Users u ON r.reviewee_id = u.user_id
+                    GROUP BY u.country
+                )
+            ) overall_stats
+            ORDER BY country";
+}
+
+function getAcceptedRequestByAgeGroupQuery()
+{
+    return "SELECT
+            age_group_start,
+            accepted_count,
+            total_count,
+            ROUND(accepted_count * 1.0 / total_count, 2) AS acceptance_rate
+            FROM (
+                SELECT
+                    FLOOR(u.age / 10) * 10 AS age_group_start,
+                    COUNT(CASE WHEN r.status = 'Accepted' THEN 1 END) AS accepted_count,
+                    COUNT(*) AS total_count
+                FROM Request r
+                JOIN Users u ON r.user_id = u.user_id
+                WHERE u.age IS NOT NULL
+                GROUP BY FLOOR(u.age / 10)
+            )
+            ORDER BY age_group_start";
+}
+
 
 
 ?>

@@ -8,7 +8,7 @@ function insertUsersData()
 {
 	global $db_conn;
 	$users = [
-        ['U000', 'Admin', 'admin@example.com', 'Canada', 'Vancouver', 27, 'F', 'Bio of Admin'],
+        ['admin', 'Admin', 'admin@example.com', 'Canada', 'Vancouver', 27, 'F', 'Bio of Admin'],
 		['U001', 'Alice', 'alice@example.com', 'Canada', 'Vancouver', 25, 'F', 'Bio of Alice'],
 		['U002', 'Bob', 'bob@example.com', 'Canada', 'Winnipeg', 30, 'M', 'Bio of Bob'],
 		['U003', 'Charlie', 'charlie@example.com', 'Canada', 'Calgary', 28, 'M', 'Bio of Charlie'],

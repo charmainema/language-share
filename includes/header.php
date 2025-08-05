@@ -3,7 +3,7 @@
 if (session_status() === PHP_SESSION_NONE)
     session_start();
 $isLoggedIn = isset($_SESSION['logged_in_user_id']);
-$isAdmin = $isLoggedIn && ($_SESSION['logged_in_user_id'] === 'U000');
+$isAdmin = $isLoggedIn && ($_SESSION['logged_in_user_id'] === 'admin');
 ?>
 <?php if ($isLoggedIn): ?>
   <!--
@@ -28,10 +28,10 @@ $isAdmin = $isLoggedIn && ($_SESSION['logged_in_user_id'] === 'U000');
           <li><a href="review.php" class="nav-link px-2 text-white">Review</a></li>
           <li><a href="registration.php" class="nav-link px-2 text-white">Registration</a></li>
           <li><a href="manage-partners.php" class="nav-link px-2 text-white">Manage Partners</a></li>
-          <?php if ($isAdmin): ?>
+          <? /* php if ($isAdmin): */ ?>
             <li><a href="admin.php" class="nav-link px-2 text-warning">Admin Dashboard</a></li>
             <li><a href="user-management.php" class="nav-link px-2 text-warning">User Management</a></li>
-          <?php endif; ?>
+          <? /* php endif; */?>
         </ul>
 
         <div class="flex-shrink-0 dropdown"> 

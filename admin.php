@@ -20,10 +20,10 @@ connectToDB();
 
 
 
-function getAggregatedRatingByCountry()
+function getCountryReviewStatsWithGlobalAvgComparison()
 {
     global $db_conn;
-    $result = executePlainSQL(nestedAggregateReviewRating());
+    $result = executePlainSQL(getCountryReviewStatsWithGlobalAvgComparisonQuery());
     $resultArray = [];
     while ($row = oci_fetch_array($result, OCI_ASSOC + OCI_RETURN_NULLS)) {
         $row['diff_from_overall'] = $row['AVG_RATING'] - $row['OVERALL_AVG'];
@@ -32,8 +32,106 @@ function getAggregatedRatingByCountry()
     return $resultArray;
 }
 
+function getAcceptedRequestByAgeGroup()
+{
+    global $db_conn;
+    $result = executePlainSQL(getAcceptedRequestByAgeGroupQuery());
+    $resultArray = [];
+    while ($row = oci_fetch_assoc($result)) {
+        $resultArray[] = $row;
+    }
+    return $resultArray;
+}
 
+$rawData = getCountryReviewStatsWithGlobalAvgComparison();
+function prepareChartData($rawData) {
+    $countries = [];
+    $avgRatings = [];
+    $diffs = [];
+    foreach ($rawData as $row) {
+        $countries[] = $row['COUNTRY'];
+        $avgRatings[] = floatval($row['AVG_RATING']);
+        $diffs[] = floatval($row['diff_from_overall']);
+    }
+    return [
+        'countries' => $countries,
+        'avgRatings' => $avgRatings,
+        'diffs' => $diffs
+    ];
+}
 
+$chartData = prepareChartData($rawData);
+function renderRatingChartScript($chartData) {
+    ?>
+    <script>
+        const countries = <?= json_encode($chartData['countries']); ?>;
+        const avgRatings = <?= json_encode($chartData['avgRatings']); ?>;
+        const diffs = <?= json_encode($chartData['diffs']); ?>;
+
+        const ctx = document.getElementById('ratingChart').getContext('2d');
+        const chart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: countries,
+                datasets: [
+                    {
+                        label: 'Average Rating',
+                        data: avgRatings,
+                        backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                    },
+                    {
+                        label: 'Difference from Overall Avg',
+                        data: diffs,
+                        backgroundColor: 'rgba(255, 99, 132, 0.7)',
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Rating'
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+    <?php
+}
+
+$ageGroupAcceptanceStats = getAcceptedRequestByAgeGroup();
+function renderAgeGroupAcceptanceTable($stats)
+{
+    ?>
+    <div class="container mt-5">
+        <h3 class="mb-4">Request Acceptance Rate by Age Group (10-year intervals)</h3>
+        <table class="table table-bordered table-hover table-striped align-middle text-center">
+            <thead class="table-dark">
+                <tr>
+                    <th>Age Group</th>
+                    <th>Total Requests</th>
+                    <th>Accepted Requests</th>
+                    <th>Acceptance Rate</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($stats as $row): ?>
+                    <tr>
+                        <td><?= $row['AGE_GROUP_START'] ?> - <?= $row['AGE_GROUP_START'] + 9 ?></td>
+                        <td><?= $row['TOTAL_COUNT'] ?></td>
+                        <td><?= $row['ACCEPTED_COUNT'] ?></td>
+                        <td><?= number_format($row['ACCEPTANCE_RATE'] * 100, 1) ?>%</td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+    <?php
+}
 
 ?>
 <html>
@@ -50,63 +148,32 @@ function getAggregatedRatingByCountry()
         <!-- Nav pills -->
         <ul class="nav nav-pills mb-3" id="reviewTabs" role="tablist">
             <li class="nav-item" role="presentation">
-                <button class="nav-link active" id="write-tab" data-bs-toggle="pill" data-bs-target="#write" type="button" role="tab" aria-controls="write" aria-selected="true">
-                    New Post
+                <button class="nav-link active" id="rating-tab" data-bs-toggle="pill" data-bs-target="#rating" type="button" role="tab" aria-controls="rating" aria-selected="true">
+                    View Rating Stats
                 </button>
             </li>
             <li class="nav-item" role="presentation">
-                <button class="nav-link" id="written-tab" data-bs-toggle="pill" data-bs-target="#written" type="button" role="tab" aria-controls="written" aria-selected="false">
-                    My Posts
+                <button class="nav-link" id="request-tab" data-bs-toggle="pill" data-bs-target="#request" type="button" role="tab" aria-controls="request" aria-selected="false">
+                    View Request Stats
                 </button>
             </li>
         </ul>
 
-        <?php
-        $data = getAggregatedRatingByCountry();
-        ?>
+        <div class="tab-content" id="reviewTabsContent">
+            <div class="tab-pane fade show active" id="rating" role="tabpanel" aria-labelledby="rating-tab">
+                <canvas id="ratingChart" width="800" height="400"></canvas>
+                <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+                <?php renderRatingChartScript($chartData); ?>
+            </div>
 
-        <canvas id="ratingChart" width="800" height="400"></canvas>
-
-        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-        <script>
-            const countries = <?php echo json_encode(array_column($data, 'COUNTRY')); ?>;
-            const avgRatings = <?php echo json_encode(array_map(fn($d) => floatval($d['AVG_RATING']), $data)); ?>;
-            const diffs = <?php echo json_encode(array_map(fn($d) => floatval($d['diff_from_overall']), $data)); ?>;
-
-            const ctx = document.getElementById('ratingChart').getContext('2d');
-            const chart = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: countries,
-                    datasets: [
-                        {
-                            label: 'Average Rating',
-                            data: avgRatings,
-                            backgroundColor: 'rgba(54, 162, 235, 0.7)',
-                        },
-                        {
-                            label: 'Difference from Overall Avg',
-                            data: diffs,
-                            backgroundColor: 'rgba(255, 99, 132, 0.7)',
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            title: {
-                                display: true,
-                                text: 'Rating'
-                            }
-                        }
-                    }
-                }
-            });
-        </script>
+            <div class="tab-pane fade" id="request" role="tabpanel" aria-labelledby="request-tab">
+                <?php renderAgeGroupAcceptanceTable($ageGroupAcceptanceStats); ?>
+            </div>
+        </div>
     </div>
+
 </body>
+
 <?php
 
     function handleResetRequest()
