@@ -32,17 +32,6 @@ function getCountryReviewStatsWithGlobalAvgComparison()
     return $resultArray;
 }
 
-function getAcceptedRequestByAgeGroup()
-{
-    global $db_conn;
-    $result = executePlainSQL(getAcceptedRequestByAgeGroupQuery());
-    $resultArray = [];
-    while ($row = oci_fetch_assoc($result)) {
-        $resultArray[] = $row;
-    }
-    return $resultArray;
-}
-
 $rawData = getCountryReviewStatsWithGlobalAvgComparison();
 function prepareChartData($rawData) {
     $countries = [];
@@ -103,6 +92,18 @@ function renderRatingChartScript($chartData) {
     <?php
 }
 
+// Demo-ing the Query: Aggregation with GROUP BY
+function getAcceptedRequestByAgeGroup()
+{
+    global $db_conn;
+    $result = executePlainSQL(getAcceptedRequestByAgeGroupQuery());
+    $resultArray = [];
+    while ($row = oci_fetch_assoc($result)) {
+        $resultArray[] = $row;
+    }
+    return $resultArray;
+}
+
 $ageGroupAcceptanceStats = getAcceptedRequestByAgeGroup();
 function renderAgeGroupAcceptanceTable($stats)
 {
@@ -133,6 +134,7 @@ function renderAgeGroupAcceptanceTable($stats)
     <?php
 }
 
+// Demo-ing the Query: Aggregation with HAVING
 $lowReviewRatingUsers = getLowReviewRatingUsers(3);
 function getLowReviewRatingUsers($rating)
 {

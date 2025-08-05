@@ -545,6 +545,7 @@ function getCountryReviewStatsWithGlobalAvgComparisonQuery()
             ORDER BY country";
 }
 
+// Demo-ing the Query: Aggregation with GROUP BY
 function getAcceptedRequestByAgeGroupQuery()
 {
     return "SELECT
