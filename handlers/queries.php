@@ -141,10 +141,21 @@ function insertPreferredPracticeMode($tuple)
     oci_commit($db_conn);
 }
 
-function insertUserTimezone($city, $timezone)
+function checkifExistCountryCityTimeZone($country, $city)
 {
 	global $db_conn;
-	executePlainSQL("INSERT INTO UserTimeZone (city, time_zone) VALUES ('$city','$timezone')");
+	$result = executePlainSQL("SELECT COUNT(*) FROM UserTimeZone WHERE country = '" . $country . "' AND city = '" . $city . "'");
+	$row = oci_fetch_row($result);
+	if ($row[0] > 0)
+		return true;
+	return false;
+}
+
+
+function insertUserTimezone($country, $city, $timezone)
+{
+	global $db_conn;
+	executePlainSQL("INSERT INTO UserTimeZone (country, city, time_zone) VALUES ('$country', '$city','$timezone')");
 	oci_commit($db_conn);
 }
 

@@ -27,7 +27,7 @@ function printUserTimeZone()
 	$result = executePlainSQL("SELECT * FROM UserTimeZone");
 	echo "<br>Retrieved data from table UserTimeZone:<br>";
 	echo "<table>";
-	echo "<tr><th>City</th><th>TimeZone</th></tr>";
+	echo "<tr><th>Country</th><th>City</th><th>TimeZone</th></tr>";
 	while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
 		echo "<tr>";
 		foreach ($row as $value) {

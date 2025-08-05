@@ -99,7 +99,7 @@ https://www.w3schools.com/bootstrap5/index.php
 				</div>
 				<div class="col-md-6 mb-3">
 					<label for="age" class="form-label">Age</label>
-					<input type="number" class="form-control" id="age" name="age" required>
+					<input type="number" class="form-control" id="age" name="age" min=1 max=100 required>
 				</div>
 			</div>
 
@@ -163,6 +163,7 @@ https://www.w3schools.com/bootstrap5/index.php
 		resetUserTimeZone();
 		insertUsersData();
 		insertPracticeModeData();
+		insertUserTimeZoneData();
 	}
 
 	function handleDisplayRequest()
@@ -203,32 +204,60 @@ https://www.w3schools.com/bootstrap5/index.php
         }
     }
 
+	function getUserDataFromPost() {
+		return [
+			":bind1" => $_POST['user_id'] ?? null,
+			":bind2" => $_POST['user_name'] ?? null,
+			":bind3" => $_POST['email'] ?? null,
+			":bind4" => $_POST['country'] ?? null,
+			":bind5" => $_POST['city'] ?? null,
+			":bind6" => isset($_POST['age']) ? intval($_POST['age']) : 1,
+			":bind7" => $_POST['gender'] ?? null,
+			":bind8" => $_POST['bio'] ?? null
+		];
+	}
+
+	function getPreferredPracticeModesFromPost() {
+		$user_id = $_POST['user_id'] ?? null;
+		$selectedMode = $_POST['exchange'] ?? [];
+		$modeTuples = [];
+		foreach ($selectedMode as $mode) {
+			$modeTuples[] = [
+				":bind1" => $user_id,
+				":bind2" => $mode
+			];
+		}
+		return $modeTuples;
+	}
+
+	function handleLocationAndTimezone($country, $city, $apiKey)
+	{
+		$latlon = getLatLonGoogle($city, $country, $apiKey);
+		if ($latlon !== null) {
+			$timezone = getTimezoneGoogle($latlon['lat'], $latlon['lon'], time(), $apiKey);
+			if ($timezone !== null) {
+				echo "Latitude: {$latlon['lat']}<br>";
+				echo "Longitude: {$latlon['lon']}<br>";
+				echo "TimeZone: $timezone<br>";
+				if (!checkifExistCountryCityTimeZone($country, $city)) {
+					insertUserTimezone($country, $city, $timezone);
+				}
+			} else {
+				echo "Not able to get timezone.<br>";
+			}
+		} else {
+			echo "Not able to get latitude and longitude.<br>";
+		}
+	}
+
 	function handleProfileSubmission()
 	{
-		$userTuple = array(
-			":bind1" => $_POST['user_id'],
-			":bind2" => $_POST['user_name'],
-			":bind3" => $_POST['email'],
-			":bind4" => $_POST['country'],
-			":bind5" => $_POST['city'],
-			":bind6" => $_POST['age'],
-			":bind7" => $_POST['gender'],
-			":bind8" => $_POST['bio']
-		);
-		$userTuples = array($userTuple);
-
-		$modeTuples = array();
-		$selectedMode = $_POST['exchange'] ?? [];
-		foreach ($selectedMode as $mode) {
-			$modeTuples[] = array(
-				":bind1" => $_POST['user_id'],
-				":bind2" => $mode
-			);
-		}
-
+		$userTuple = getUserDataFromPost();
+		$modeTuples = getPreferredPracticeModesFromPost();
 		try{
-			insertUser($userTuples);
-			insertPreferredPracticeMode($modeTuples);
+			insertUser([$userTuple]);
+			if (!empty($modeTuples))
+				insertPreferredPracticeMode($modeTuples);
 			echo '<div class="alert alert-success d-flex align-items-center fixed-top w-100 justify-content-center" role="alert">';
 			echo '<div class="spinner-border text-success me-2" role="status" aria-hidden="true"></div>';
 			echo '<div>Registration successful! You will be redirected to the homepage in 5 seconds.</div>';
@@ -237,25 +266,8 @@ https://www.w3schools.com/bootstrap5/index.php
 		} catch (Exception $e) {
 			echo "<p>Error: " . htmlspecialchars($e->getMessage()) . "</p>";
 		}
-
 		$apiKey = 'AIzaSyB9AObSPHZl7rOmils7B2hHISZvRnvLPLg';
-		$latlon = getLatLonGoogle($_POST['city'], $_POST['country'], $apiKey);
-		if ($latlon !== null) {
-			$lat = $latlon['lat'];
-			$lon = $latlon['lon'];
-			$timestamp = time();
-			$timezone = getTimezoneGoogle($lat, $lon, $timestamp, $apiKey);
-			if ($timezone !== null) {
-				echo "Latitude: $lat<br>";
-				echo "Longitude: $lon<br>";
-				echo "TimeZone: $timezone<br>";
-				insertUserTimezone($_POST['city'], $timezone);
-			} else {
-				echo "not able to get timezone";
-			}
-		} else {
-			echo "not able to get latitude and longitude";
-		}
+		handleLocationAndTimezone($userTuple[':bind4'], $userTuple[':bind5'], $apiKey);
 	}
 
 	// HANDLE ALL POST ROUTES

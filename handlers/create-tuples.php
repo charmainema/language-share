@@ -7,16 +7,38 @@ connectToDB();
 function insertUsersData()
 {
 	global $db_conn;
-	executePlainSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio) VALUES 
-		('U001', 'Alice', 'alice@example.com', 'Canada', 'Vancouver', 25, 'F', 'Bio of Alice')");
-	executePlainSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio) VALUES 
-		('U002', 'Bob', 'bob@example.com', 'Canada', 'Burnaby', 30, 'M', 'Bio of Bob')");
-	executePlainSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio) VALUES 
-		('U003', 'Charlie', 'charlie@example.com', 'Canada', 'Richmond', 28, 'M', 'Bio of Charlie')");
-	executePlainSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio) VALUES 
-		('U004', 'Diana', 'diana@example.com', 'Canada', 'Coquitlam', 29, 'F', 'Bio of Diana')");
-	executePlainSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio) VALUES 
-		('U005', 'Eve', 'eve@example.com', 'Canada', 'Surrey', 27, 'F', 'Bio of Eve')");
+	$users = [
+		['U001', 'Alice', 'alice@example.com', 'Canada', 'Vancouver', 25, 'F', 'Bio of Alice'],
+		['U002', 'Bob', 'bob@example.com', 'Canada', 'Winnipeg', 30, 'M', 'Bio of Bob'],
+		['U003', 'Charlie', 'charlie@example.com', 'Canada', 'Calgary', 28, 'M', 'Bio of Charlie'],
+		['U004', 'Diana', 'diana@example.com', 'Japan', 'Kyoto', 29, 'F', 'Bio of Diana'],
+		['U005', 'Eve', 'eve@example.com', 'France', 'Lyon', 27, 'F', 'Bio of Eve']
+	];
+	foreach ($users as $u) {
+		$sql = "INSERT INTO Users (user_id, name, email, country, city, age, gender, bio) VALUES (
+			'{$u[0]}', '{$u[1]}', '{$u[2]}', '{$u[3]}', '{$u[4]}', {$u[5]}, '{$u[6]}', '{$u[7]}'
+		)";
+		executePlainSQL($sql);
+	}
+	oci_commit($db_conn);
+}
+
+function insertUserTimeZoneData()
+{
+	global $db_conn;
+	$timeZones = [
+		['Canada', 'Vancouver', 'America/Vancouver'],
+		['Canada', 'Winnipeg', 'America/Winnipeg'],
+		['Canada', 'Calgary', 'America/Edmonton'],
+		['Japan', 'Kyoto', 'Asia/Tokyo'],
+		['France', 'Lyon', 'Europe/Paris']
+	];
+	foreach ($timeZones as $tz) {
+		$sql = "INSERT INTO UserTimeZone (country, city, time_zone) VALUES (
+			'{$tz[0]}', '{$tz[1]}', '{$tz[2]}'
+		)";
+		executePlainSQL($sql);
+	}
 	oci_commit($db_conn);
 }
 

@@ -45,8 +45,10 @@ function resetUserTimeZone() {
 	global $db_conn;
 	$table = "UserTimeZone";
 	resetTable($table);
-	executePlainSQL("CREATE TABLE $table (city varchar (40) PRIMARY KEY,
-                                        time_zone varchar (50) NULL
+	executePlainSQL("CREATE TABLE $table (country varchar (40),
+										city varchar (40),
+                                        time_zone varchar (50) NULL,
+										PRIMARY KEY (country, city)
                                         )");
 	echo "<br>$table Table created successfully.<br>";
     oci_commit($db_conn);
