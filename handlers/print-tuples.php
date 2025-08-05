@@ -170,7 +170,7 @@ function printReview()
 function printOnlineSession()
 { //prints results from a select statement
 	global $db_conn;
-	$result = executePlainSQL("SELECT * FROM OnlineSession");
+	$result = executePlainSQL("SELECT * FROM OnlineSession ORDER BY session_id DESC");
 	echo "<br>Retrieved data from table OnlineSession:<br>";
 	echo "<table border='1'>";
 	echo "<thead><tr>
@@ -196,7 +196,7 @@ function printOnlineSession()
 function printTextSession()
 {
 	global $db_conn;
-	$result = executePlainSQL("SELECT * FROM TextSession");
+	$result = executePlainSQL("SELECT * FROM TextSession ORDER BY session_id DESC");
 	echo "<br>Retrieved data from table TextSession:<br>";
 	echo "<table border='1'>";
 	echo "<thead><tr>
@@ -226,7 +226,7 @@ function printTextSession()
 function printInPersonSession()
 {
 	global $db_conn;
-	$result = executePlainSQL("SELECT * FROM InPersonSession");
+	$result = executePlainSQL("SELECT * FROM InPersonSession ORDER BY session_id DESC");
 	echo "<br>Retrieved data from table InPersonSession:<br>";
 	echo "<table border='1'>";
 	echo "<thead><tr>

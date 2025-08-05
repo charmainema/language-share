@@ -194,7 +194,7 @@ https://www.w3schools.com/bootstrap5/index.php
                     </div>
 					<div class="mb-3">
 						<label for="sessionDatetime" class="form-label"><strong>Session Date & Time:</strong></label>
-						<input type="datetime-local" class="form-control" id="sessionDatetime" name="sessionDatetime" required>
+						<input type="datetime-local" class="form-control" id="sessionDatetime" name="sessionDatetime" value="<?php echo date('Y-m-d\TH:i'); ?>" required>
 					</div>
 					</div>
 					<div class="modal-footer">
@@ -362,37 +362,29 @@ https://www.w3schools.com/bootstrap5/index.php
 
 	function handleSessionCreation()
 	{
-		$partner_id = $_POST['pair_id'] ?? null;
-		$availability = $_POST['availability'] ?? null;
-		$time_zone = $_POST['time_zone'] ?? null;
-		$session_type = $_POST['session-type'] ?? null;
-		$session_datetime = $_POST['sessionDatetime'] ?? null;
-		$address = null;
-		$session_link = null;
+		$pair_id = $_POST['pair_id'] ?? null;
+		$availability = $_POST['availability'];
+		$session_type = $_POST['session-type'];
+		$session_datetime = $_POST['sessionDatetime'];
+		$oracleFormattedDatetime = null;
 
-		echo "<pre>";
-		echo "partner_id: " . htmlspecialchars($partner_id) . "\n";
-		echo "availability: " . htmlspecialchars($availability) . "\n";
-		echo "time_zone: " . htmlspecialchars($time_zone) . "\n";
-		echo "session_type: " . htmlspecialchars($session_type) . "\n";
-		echo "session_datetime: " . htmlspecialchars($session_datetime) . "\n";
+		if (!empty($session_datetime)) 
+			$oracleFormattedDatetime = str_replace('T', ' ', $session_datetime) . ':00';
 
 		if ($session_type === 'in-person') {
-			$address = $_POST['address'] ?? null;
-			echo "address: " . htmlspecialchars($address) . "\n";
-			handleInPersonSessionCreation();
-		} 
-		else if ($session_type === 'online') {
-			$session_link = $_POST['session-link'] ?? null;
-			echo "session_link: " . htmlspecialchars($session_link) . "\n";
+			$address = $_POST['address'] ?? 'null';
+			insertInPersonSession($pair_id, $oracleFormattedDatetime, $address);
+		} elseif ($session_type === 'online') {
+			$session_link = $_POST['session-link'] ?? 'null';
 			handleOnlineSeesionCreation();
+		} elseif ($session_type === 'text') {
+
+		} else {
+			echo "Invalid session type.\n";
 		}
-		else {
-			
-		}
-		echo "</pre>";
 		echo "Session invite created successfully.";
 	}
+
 
 
 	// HANDLE ALL POST ROUTES

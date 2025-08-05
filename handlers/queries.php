@@ -287,20 +287,22 @@ function insertInPersonSession($pair_id, $time, $address)
     $tuple = array(
         ":bind1" => $session_id,
         ":bind2" => $pair_id,
-        ":bind3" => 0,  			// confirmed (default: 0 = false)
+        ":bind3" => 0,
         ":bind4" => $time,
-        ":bind5" => '',  			// Default country, adjust as needed
-        ":bind6" => '',  			// Default city, adjust as needed
+        ":bind5" => 'null',
+        ":bind6" => 'null',
         ":bind7" => $address
     );
-	
+
     executeBoundSQL(
         "INSERT INTO InPersonSession (session_id, pair_id, confirmed, time, country, city, address)
-         VALUES (:bind1, :bind2, :bind3, :bind4, :bind5, :bind6, :bind7)",
-        $tuple
+         VALUES (:bind1, :bind2, :bind3, TO_TIMESTAMP(:bind4, 'YYYY-MM-DD HH24:MI:SS'), :bind5, :bind6, :bind7)",
+        array($tuple)
     );
+
     oci_commit($db_conn);
 }
+
 
 
 
