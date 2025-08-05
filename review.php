@@ -158,7 +158,7 @@ function loadReviewTemplateByRating($rating)
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label for="age" class="form-label">Rating</label>
-                            <input type="number" class="form-control" id="rating" name="rating" min="0" max="5" strp="1" required>
+                            <input onchange="loadCommentTemplate(this)" type="number" class="form-control" id="rating" name="rating" min="0" max="5" strp="1" required>
                         </div>
                     </div>
 
@@ -169,6 +169,44 @@ function loadReviewTemplateByRating($rating)
                     
                     <button type="submit" class="btn btn-primary px-4" name="submit_review">Submit</button>
                 </form>
+
+                <!-- retrieve comment templates corresponding to rating -->
+                <?php
+                    $template1 = loadReviewTemplateByRating(1)[0];
+                    $comment1 = htmlspecialchars($template1['COMMENT_TEMPLATE']);
+
+                    $template2 = loadReviewTemplateByRating(2)[0];
+                    $comment2 = htmlspecialchars($template2['COMMENT_TEMPLATE']);
+
+                    $template3 = loadReviewTemplateByRating(3)[0];
+                    $comment3 = htmlspecialchars($template3['COMMENT_TEMPLATE']);
+
+                    $template4 = loadReviewTemplateByRating(4)[0];
+                    $comment4 = htmlspecialchars($template4['COMMENT_TEMPLATE']);
+
+                    $template5 = loadReviewTemplateByRating(5)[0];
+                    $comment5 = htmlspecialchars($template5['COMMENT_TEMPLATE']);
+                ?>
+
+                <script>
+                    // loads comment template based on selected rating
+                    function loadCommentTemplate(element) {
+                        rating = element.value;
+                        textBox = document.getElementById("comment");
+
+                        if (rating == "1") {
+                            textBox.innerHTML = "<?php echo $comment1; ?>"
+                        } else if (rating == "2") {
+                            textBox.innerHTML = "<?php echo $comment2; ?>"
+                        } else if (rating == "3") {
+                            textBox.innerHTML = "<?php echo $comment3; ?>"
+                        } else if (rating == "4") {
+                            textBox.innerHTML = "<?php echo $comment4; ?>"
+                        } else if (rating == "5") {
+                            textBox.innerHTML = "<?php echo $comment5; ?>"
+                        }
+                    }
+                </script>
             </div>
 
             <!-- Written Reviews Tab -->
