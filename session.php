@@ -275,13 +275,6 @@ https://www.w3schools.com/bootstrap5/index.php
 			</form>
 		</div>
 	</div>
-
-            <?php 
-                if (isset($_POST["sendInvite"]))
-                {
-                    echo "<p>" . $_POST["sendInvite"] ."</p>";
-                }
-            ?>
 	<script>
 		const inviteModal = document.getElementById('inviteModal');
 		const partnerNameSpan = document.getElementById('partnerName');
