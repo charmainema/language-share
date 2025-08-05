@@ -119,7 +119,6 @@ function getUserPairInsertQuery($user_id, $pair_id)
 	return "INSERT INTO UserPair (user_id, pair_id) VALUES ('$user_id', '$pair_id')";
 }
 
-
 // ==============================
 // registration.php queries
 // ==============================
@@ -151,7 +150,6 @@ function checkifExistCountryCityTimeZone($country, $city)
 	return false;
 }
 
-
 function insertUserTimezone($country, $city, $timezone)
 {
 	global $db_conn;
@@ -159,13 +157,15 @@ function insertUserTimezone($country, $city, $timezone)
 	oci_commit($db_conn);
 }
 
-// Aggregated HAVING
-function aggregateUserAge($minimum)
+// Aggregation with Having
+// get TOP user by their review ratings
+function aggregateUserAge($lower_bound)
 {
-	return  "SELECT city, AVG(age)
-            FROM Users
-            GROUP BY city
-            HAVING AVG(age) >= '" . $minimum . "'";
+	return  "SELECT user_id, name, AVG(rating)
+            FROM Review
+			JOIN Users ON Review.reviewee_id = Users.user_id
+            GROUP BY user_id
+            HAVING AVG(rating) >= '" . $lower_bound . "'";
 }
 
 // ==============================
@@ -173,6 +173,9 @@ function aggregateUserAge($minimum)
 // ==============================
 
 // Division
+// find how many users participate more than one languages (e.g. bilingual) 
+// TODO
+// the below query is a previous query to be overwritten
 function dividedReviewRating($language_of_interest)
 {
 	return  "SELECT language, grade
@@ -186,14 +189,18 @@ function dividedReviewRating($language_of_interest)
 // review.php queries
 // ==============================
 
-// Aggregated GROUP BY
-function aggregateReviewRating($user_id)
+// Aggregation with Group By
+// review user rating by age group
+function aggregateReviewRating()
 {
-	return  "SELECT user_id, AVG(rating)
+	return  "SELECT age, AVG(rating)
             FROM Review
-            GROUP BY user_id
-            WHERE reviewee_id = '" . $user_id . "'";
+			JOIN Users ON Review.reviewee_id = Users.user_id
+            GROUP BY age";
 }
+
+// Nested Aggregation with Group By
+// TODO
 
 function loadPartnerByUserIDQuery($user_id)
 {
@@ -289,6 +296,35 @@ function getPartnerByUserIDQuery($user_id)
             LEFT JOIN UserTimeZone UTZ ON UTZ.country = U.country AND UTZ.city = U.city";
 }
 
+function getInPersonSessionByUserIDQuery($user_id)
+{
+    return "SELECT IPS.*, U2.name
+            FROM ExchangePair EP
+            JOIN InPersonSession IPS ON EP.pair_id = IPS.pair_id
+            JOIN Post P ON EP.pair_id = P.pair_id
+            JOIN Users U2 ON U2.user_id = EP.user2_id
+            JOIN Users U1 ON EP.user2_id = '$user_id' AND U1.user_id = EP.user1_id";
+}
+
+function getOnlineSessionByUserIDQuery($user_id)
+{
+    return "SELECT OS.*, U2.name
+            FROM ExchangePair EP
+            JOIN OnlineSession OS ON EP.pair_id = OS.pair_id
+            JOIN Post P ON EP.pair_id = P.pair_id
+            JOIN Users U2 ON U2.user_id = EP.user2_id
+            JOIN Users U1 ON EP.user2_id = '$user_id' AND U1.user_id = EP.user1_id";
+}
+
+function getTextSessionByUserIDQuery($user_id)
+{
+    return "SELECT TS.*, U2.name
+            FROM ExchangePair EP
+            JOIN TextSession TS ON EP.pair_id = TS.pair_id
+            JOIN Post P ON EP.pair_id = P.pair_id
+            JOIN Users U2 ON U2.user_id = EP.user2_id
+            JOIN Users U1 ON EP.user2_id = '$user_id' AND U1.user_id = EP.user1_id";
+}
 
 function insertInPersonSession($pair_id, $time, $address)
 {

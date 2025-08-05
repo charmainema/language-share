@@ -40,6 +40,28 @@ function getInPersonSessionByUserID($user_id)
 	return $resultArray;
 }
 
+function getOnlineSessionByUserID($user_id)
+{
+	global $db_conn;
+	$statement = executePlainSQL(getOnlineSessionByUserIDQuery($user_id));
+	$resultArray = [];
+	while ($row = oci_fetch_assoc($statement)) {
+		$resultArray[] = $row;
+	}
+	return $resultArray;
+}
+
+function getTextSessionByUserID($user_id)
+{
+	global $db_conn;
+	$statement = executePlainSQL(getTextSessionByUserIDQuery($user_id));
+	$resultArray = [];
+	while ($row = oci_fetch_assoc($statement)) {
+		$resultArray[] = $row;
+	}
+	return $resultArray;
+}
+
 ?>
 <!--
 This page uses Bootstrap’s responsive grid system to create a three-column card layout.
@@ -105,7 +127,97 @@ https://www.w3schools.com/bootstrap5/index.php
     <!-- invites -->
     <h2>Your Invites</h2>
     <div class="row">
-        
+        <!-- load in-person invites -->
+        <?php
+            $sessions = getInPersonSessionByUserID($logged_in_user_id);
+            foreach ($sessions as $session) {
+                $confirmed              = htmlspecialchars($session['CONFIRMED']); 
+                if ($confirmed == '0')
+                {  
+                    $partner_name 		= htmlspecialchars($session['NAME']);
+                    $country    		= htmlspecialchars($session['COUNTRY']);
+                    $city          		= htmlspecialchars($session['CITY']);
+                    $address          	= htmlspecialchars($session['ADDRESS']);
+                    $time 	= htmlspecialchars($session['TIME']);
+                    echo '
+                    <div class="col-md-4">
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <h5 class="card-title">' . $partner_name . '</h5>
+                                <p><strong>Session Type:</strong> In-person</p>
+                                <p><strong>Country:</strong> ' . $country . '</p>
+                                <p><strong>City:</strong> ' . $city . '</p>
+                                <p><strong>Address:</strong> ' . $address . '</p>
+                                <p><strong>Session Date & Time:</strong> ' . $time . '</p>
+                                <form method="post">
+                                    <button type="submit" name="accept" value="" class="btn btn-success btn-sm me-2" id="a">Accept</button>
+                                    <button type="submit" name="decline" value="" class="btn btn-danger btn-sm" id="d">Decline</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>';
+                }
+            }
+		?>
+
+        <!-- load online invites -->
+        <?php
+            $sessions = getOnlineSessionByUserID($logged_in_user_id);
+            foreach ($sessions as $session) {
+                $confirmed              = htmlspecialchars($session['CONFIRMED']); 
+                if ($confirmed == '0')
+                { 
+                    $partner_name 		= htmlspecialchars($session['NAME']);
+                    $session_link       = htmlspecialchars($session['ACCESS_LINK']);
+                    $time 	= htmlspecialchars($session['TIME']);
+                    echo '
+                    <div class="col-md-4">
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <h5 class="card-title">' . $partner_name . '</h5>
+                                <p><strong>Session Type:</strong> Online</p>
+                                <p><strong>Session Date & Time:</strong> ' . $time . '</p>
+                                <p><strong>Session link:</strong>  
+                                    <a href="' . $session_link . '">' . $session_link . '</a>
+                                </p>
+                                
+                                <form method="post">
+                                    <button type="submit" name="accept" value="" class="btn btn-success btn-sm me-2" id="a">Accept</button>
+                                    <button type="submit" name="decline" value="" class="btn btn-danger btn-sm" id="d">Decline</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>';
+                }
+            }
+		?>
+
+        <!-- load text invites -->
+        <?php
+            $sessions = getTextSessionByUserID($logged_in_user_id);
+            foreach ($sessions as $session) {
+                $confirmed              = htmlspecialchars($session['CONFIRMED']); 
+                if ($confirmed == '0')
+                {
+                    $partner_name 		= htmlspecialchars($session['NAME']);
+                    $time 	= htmlspecialchars($session['TIME']);
+                    echo '
+                    <div class="col-md-4">
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <h5 class="card-title">' . $partner_name . '</h5>
+                                <p><strong>Session Type:</strong> Text</p>
+                                <p><strong>Session Date & Time:</strong> ' . $time . '</p>
+                                <form method="post">
+                                    <button type="submit" name="accept" value="" class="btn btn-success btn-sm me-2" id="a">Accept</button>
+                                    <button type="submit" name="decline" value="" class="btn btn-danger btn-sm" id="d">Decline</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>';
+                }
+            }
+		?>
         
     </div>
 
@@ -383,6 +495,7 @@ https://www.w3schools.com/bootstrap5/index.php
 				handleResetRequest();
 			else if (isset($_POST['pair_id']))
 				handleSessionCreation();
+                echo "<meta http-equiv='refresh' content='0'>";
 			disconnectFromDB();
 		}
 	}
