@@ -66,7 +66,7 @@ https://www.w3schools.com/bootstrap5/index.php
 		$partners = getPartnerByUserID($logged_in_user_id);
 		foreach ($partners as $partner):
 			$partner_id 		= htmlspecialchars($partner['USER_ID']);
-			$pair_id			= htmlspecialchars($partner['PARTNER_ID']);
+			$pair_id			= htmlspecialchars($partner['PAIR_ID']);
 			$partner_name 		= htmlspecialchars($partner['NAME']);
 			$partner_country 	= htmlspecialchars($partner['COUNTRY']);
 			$partner_city 		= htmlspecialchars($partner['CITY']);
