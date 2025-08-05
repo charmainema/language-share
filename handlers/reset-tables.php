@@ -162,7 +162,7 @@ function resetTextSessionTable() {
 	$seqName = $table . '_seq';
 	resetTable($table);
 	executePlainSQL("CREATE TABLE $table (session_id number (20) PRIMARY KEY,
-												pair_id char(20),
+												pair_id varchar(20),
 												confirmed char (1) DEFAULT '0' CHECK (confirmed IN ('0', '1')) NOT NULL,
 												time TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP,
 												record clob
@@ -190,7 +190,7 @@ function resetOnlineSessionTable() {
 	$seqName = $table . '_seq';
 	resetTable($table);
 	executePlainSQL("CREATE TABLE $table (session_id number PRIMARY KEY,
-												pair_id char(20),
+												pair_id varchar(20),
 												confirmed char (1) DEFAULT '0' CHECK (confirmed IN ('0', '1')) NOT NULL,
 												time TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP,
 												access_link varchar (255)
@@ -218,7 +218,7 @@ function resetInPersonSessionTable() {
 	$seqName = $table . '_seq';
 	resetTable($table);
 	executePlainSQL("CREATE TABLE $table (session_id number PRIMARY KEY,
-												pair_id char(20),
+												pair_id varchar(20),
 												confirmed char(1) DEFAULT '0' CHECK (confirmed IN ('0', '1')) NOT NULL,
 												time TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP,
 												country varchar (40),
