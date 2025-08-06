@@ -42,22 +42,23 @@ https://www.w3schools.com/bootstrap5/index.php
 		<!-- Exchange Type Section -->
 		<fieldset class="mb-4 p-4 border rounded shadow-sm">
 			<?php
-			$defaultExchange = ['Text', 'Online', 'In-Person'];
-			$selected = $_POST['exchange'] ?? $defaultExchange;
-			?>
-			<legend class="w-auto px-2 fw-bold">Type of Exchange Wanted</legend>
-			<div class="form-check form-switch mb-2">
-				<input class="form-check-input" type="checkbox" id="textChatToggle" name="exchange[]" value="Text" <?= in_array('Text', $selected) ? 'checked' : '' ?>>
-				<label class="form-check-label" for="textChatToggle">Text Chat</label>
-			</div>
-			<div class="form-check form-switch mb-2">
-				<input class="form-check-input" type="checkbox" id="onlineToggle" name="exchange[]" value="Online" <?= in_array('Online', $selected) ? 'checked' : '' ?>>
-				<label class="form-check-label" for="onlineToggle">Online</label>
-			</div>
-			<div class="form-check form-switch">
-				<input class="form-check-input" type="checkbox" id="inPersonToggle" name="exchange[]" value="In-Person" <?= in_array('In-Person', $selected) ? 'checked' : '' ?>>
-				<label class="form-check-label" for="inPersonToggle">In-Person</label>
-			</div>
+		$defaultExchange = ['Text', 'Online', 'In-Person'];
+		$selected = $_POST['exchange'] ?? $defaultExchange;
+		?>
+		<legend class="w-auto px-2 fw-bold">Type of Exchange Wanted</legend>
+		<div class="form-check form-switch mb-2">
+			<input class="form-check-input" type="checkbox" id="textChatToggle" name="exchange[]" value="Text" <?= in_array('Text', $selected) ? 'checked' : '' ?>>
+			<label class="form-check-label" for="textChatToggle">Text Chat</label>
+		</div>
+		<div class="form-check form-switch mb-2">
+			<input class="form-check-input" type="checkbox" id="onlineToggle" name="exchange[]" value="Online" <?= in_array('Online', $selected) ? 'checked' : '' ?>>
+			<label class="form-check-label" for="onlineToggle">Online</label>
+		</div>
+		<div class="form-check form-switch">
+			<input class="form-check-input" type="checkbox" id="inPersonToggle" name="exchange[]" value="In-Person" <?= in_array('In-Person', $selected) ? 'checked' : '' ?>>
+			<label class="form-check-label" for="inPersonToggle">In-Person</label>
+		</div>
+
 		</fieldset>
 
 		<!-- Basic Info Section -->
@@ -213,8 +214,6 @@ https://www.w3schools.com/bootstrap5/index.php
 		}
 		return $modeTuples;
 	}
-
-
 
 	function handleLocationAndTimezone($country, $city, $apiKey)
 	{

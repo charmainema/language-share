@@ -6,6 +6,7 @@ error_reporting(E_ALL);
 // parameters
 session_start();
 $logged_in_user_id = $_SESSION['logged_in_user_id'] ?? '';
+echo "'$logged_in_user_id'";
 
 $db_conn = NULL;	// login credentials are used in connectToDB()
 $success = true;	// keep track of errors so page redirects only if there are no errors
@@ -39,6 +40,8 @@ function getProfileByUser($user_id)
 
 list($userProfiles, $selectedModes) = getProfileByUser($logged_in_user_id);
 $userProfile = $userProfiles[0] ?? [];
+print_r($selectedModes);
+print_r($userProfile);
 $languages = ['English', 'French', 'Spanish', 'Chinese', 'Japanese'];
 ?>
 
@@ -136,7 +139,7 @@ https://www.w3schools.com/bootstrap5/index.php
 				value="<?= htmlspecialchars($userProfile['EMAIL'] ?? '') ?>" readonly>
 		</div>
 
-		<button type="submit" class="btn btn-primary px-4" name="submit_profile">Submit</button>
+		<button type="submit" class="btn btn-primary px-4" name="submit_profile">Update</button>
 	</form>
 
 	<h2>Reset</h2>
@@ -175,6 +178,32 @@ https://www.w3schools.com/bootstrap5/index.php
 		printUserTimeZone();
 	}
 
+	function getUserDataFromPost() {
+		return [
+			":bind1" => $_POST['user_id'] ?? null,
+			":bind2" => $_POST['user_name'] ?? null,
+			":bind3" => $_POST['email'] ?? null,
+			":bind4" => $_POST['country'] ?? null,
+			":bind5" => $_POST['city'] ?? null,
+			":bind6" => isset($_POST['age']) ? intval($_POST['age']) : 1,
+			":bind7" => $_POST['gender'] ?? null,
+			":bind8" => $_POST['bio'] ?? null
+		];
+	}
+
+	function getPreferredPracticeModesFromPost() {
+		$user_id = $_POST['user_id'] ?? null;
+		$selectedMode = $_POST['exchange'] ?? [];
+		$modeTuples = [];
+		foreach ($selectedMode as $mode) {
+			$modeTuples[] = [
+				":bind1" => $user_id,
+				":bind2" => $mode
+			];
+		}
+		return $modeTuples;
+	}
+
 	// this code is adopted from 
     // https://stackoverflow.com/questions/23212681/php-get-latitude-longitude-from-an-address
 	function getLatLonGoogle($city, $country, $apiKey) {
@@ -198,23 +227,62 @@ https://www.w3schools.com/bootstrap5/index.php
         $response = file_get_contents($url);
         $data = json_decode($response, true);
 
-        if ($data['status'] === 'OK') {
+        if ($data['status'] === 'OK')
             return $data['timeZoneId'];  
-        } else {
+        else
             return null;
-        }
     }
+
+	function handleLocationAndTimezone($country, $city, $apiKey)
+	{
+		global $success;
+		$success = true;
+
+		$latlon = getLatLonGoogle($city, $country, $apiKey);
+		if ($latlon === null) 
+			return ['success' => false, 'message' => 'Failed to find Latitude and longitude. Please input valid country, city name.'];
+		
+		$timezone = getTimezoneGoogle($latlon['lat'], $latlon['lon'], time(), $apiKey);
+		if ($timezone === null)
+			return ['success' => false, 'message' => 'Failed to find the time zone! Please input valid country, city name or check with admin.'];
+		
+		if (!checkifExistCountryCityTimeZone($country, $city)) {
+			insertUserTimezone($country, $city, $timezone);
+			if (!$success) 
+				return ['success' => false, 'message' => 'Failed to insert time zone! Please input valid country, city name or check with admin.'];
+			return ['success' => true, 'message' => 'Time zone inserted successfully!'];
+		}
+
+		return ['success' => true, 'message' => 'Time zone already exists.'];
+	}
+
+	function handlePreferredPracticeModeUpdate($modeTuples)
+	{
+		$user_id = $modeTuples[0][":bind1"];
+		deleteAllPreferredPracticeModeByUserID($user_id);
+		insertPreferredPracticeMode($modeTuples);
+	}
 
     function handleProfileSubmission() {
 		global $success;
     	$success = true;
-		echo "handleProfileSubmission";
-        updateProfile($_POST['user_id'], $_POST['user_name'], $_POST['country'], $_POST['city'], $_POST['age'], $_POST['gender'], $_POST['bio']);
-		if ($success) {
-			renderAutoDismissAlert('profileAlert', 'success', 'Profile updated successfully!');
-		} else {
-			renderAutoDismissAlert('profileAlert', 'danger', 'Failed to update profile!');
+		$userTuple = getUserDataFromPost();
+		$modeTuples = getPreferredPracticeModesFromPost();
+		$apiKey = 'AIzaSyB9AObSPHZl7rOmils7B2hHISZvRnvLPLg';
+
+		$timezoneResult = handleLocationAndTimezone($userTuple[':bind4'], $userTuple[':bind5'], $apiKey);
+		if (!$timezoneResult['success']) {
+			renderAutoDismissAlert('timezoneFailAlert', 'danger', $timezoneResult['message']);
+			return;
 		}
+
+		if (!empty($modeTuples)) {
+			handlePreferredPracticeModeUpdate($modeTuples);
+		}
+
+        updateProfile($_POST['user_id'], $_POST['user_name'], $_POST['country'], $_POST['city'], $_POST['age'], $_POST['gender'], $_POST['bio']);
+		if ($success) renderAutoDismissAlert('profileAlert', 'success', 'Profile updated successfully!');
+		else renderAutoDismissAlert('profileAlert', 'danger', 'Failed to update profile!');
     }
 
 	// HANDLE ALL POST ROUTES

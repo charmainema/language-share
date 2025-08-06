@@ -144,6 +144,13 @@ function insertPreferredPracticeMode($tuple)
     oci_commit($db_conn);
 }
 
+function deleteAllPreferredPracticeModeByUserID($user_id)
+{
+    global $db_conn;
+    executePlainSQL("DELETE FROM PreferredPracticeMode WHERE user_id = '" . $user_id . "'");
+    oci_commit($db_conn);
+}
+
 function checkifExistCountryCityTimeZone($country, $city)
 {
 	global $db_conn;

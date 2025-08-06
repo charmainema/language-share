@@ -19,6 +19,7 @@ include('handlers/queries.php');
 include('includes/alerts.php');
 connectToDB();
 
+
 $languages = ['English', 'French', 'Spanish', 'Chinese', 'Japanese'];
 ?>
 
