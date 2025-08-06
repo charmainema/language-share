@@ -157,9 +157,9 @@ function insertUserTimezone($country, $city, $timezone)
 	oci_commit($db_conn);
 }
 
-// Aggregation with Having
+// JOIN query
 // get TOP user by their review ratings
-function aggregateUserAge($lower_bound)
+function aggregateUserRating($lower_bound)
 {
 	return  "SELECT user_id, name, AVG(rating)
             FROM Review
@@ -167,10 +167,6 @@ function aggregateUserAge($lower_bound)
             GROUP BY user_id
             HAVING AVG(rating) >= '" . $lower_bound . "'";
 }
-
-// ==============================
-// quiz.php queries
-// ==============================
 
 // Division
 // find how many users participate more than one languages (e.g. bilingual) 

@@ -45,7 +45,7 @@ https://www.w3schools.com/bootstrap5/index.php
 
 			<div class="mb-3">
 				<label for="nativeLanguage" class="form-label">Native Language</label>
-				<select class="form-select" name="nativeLanguage" id="nativeLanguage" required>
+				<select onchange="restrictPracticeLanguage(this)" class="form-select" name="nativeLanguage" id="nativeLanguage" required>
 					<option selected disabled value="">Choose...</option>
 					<?php foreach ($languages as $lang): ?>
 					  <option value="<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($lang) ?></option>
@@ -58,11 +58,42 @@ https://www.w3schools.com/bootstrap5/index.php
 				<select class="form-select" name="languagePractice" id="languagePractice" required>
 					<option selected disabled value="">Choose...</option>
 					<?php foreach ($languages as $lang): ?>
-					  <option value="<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($lang) ?></option>
+					  <option id="p<?= htmlspecialchars($lang) ?>" value="<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($lang) ?></option>
 					<?php endforeach; ?>
 				</select>
 			</div>
 		</fieldset>
+
+        <script>
+            var previousSelectedLanguage = "";
+
+            // append dropdown option with language to element with id 'location' if it is not an empty string
+            function restorePreviousLanguage(language, location) {
+                if (language) {
+                    option = document.createElement("option");
+                    option.setAttribute("id", `p${language}`);
+                    option.setAttribute("value", language);
+                    option.innerHTML = language;
+
+                    parentElem = document.getElementById(location);
+                    parentElem.appendChild(option);
+                }
+            }
+
+            // if user selects a language in native language dropdown box, 
+            // remove that language from the practice language box if it exists
+            // restore previous selected language
+            function restrictPracticeLanguage(element) {
+                restorePreviousLanguage(previousSelectedLanguage, "languagePractice");
+
+                selectedLanguage = element.value;
+                toRemove = document.getElementById(`p${selectedLanguage}`);
+                if (toRemove) {
+                    toRemove.remove();
+                    previousSelectedLanguage = selectedLanguage;
+                }
+            }
+        </script>
 
 		<!-- Exchange Type Section -->
 		<fieldset class="mb-4 p-4 border rounded shadow-sm">
