@@ -118,7 +118,7 @@ function resetRequestTable() {
 	executePlainSQL("CREATE TABLE $table (
 					request_id varchar(10) PRIMARY KEY, 
 					user_id varchar(10) NULL,
-					post_id varchar(10),
+					post_id int,
 					content clob,
 					availability clob,
 					status varchar(8) DEFAULT 'Pending' CHECK (status IN ('Pending', 'Declined', 'Accepted')),

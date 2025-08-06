@@ -85,16 +85,16 @@ function insertRequestData()
     global $db_conn;
 	// Request (request_id, user_id, post_id, content, availability, status, requested_at) 
     $requests = [
-        ['R001', 'U001', 'P003', "Hi Diana, I'd like to practice Mandarin next week.", 'Weekdays after 6 PM', 'Pending', '2025-07-10'],
-        ['R002', 'U001', 'P004', "Hi Eve, your Japanese post looks interesting!", 'Weekends', 'Accepted', '2025-07-12'],
-        ['R003', 'U002', 'P005', "Hi Alice, I can help you with English.", 'Evenings', 'Declined', '2025-07-13'],
-        ['R004', 'U002', 'P002', "Hey Charlie, let's practice French this weekend.", 'Weekends', 'Pending', '2025-07-14'],
-        ['R005', 'U003', 'P001', "Bob, I'm free evenings to practice Spanish.", 'Evenings', 'Accepted', '2025-07-14'],
-        ['R006', 'U003', 'P004', "Eve, let's meet and practice.", 'Flexible', 'Declined', '2025-07-15'],
-        ['R007', 'U004', 'P005', "Alice, interested in language exchange.", 'Evenings', 'Pending', '2025-07-15'],
-        ['R008', 'U004', 'P001', "Bob, your Spanish looks great.", 'Evenings', 'Accepted', '2025-07-16'],
-        ['R009', 'U005', 'P002', "Charlie, can we meet on the weekend?", 'Weekends', 'Declined', '2025-07-17'],
-        ['R010', 'U005', 'P003', "Diana, I'd love to practice Mandarin with you.", 'Mornings', 'Accepted', '2025-07-18'],
+        ['R001', 'U001', '3', "Hi Diana, I'd like to practice Mandarin next week.", 'Weekdays after 6 PM', 'Pending', '2025-07-10'],
+        ['R002', 'U001', '4', "Hi Eve, your Japanese post looks interesting!", 'Weekends', 'Accepted', '2025-07-12'],
+        ['R003', 'U002', '5', "Hi Alice, I can help you with English.", 'Evenings', 'Declined', '2025-07-13'],
+        ['R004', 'U002', '2', "Hey Charlie, let's practice French this weekend.", 'Weekends', 'Pending', '2025-07-14'],
+        ['R005', 'U003', '1', "Bob, I'm free evenings to practice Spanish.", 'Evenings', 'Accepted', '2025-07-14'],
+        ['R006', 'U003', '4', "Eve, let's meet and practice.", 'Flexible', 'Declined', '2025-07-15'],
+        ['R007', 'U004', '5', "Alice, interested in language exchange.", 'Evenings', 'Pending', '2025-07-15'],
+        ['R008', 'U004', '1', "Bob, your Spanish looks great.", 'Evenings', 'Accepted', '2025-07-16'],
+        ['R009', 'U005', '2', "Charlie, can we meet on the weekend?", 'Weekends', 'Declined', '2025-07-17'],
+        ['R010', 'U005', '3', "Diana, I'd love to practice Mandarin with you.", 'Mornings', 'Accepted', '2025-07-18'],
     ];
     foreach ($requests as $r) {
         $escapedContent = str_replace("'", "''", $r[3]); 
