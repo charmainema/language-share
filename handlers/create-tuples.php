@@ -179,6 +179,19 @@ function insertPracticeModeData()
 	oci_commit($db_conn);
 }
 
+function insertPreferredPracticeModeData()
+{
+    global $db_conn;
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U001', 'Text')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U001', 'Online')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U001', 'In-Person')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U002', 'Text')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U002', 'Online')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U003', 'In-Person')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U004', 'Text')");
+    oci_commit($db_conn);
+}
+
 function insertReviewData()
 {
     global $db_conn;

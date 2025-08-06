@@ -631,6 +631,21 @@ function getRevieweeLessThanRatingQuery($rating)
 }
 
 
+function getUserPreferredAllPracticeModeQuery()
+{
+    return "SELECT u.user_id, u.name
+            FROM Users u
+            WHERE NOT EXISTS (
+                SELECT pm.mode_name
+                FROM PracticeMode pm
+                MINUS
+                SELECT ppm.mode_name
+                FROM PreferredPracticeMode ppm
+                WHERE ppm.user_id = u.user_id
+            )";
+}
+
+
 // ==============================
 // admin-management.php queries
 // ==============================
