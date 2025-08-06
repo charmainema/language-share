@@ -149,7 +149,8 @@ function resetUserPairTable() {
 	executePlainSQL("CREATE TABLE $table (
 					user_id varchar (10),
 					pair_id varchar (20),
-					PRIMARY KEY (user_id, pair_id)
+					PRIMARY KEY (user_id, pair_id),
+					FOREIGN KEY	(pair_id) REFERENCES ExchangePair(pair_id) ON DELETE CASCADE
 					)");
 	echo "<br>$table Table created successfully.<br>";
     oci_commit($db_conn);
@@ -164,7 +165,8 @@ function resetReviewTable() {
 					reviewee_id varchar(10) NULL,
 					reviewed_at date NULL,
 					rating INT DEFAULT 3 CHECK(rating >= 0 AND rating <=5),
-					review_comment clob
+					review_comment clob,
+					FOREIGN KEY	(pair_id) REFERENCES ExchangePair(pair_id) ON DELETE CASCADE
 					)");
 	echo "<br>$table Table created successfully.<br>";
     oci_commit($db_conn);
@@ -192,7 +194,8 @@ function resetTextSessionTable() {
 												pair_id varchar(20),
 												confirmed char (1) DEFAULT '0' CHECK (confirmed IN ('0', '1')) NOT NULL,
 												time TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP,
-												record clob
+												record clob,
+												FOREIGN KEY	(pair_id) REFERENCES ExchangePair(pair_id) ON DELETE CASCADE
 												)");
 	// this part of code is adopted from:
 	// https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/DROP-SEQUENCE.html
@@ -220,7 +223,8 @@ function resetOnlineSessionTable() {
 												pair_id varchar(20),
 												confirmed char (1) DEFAULT '0' CHECK (confirmed IN ('0', '1')) NOT NULL,
 												time TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP,
-												access_link varchar (255)
+												access_link varchar (255),
+												FOREIGN KEY	(pair_id) REFERENCES ExchangePair (pair_id) ON DELETE CASCADE
 												)");
 	// this part of code is adopted from:
 	// https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/DROP-SEQUENCE.html
@@ -250,7 +254,8 @@ function resetInPersonSessionTable() {
 												time TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP,
 												country varchar (40),
 												city varchar (40),
-												address varchar (60)
+												address varchar (60),
+												FOREIGN KEY	(pair_id) REFERENCES ExchangePair (pair_id) ON DELETE CASCADE
 												)");
 	// this part of code is adopted from:
 	// https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/DROP-SEQUENCE.html

@@ -107,7 +107,6 @@ function insertRequestData()
     echo "<br>Inserted multiple sample Request records<br>";
 }
 
-
 function insertExchangePairData()
 {
     global $db_conn;
