@@ -92,7 +92,7 @@ function insertPostData()
         [null,       'U006', 'Evenings', 'Mandarin', 'French', "Native Spanish speaker offering conversation practice.", '2025-07-05', null,       'Open'],
         [null,       'U007', 'Mornings', 'English', 'French', "Native French speaker offering conversation practice.", '2025-07-06', null,       'Open'],
         [null,       'U008', 'Weekends', 'English', 'Filipino', "Native Filipino speaker offering conversation practice.", '2025-07-06', null,       'Open'],
-        [null,       'U009', 'Weekends', 'Korean', 'English', "Fluent in English, looking for Korean speakers.", '2025-07-07', null,       'Open'],
+        [null,       'U009', 'Weekends', 'Korean', 'English', "Fluent in English, looking for Korean speakers.", '2025-07-07', null,       'Cancelled'],
         [null,       'U026', 'Evenings', 'French', 'Spanish', "Looking for Spanish speakers who want to learn French.", '2025-07-08', null,       'Open'],
         [null,       'U030', 'Flexible', 'English', 'Mandarin', "Native English speaker wanting to learn Mandarin.", '2025-07-09', null,       'Open']
     ];
@@ -124,7 +124,7 @@ function insertPostData()
 function insertRequestData()
 {
     global $db_conn;
-	// Request (request_id, user_id, post_id, content, availability, status, requested_at) 
+	// request_id, user_id, post_id, content, availability, status, requested_at
     $requests = [
         ['R001', 'U001', '3', "Hi Diana, I'd like to practice Mandarin next week.", 'Weekdays after 6 PM', 'Pending', '2025-07-10'],
         ['R002', 'U001', '4', "Hi Eve, your Japanese post looks interesting!", 'Weekends', 'Accepted', '2025-07-12'],
@@ -145,7 +145,7 @@ function insertRequestData()
         executePlainSQL($sql);
     }
     oci_commit($db_conn);
-    echo "<br>Inserted multiple sample Request records<br>";
+    echo "<br>Inserted sample Request records<br>";
 }
 
 function insertExchangePairData()
@@ -162,6 +162,16 @@ function insertExchangePairData()
         ['U003U004', 'U003', 'U004'],
         ['U003U005', 'U003', 'U005'],
         ['U004U005', 'U004', 'U005'],
+        ['U001U006', 'U001', 'U006'],
+        ['U001U007', 'U001', 'U007'],
+        ['U001U008', 'U001', 'U008'],
+        ['U001U009', 'U001', 'U009'],
+        ['U002U026', 'U002', 'U026'],
+        ['U002U030', 'U002', 'U030'],
+        ['U008U009', 'U008', 'U009'],
+        ['U008U026', 'U008', 'U026'],
+        ['U009U030', 'U009', 'U030'],
+        ['U026U030', 'U026', 'U030']
     ];
     foreach ($exchangePairs as $pair) {
         $sql = "INSERT INTO ExchangePair (pair_id, user1_id, user2_id) VALUES (
@@ -196,7 +206,27 @@ function insertUserPairData()
         ['U003', 'U003U005'],
         ['U005', 'U003U005'],
         ['U004', 'U004U005'],
-        ['U005', 'U004U005']
+        ['U005', 'U004U005'],
+        ['U006', 'U001U006'],
+        ['U001', 'U001U006'],
+        ['U007', 'U001U007'],
+        ['U001', 'U001U007'],
+        ['U008', 'U001U008'],
+        ['U001', 'U001U008'],
+        ['U009', 'U001U009'],
+        ['U001', 'U001U009'],
+        ['U026', 'U002U026'],
+        ['U002', 'U002U026'],
+        ['U030', 'U002U030'],
+        ['U002', 'U002U030'],
+        ['U009', 'U008U009'],
+        ['U008', 'U008U009'],
+        ['U026', 'U008U026'],
+        ['U008', 'U008U026'],
+        ['U030', 'U009U030'],
+        ['U009', 'U009U030'],
+        ['U030', 'U026U030'],
+        ['U026', 'U026U030']
     ];
     foreach ($userPairs as $pair) {
         $sql = "INSERT INTO UserPair (user_id, pair_id) VALUES (
