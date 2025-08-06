@@ -16,6 +16,7 @@ include('handlers/reset-tables.php');
 include('handlers/create-tuples.php');
 include('handlers/print-tuples.php');
 include('handlers/queries.php');
+include('includes/alerts.php');
 connectToDB();
 
 $languages = ['English', 'French', 'Spanish', 'Chinese', 'Japanese'];
@@ -31,6 +32,11 @@ $languages = ['English', 'French', 'Spanish', 'Chinese', 'Japanese'];
 
 <body>
     <?php include 'includes/header.php'; ?>
+    <?php
+    if (empty($logged_in_user_id)) 
+        renderFailRedirectAlert('Please login to make a post!', 'login.php', 3);
+    
+    ?>
     <div class="container my-4">
         <!-- Nav pills -->
         <ul class="nav nav-pills mb-3" id="reviewTabs" role="tablist">
@@ -165,13 +171,15 @@ $languages = ['English', 'French', 'Spanish', 'Chinese', 'Japanese'];
 
     function handleNewPostRequest()
     {
-        global $logged_in_user_id;
+        global $logged_in_user_id, $success;
+        $success = true;
         $teaching_lang = $_POST['teaching_language'] ?? '';
         $learning_lang = $_POST['learning_language'] ?? '';
         $availability = $_POST['availability'] ?? '';
         $post_content = $_POST['content'] ?? '';
         insertPost($logged_in_user_id, $availability, $learning_lang, $teaching_lang, $post_content);
-
+        if ($success) renderAutoDismissAlert('postInsertAlert-success', 'success', 'Post inserted successfully!');
+        else renderAutoDismissAlert('postInsertAlert-fail ', 'danger', 'Failed to insert post!');
     }
 
 	function handlePOSTRequest()

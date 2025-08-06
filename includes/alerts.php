@@ -43,5 +43,31 @@ function renderAutoDismissAlert($id, $type, $message, $displayTime = 2500, $fade
 	HTML;
 }
 
+function renderSuccessRedirectAlert($message, $redirectUrl = 'index.php', $delaySeconds = 5)
+{
+    echo '<div class="alert alert-success d-flex align-items-center fixed-top w-100 justify-content-center" role="alert" style="z-index: 1050;">';
+    echo '<div class="spinner-border text-success me-2" role="status" aria-hidden="true"></div>';
+    echo '<div>' . htmlspecialchars($message) . '</div>';
+    echo '</div>';
+
+    echo "<script>
+        setTimeout(function() {
+            window.location.href = '" . addslashes($redirectUrl) . "';
+        }, " . intval($delaySeconds * 1000) . ");
+    </script>";
+}
+
+function renderFailRedirectAlert($message, $redirectUrl = 'index.php', $delaySeconds = 5)
+{
+    echo '<div class="alert alert-danger d-flex align-items-center fixed-top w-100 justify-content-center" role="alert" style="z-index: 1050;">';
+    echo '<div>' . htmlspecialchars($message) . '</div>';
+    echo '</div>';
+
+    echo "<script>
+        setTimeout(function() {
+            window.location.href = '" . addslashes($redirectUrl) . "';
+        }, " . intval($delaySeconds * 1000) . ");
+    </script>";
+}
 
 ?>
