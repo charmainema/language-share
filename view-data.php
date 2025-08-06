@@ -168,7 +168,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <h3>User Table</h3>
     <form method="POST" action="view-data.php">
         <label for="user">Choose columns:</label>
-        <select name="userColumns[]" id="user" multiple class="form-select mb-3">
+        <select name="userColumns[]" id="user" multiple class="form-select mb-3" required>
             <option value="user_id">user_id</option>
             <option value="name">name</option>
             <option value="email">email</option>
@@ -186,7 +186,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <h3>UserTimeZone Table</h3>
     <form method="POST" action="view-data.php">
         <label for="UTZ">Choose columns:</label>
-        <select name="UTZColumns[]" id="UTZ" multiple class="form-select mb-3">
+        <select name="UTZColumns[]" id="UTZ" multiple class="form-select mb-3" required>
             <option value="country">country</option>
             <option value="city">city</option>
             <option value="time_zone">time_zone</option>
@@ -198,7 +198,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <h3>PracticeMode Table</h3>
     <form method="POST" action="view-data.php">
         <label for="PM">Choose columns:</label>
-        <select name="PMColumns[]" id="PM" multiple class="form-select mb-3">
+        <select name="PMColumns[]" id="PM" multiple class="form-select mb-3" required>
             <option value="mode_name">mode_name</option>
             <option value="mode_description">mode_description</option>
         </select>
@@ -209,7 +209,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <h3>Post Table</h3>
     <form method="POST" action="view-data.php">
         <label for="post">Choose columns:</label>
-        <select name="postColumns[]" id="post" multiple class="form-select mb-3">
+        <select name="postColumns[]" id="post" multiple class="form-select mb-3" required>
             <option value="post_id">post_id</option>
             <option value="pair_id">pair_id</option>
             <option value="availability">availability</option>
@@ -227,7 +227,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <h3>Request Table</h3>
     <form method="POST" action="view-data.php">
         <label for="request">Choose columns:</label>
-        <select name="requestColumns[]" id="request" multiple class="form-select mb-3">
+        <select name="requestColumns[]" id="request" multiple class="form-select mb-3" required>
             <option value="request_id">request_id</option>
             <option value="user_id">user_id</option>
             <option value="post_id">post_id</option>
@@ -243,7 +243,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <h3>ExchangePair Table</h3>
     <form method="POST" action="view-data.php">
         <label for="EP">Choose columns:</label>
-        <select name="EPColumns[]" id="EP" multiple class="form-select mb-3">
+        <select name="EPColumns[]" id="EP" multiple class="form-select mb-3" required>
             <option value="pair_id">pair_id</option>
             <option value="user1_id">user1_id</option>
             <option value="user2_id">user2_id</option>
@@ -255,7 +255,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <h3>UserPair Table</h3>
     <form method="POST" action="view-data.php">
         <label for="UP">Choose columns:</label>
-        <select name="UPColumns[]" id="UP" multiple class="form-select mb-3">
+        <select name="UPColumns[]" id="UP" multiple class="form-select mb-3" required>
             <option value="user_id">user_id</option>
             <option value="pair_id">pair_id</option>
         </select>
@@ -266,7 +266,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <h3>Review Table</h3>
     <form method="POST" action="view-data.php">
         <label for="review">Choose columns:</label>
-        <select name="reviewColumns[]" id="review" multiple class="form-select mb-3">
+        <select name="reviewColumns[]" id="review" multiple class="form-select mb-3" required>
             <option value="user_id">user_id</option>
             <option value="pair_id">pair_id</option>
         </select>
@@ -277,7 +277,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <h3>TextSession Table</h3>
     <form method="POST" action="view-data.php">
         <label for="TS">Choose columns:</label>
-        <select name="TSColumns[]" id="TS" multiple class="form-select mb-3">
+        <select name="TSColumns[]" id="TS" multiple class="form-select mb-3" required>
             <option value="session_id">session_id</option>
             <option value="pair_id">pair_id</option>
             <option value="confirmed">confirmed</option>
@@ -291,7 +291,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <h3>OnlineSession Table</h3>
     <form method="POST" action="view-data.php">
         <label for="OS">Choose columns:</label>
-        <select name="OSColumns[]" id="OS" multiple class="form-select mb-3">
+        <select name="OSColumns[]" id="OS" multiple class="form-select mb-3" required>
             <option value="session_id">session_id</option>
             <option value="pair_id">pair_id</option>
             <option value="confirmed">confirmed</option>
@@ -305,7 +305,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <h3>InPersonSession Table</h3>
     <form method="POST" action="view-data.php">
         <label for="IPS">Choose columns:</label>
-        <select name="IPSColumns[]" id="IPS" multiple class="form-select mb-3">
+        <select name="IPSColumns[]" id="IPS" multiple class="form-select mb-3" required>
             <option value="session_id">session_id</option>
             <option value="pair_id">pair_id</option>
             <option value="confirmed">confirmed</option>
