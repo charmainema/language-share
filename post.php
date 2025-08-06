@@ -17,6 +17,8 @@ include('handlers/create-tuples.php');
 include('handlers/print-tuples.php');
 include('handlers/queries.php');
 connectToDB();
+
+$languages = ['English', 'French', 'Spanish', 'Chinese', 'Japanese'];
 ?>
 
 <html>
@@ -56,14 +58,9 @@ connectToDB();
                 </label>
                 <select class="form-select" id="teachingLanguage" name="teaching_language" required>
                     <option value="" selected disabled>Choose one</option>
-                    <option value="English">English</option>
-                    <option value="Mandarin">Mandarin</option>
-                    <option value="Japanese">Japanese</option>
-                    <option value="Korean">Korean</option>
-                    <option value="Spanish">Spanish</option>
-                    <option value="French">French</option>
-                    <option value="German">German</option>
-                    <option value="Cantonese">Cantonese</option>
+                    <?php foreach ($languages as $lang): ?>
+					  <option value="<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($lang) ?></option>
+					<?php endforeach; ?>
                 </select>
                 <div class="invalid-feedback">Please select a teaching language.</div>
                 </div>
@@ -76,14 +73,9 @@ connectToDB();
                 </label>
                 <select class="form-select" id="learningLanguage" name="learning_language" required>
                     <option value="" selected disabled>Choose one</option>
-                    <option value="English">English</option>
-                    <option value="Mandarin">Mandarin</option>
-                    <option value="Japanese">Japanese</option>
-                    <option value="Korean">Korean</option>
-                    <option value="Spanish">Spanish</option>
-                    <option value="French">French</option>
-                    <option value="German">German</option>
-                    <option value="Cantonese">Cantonese</option>
+                    <?php foreach ($languages as $lang): ?>
+					  <option value="<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($lang) ?></option>
+					<?php endforeach; ?>
                 </select>
                 <div class="invalid-feedback">Please select a learning language.</div>
                 </div>

@@ -63,6 +63,7 @@ function getReviewsByUsers($user_id)
     }
     return $resultArray;
 }
+
 ?>
 
 <!--
