@@ -2,8 +2,6 @@
 include_once(__DIR__ . '/../includes/db-connection.php');
 connectToDB();
 
-
-
 function insertUsersData()
 {
 	global $db_conn;
@@ -13,7 +11,32 @@ function insertUsersData()
 		['U002', 'Bob', 'bob@example.com', 'Canada', 'Winnipeg', 30, 'M', 'Bio of Bob'],
 		['U003', 'Charlie', 'charlie@example.com', 'Canada', 'Calgary', 28, 'M', 'Bio of Charlie'],
 		['U004', 'Diana', 'diana@example.com', 'Japan', 'Kyoto', 29, 'F', 'Bio of Diana'],
-		['U005', 'Eve', 'eve@example.com', 'France', 'Lyon', 27, 'F', 'Bio of Eve']
+		['U005', 'Eve', 'eve@example.com', 'France', 'Lyon', 27, 'F', 'Bio of Eve'],
+        ['U006', 'Lily', 'lily@example.com', 'France', 'Lyon', 33, 'F', 'Bio of Lily'],
+        ['U007', 'Mark', 'mark@example.com', 'France', 'Paris', 47, 'M', 'Bio of Mark'],
+        ['U008', 'Janet', 'janet@example.com', 'Philippines', 'Manila', 21, 'F', 'Bio of Janet'],
+        ['U009', 'Jack', 'jack@example.com', 'Canada', 'Toronto', 29, 'M', 'Bio of Jack'],
+        ['U010', 'Peter', 'peter@example.com', 'Canada', 'Toronto', 23, 'M', 'Bio of Peter'],
+        ['U011', 'Brian', 'brian@example.com', 'Japan', 'Tokyo', 29, 'M', 'Bio of Brian'],
+        ['U012', 'Ryan', 'ryan@example.com', 'Japan', 'Tokyo', 34, 'M', 'Bio of Ryan'],
+        ['U013', 'Sophia', 'sophia@example.com', 'South Korea', 'Seoul', 35, 'F', 'Bio of Sophia'],
+        ['U014', 'Peter', 'peter@example.com', 'United States', 'Chicago', 37, 'M', 'Bio of Peter'],
+        ['U015', 'Adam', 'adam@example.com', 'United States', 'New York', 19, 'M', 'Bio of Adam'],
+        ['U016', 'Wendy', 'wendy@example.com', 'United States', 'Los Angeles', 20, 'F', 'Bio of Wendy'],
+        ['U017', 'Lauren', 'lauren@example.com', 'United States', 'New York', 25, 'F', 'Bio of Lauren'],
+        ['U018', 'Sam', 'sam@example.com', 'Canada', 'Winnipeg', 31, 'M', 'Bio of Sam'],
+        ['U019', 'Ned', 'ned@example.com', 'Canada', 'Ottawa', 32, 'M', 'Bio of Ned'],
+        ['U020', 'Ava', 'ava@example.com', 'Canada', 'Ottawa', 40, 'F', 'Bio of Ava'],
+        ['U021', 'Zoe', 'zoe@example.com', 'South Korea', 'Seoul', 18, 'F', 'Bio of Zoe'],
+        ['U022', 'Riley', 'riley@example.com', 'United States', 'Seattle', 18, 'F', 'Bio of Riley'],
+        ['U023', 'Naomi', 'naomi@example.com', 'China', 'Shanghai', 26, 'F', 'Bio of Naomi'],
+        ['U024', 'Lucas', 'lucas@example.com', 'United Kingdom', 'London', 35, 'M', 'Bio of Lucas'],
+        ['U025', 'Henry', 'henry@example.com', 'United Kingdom', 'London', 38, 'M', 'Bio of Henry'],
+        ['U026', 'Noah', 'noah@example.com', 'Spain', 'Madrid', 28, 'M', 'Bio of Noah'],
+        ['U027', 'Ethan', 'ethan@example.com', 'Sydney', 'Australia', 27, 'M', 'Bio of Ethan'],
+        ['U028', 'James', 'james@example.com', 'Sydney', 'Australia', 36, 'M', 'Bio of James'],
+        ['U029', 'Mia', 'mia@example.com', 'France', 'Lyon', 39, 'F', 'Bio of Mia'],
+        ['U030', 'Ben', 'ben@example.com', 'Canada', 'Vancouver', 20, 'M', 'Bio of Ben']
 	];
 	foreach ($users as $u) {
 		$sql = "INSERT INTO Users (user_id, name, email, country, city, age, gender, bio) VALUES (
