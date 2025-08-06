@@ -295,7 +295,7 @@ function getReviewTemplateByRatingQuery($rating)
 // ==============================
 
 
-function getPartnerByUserIDQuery($user_id)
+function getPartnerByUserIDAndTeachingQuery($user_id)
 {
     return "SELECT U.*, EP.pair_id, P.teaching_language, P.learning_language, UTZ.time_zone
             FROM ExchangePair EP
@@ -418,7 +418,19 @@ function getAllTextSessionByUserIDQuery($user_id)
             LEFT JOIN UserTimeZone UTZ ON UTZ.country = U.country AND UTZ.city = U.city";
 }
 
-function insertInPersonSession($pair_id, $time, $address)
+function getCountryCityByUserID($user_id) {
+    return "SELECT U.city, U.country
+            FROM Users U
+            WHERE U.user_id = '$user_id'";
+}
+
+function getPartnerByPairID($pair_id) {
+    return "SELECT EP.user2_id
+            FROM ExchangePair EP
+            WHERE EP.pair_id = '$pair_id'";
+}
+
+function insertInPersonSession($pair_id, $time, $address, $country, $city)
 {
     global $db_conn;
     $result = executePlainSQL("SELECT InPersonSession_seq.NEXTVAL FROM dual");
@@ -430,8 +442,8 @@ function insertInPersonSession($pair_id, $time, $address)
         ":bind2" => $pair_id,
         ":bind3" => 0,
         ":bind4" => $time,
-        ":bind5" => 'null',
-        ":bind6" => 'null',
+        ":bind5" => $country,
+        ":bind6" => $city,
         ":bind7" => $address
     );
 
