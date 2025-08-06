@@ -5,8 +5,7 @@ error_reporting(E_ALL);
 
 // parameters
 session_start();
-$user_id = $_SESSION['pending_user_id'] ?? '';
-$email = $_SESSION['pending_email'] ?? '';
+$logged_in_user_id = $_SESSION['logged_in_user_id'] ?? '';
 
 $db_conn = NULL;	// login credentials are used in connectToDB()
 $success = true;	// keep track of errors so page redirects only if there are no errors
@@ -17,12 +16,31 @@ include('handlers/reset-tables.php');
 include('handlers/create-tuples.php');
 include('handlers/print-tuples.php');
 include('handlers/queries.php');
+include('includes/alerts.php');
 connectToDB();
 
+$selectedModes = [];
+
+function getProfileByUser($user_id)
+{
+    global $db_conn;
+    $result = executePlainSQL(getProfileByUserQuery($user_id));
+    $resultArray = [];
+    $modes = [];
+
+    while ($row = oci_fetch_array($result, OCI_ASSOC | OCI_RETURN_NULLS)) {
+        $row['BIO'] = is_object($row['BIO']) ? $row['BIO']->load() : $row['BIO'];
+        if ($row['MODE_NAME']) 
+            $modes[] = $row['MODE_NAME'];
+        $resultArray[] = $row;
+    }
+    return [$resultArray, $modes];
+}
+
+list($userProfiles, $selectedModes) = getProfileByUser($logged_in_user_id);
+$userProfile = $userProfiles[0] ?? [];
 $languages = ['English', 'French', 'Spanish', 'Chinese', 'Japanese'];
 ?>
-
-
 
 <!--
 This page uses Bootstrap to structure the form with containers, fieldsets, and grids for layout and spacing.
@@ -43,74 +61,19 @@ https://www.w3schools.com/bootstrap5/index.php
     <form method="POST" class="container mt-4">
 		<!-- Language Section -->
         <h2>Edit Profile</h2>
-		<fieldset class="mb-4 p-4 border rounded shadow-sm">
-			<legend class="w-auto px-2 fw-bold">Languages</legend>
-
-			<div class="mb-3">
-				<label for="nativeLanguage" class="form-label">Native Language</label>
-				<select onchange="restrictPracticeLanguage(this)" class="form-select" name="nativeLanguage" id="nativeLanguage" required>
-					<option selected disabled value="">Choose...</option>
-					<?php foreach ($languages as $lang): ?>
-					  <option id="n<?= htmlspecialchars($lang) ?>" value="<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($lang) ?></option>
-					<?php endforeach; ?>
-				</select>
-			</div>
-
-			<div class="mb-3">
-				<label for="languagePractice" class="form-label">Language to Practice</label>
-				<select class="form-select" name="languagePractice" id="languagePractice" required>
-					<option selected disabled value="">Choose...</option>
-					<?php foreach ($languages as $lang): ?>
-					  <option id="p<?= htmlspecialchars($lang) ?>" value="<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($lang) ?></option>
-					<?php endforeach; ?>
-				</select>
-			</div>
-		</fieldset>
-
-        <script>
-            var previousSelectedLanguage = "";
-
-            // append dropdown option with language to element with id 'location' if it is not an empty string
-            function restorePreviousLanguage(language, location) {
-                if (language) {
-                    option = document.createElement("option");
-                    option.setAttribute("id", `p${language}`);
-                    option.setAttribute("value", language);
-                    option.innerHTML = language;
-
-                    parentElem = document.getElementById(location);
-                    parentElem.appendChild(option);
-                }
-            }
-
-            // if user selects a language in native language dropdown box, 
-            // remove that language from the practice language box if it exists
-            // restore previous selected language
-            function restrictPracticeLanguage(element) {
-                restorePreviousLanguage(previousSelectedLanguage, "languagePractice");
-
-                selectedLanguage = element.value;
-                toRemove = document.getElementById(`p${selectedLanguage}`);
-                if (toRemove) {
-                    toRemove.remove();
-                    previousSelectedLanguage = selectedLanguage;
-                }
-            }
-        </script>
-
 		<!-- Exchange Type Section -->
 		<fieldset class="mb-4 p-4 border rounded shadow-sm">
 			<legend class="w-auto px-2 fw-bold">Type of Exchange Wanted</legend>
 			<div class="form-check form-switch mb-2">
-				<input class="form-check-input" type="checkbox" id="textChatToggle" name="exchange[]" value="Text" checked>
+				<input class="form-check-input" type="checkbox" id="textChatToggle" name="exchange[]" value="Text" <?= in_array('Text', $selectedModes) ? 'checked' : '' ?>>
 				<label class="form-check-label" for="textChatToggle">Text Chat</label>
 			</div>
 			<div class="form-check form-switch mb-2">
-				<input class="form-check-input" type="checkbox" id="onlineToggle" name="exchange[]" value="Online" checked>
+				<input class="form-check-input" type="checkbox" id="onlineToggle" name="exchange[]" value="Online" <?= in_array('Online', $selectedModes) ? 'checked' : '' ?>>
 				<label class="form-check-label" for="onlineToggle">Online</label>
 			</div>
 			<div class="form-check form-switch">
-				<input class="form-check-input" type="checkbox" id="inPersonToggle" name="exchange[]" value="In-Person" checked>
+				<input class="form-check-input" type="checkbox" id="inPersonToggle" name="exchange[]" value="In-Person" <?= in_array('In-Person', $selectedModes) ? 'checked' : '' ?>>
 				<label class="form-check-label" for="inPersonToggle">In-Person</label>
 			</div>
 		</fieldset>
@@ -121,42 +84,42 @@ https://www.w3schools.com/bootstrap5/index.php
 
 			<div class="mb-3">
 				<label for="user_name" class="form-label">Name</label>
-				<input type="text" class="form-control" id="user_name" name="user_name" required>
+				<input type="text" class="form-control" id="user_name" name="user_name" required value="<?= htmlspecialchars($userProfile['NAME'] ?? '') ?>">
 			</div>
 
 			<div class="row">
 				<div class="col-md-6 mb-3">
 					<label class="form-label">Gender</label><br>
 					<div class="form-check form-check-inline">
-						<input class="form-check-input" type="radio" name="gender" id="male" value="M" required>
+						<input class="form-check-input" type="radio" name="gender" id="male" value="M" required <?= (($userProfile['GENDER'] ?? '') === 'M') ? 'checked' : '' ?>>
 						<label class="form-check-label" for="male">Male</label>
 					</div>
 					<div class="form-check form-check-inline">
-						<input class="form-check-input" type="radio" name="gender" id="female" value="F">
+						<input class="form-check-input" type="radio" name="gender" id="female" value="F" <?= (($userProfile['GENDER'] ?? '') === 'F') ? 'checked' : '' ?>>
 						<label class="form-check-label" for="female">Female</label>
 					</div>
 				</div>
 				<div class="col-md-6 mb-3">
 					<label for="age" class="form-label">Age</label>
-					<input type="number" class="form-control" id="age" name="age" required>
+					<input type="number" class="form-control" id="age" name="age" required value="<?= htmlspecialchars($userProfile['AGE'] ?? '') ?>">
 				</div>
 			</div>
 
 			<div class="row">
 				<div class="col-md-6 mb-3">
 					<label for="country" class="form-label">Country</label>
-					<input type="text" class="form-control" id="country" name="country" required>
+					<input type="text" class="form-control" id="country" name="country" required value="<?= htmlspecialchars($userProfile['COUNTRY'] ?? '') ?>">
 				</div>
 				<div class="col-md-6 mb-3">
 					<label for="city" class="form-label">City</label>
-					<input type="text" class="form-control" id="city" name="city" required>
+					<input type="text" class="form-control" id="city" name="city" required value="<?= htmlspecialchars($userProfile['CITY'] ?? '') ?>">
 				</div>
 			</div>
 
 			<div class="mb-3">
 				<label for="bio" class="form-label">Biography</label>
 				<small class="form-text text-muted d-block mb-1">Do not write your email</small>
-				<textarea class="form-control" name="bio" id="bio" rows="4" required></textarea>
+				<textarea class="form-control" name="bio" id="bio" rows="4" required><?= htmlspecialchars($userProfile['BIO'] ?? '') ?></textarea>
 			</div>
 		</fieldset>
 
@@ -164,20 +127,20 @@ https://www.w3schools.com/bootstrap5/index.php
 		<div class="mb-3">
 			<label for="user_id" class="form-label">User ID</label>
 			<input type="text" class="form-control" id="user_id" name="user_id" required 
-				value="<?= htmlspecialchars($user_id) ?>" readonly>
+				value="<?= htmlspecialchars($userProfile['USER_ID'] ?? '') ?>" readonly>
 		</div>
 
 		<div class="mb-4">
 			<label for="email" class="form-label">Email Address</label>
 			<input type="email" class="form-control" id="email" name="email" required 
-				value="<?= htmlspecialchars($email) ?>" readonly>
+				value="<?= htmlspecialchars($userProfile['EMAIL'] ?? '') ?>" readonly>
 		</div>
 
 		<button type="submit" class="btn btn-primary px-4" name="submit_profile">Submit</button>
 	</form>
 
 	<h2>Reset</h2>
-	<form method="POST" action="registration.php">
+	<form method="POST" action="">
 		<!-- "action" specifies the file or page that will receive the form data for processing. As with this example, it can be this same file. -->
 		<input type="hidden" id="resetTablesRequest" name="resetTablesRequest">
 		<p><input type="submit" value="Reset" name="reset"></p>
@@ -185,7 +148,7 @@ https://www.w3schools.com/bootstrap5/index.php
 
 	<hr />
 	<h2>Display Tuples in Users</h2>
-	<form method="GET" action="registration.php">
+	<form method="GET" action="">
 		<input type="hidden" id="displayTuplesRequest" name="displayTuplesRequest">
 		<input type="submit" name="displayTuples"></p>
 	</form>
@@ -243,9 +206,15 @@ https://www.w3schools.com/bootstrap5/index.php
     }
 
     function handleProfileSubmission() {
-        $user_id = $_SESSION['pending_user_id'] ?? '';
-        $id = htmlspecialchars($user_id);
-        updateProfile($id, $_POST['user_name'], $_POST['country'], $_POST['city'], $_POST['age'], $_POST['gender'], $_POST['bio']);
+		global $success;
+    	$success = true;
+		echo "handleProfileSubmission";
+        updateProfile($_POST['user_id'], $_POST['user_name'], $_POST['country'], $_POST['city'], $_POST['age'], $_POST['gender'], $_POST['bio']);
+		if ($success) {
+			renderAutoDismissAlert('profileAlert', 'success', 'Profile updated successfully!');
+		} else {
+			renderAutoDismissAlert('profileAlert', 'danger', 'Failed to update profile!');
+		}
     }
 
 	// HANDLE ALL POST ROUTES

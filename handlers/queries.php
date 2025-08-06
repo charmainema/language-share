@@ -510,15 +510,22 @@ function insertPost($user_id, $availability, $learningLang, $teachingLang, $cont
 // profile.php queries
 // ==============================
 
-function updateProfile($user_id, $user_name, $country, $city, $age, $gender, $bio) {
+function updateProfile($user_id, $user_name, $country, $city, $age, $gender, $bio) 
+{
     global $db_conn;
-
     $SQL = "UPDATE Users
             SET name = '$user_name', country = '$country', city = '$city', age = '$age', gender = '$gender', bio = '$bio'
             WHERE user_id = '$user_id'";
-    
     executePlainSQL($SQL);
     oci_commit($db_conn);
+}
+
+function getProfileByUserQuery($user_id)
+{
+    return "SELECT U.*, PPM.mode_name
+            FROM Users U
+            JOIN PreferredPracticeMode PPM ON U.user_id = PPM.user_id 
+            WHERE U.user_id = '" . $user_id . "'";
 }
 
 
