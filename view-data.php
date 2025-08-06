@@ -13,14 +13,36 @@ include('handlers/print-tuples.php');
 include('handlers/queries.php');
 
 $db_conn = NULL;
-$selectedColumns = [];
-$userData = [];
 
-function getUserDataByColumns($columns)
+$selectedUserColumns = [];
+$selectedUTZColumns = [];
+$selectedPMColumns = [];
+$selectedPostColumns = [];
+$selectedRequestColumns = [];
+$selectedEPColumns = [];
+$selectedUPColumns = [];
+$selectedReviewColumns = [];
+$selectedTSColumns = [];
+$selectedOSColumns = [];
+$selectedIPSColumns = [];
+
+$userData = [];
+$UTZData = [];
+$PMData = [];
+$postColumns = [];
+$requestData = [];
+$EPData = [];
+$UPData = [];
+$reviewData = [];
+$TSData = [];
+$OSData = [];
+$IPSData = [];
+
+function getDataByColumns($columns, $table)
 {
     global $db_conn;
     if (empty($columns)) return [];
-    $query = "SELECT " . implode(", ", $columns) . " FROM Users";
+    $query = "SELECT " . implode(", ", $columns) . " FROM " . $table;
     $result = executePlainSQL($query);
     $data = [];
     while (($row = OCI_Fetch_Array($result, OCI_ASSOC)) !== false) {
@@ -30,12 +52,12 @@ function getUserDataByColumns($columns)
     return $data;
 }
 
-function renderUserTable($rows, $columns)
+function renderTable($rows, $columns)
 {
     if (empty($columns)) return;
     ?>
     <div class="container mt-4">
-        <h3 class="mb-4">Selected User Columns</h3>
+        <h3 class="mb-4">Selected Columns</h3>
         <table class="table table-bordered table-hover table-striped align-middle text-center">
             <thead class="table-dark">
                 <tr>
@@ -63,10 +85,34 @@ function renderUserTable($rows, $columns)
 }
 
 // Handle POST request
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['user'])) {
+// TODO: if statement
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['user']) && isset($_POST['UTZ'])
+&& isset($_POST['PM']) && isset($_POST['post'])
+&& isset($_POST['request']) && isset($_POST['EP']) && isset($_POST['UP'])
+&& isset($_POST['review']) && isset($_POST['TS']) && isset($_POST['OS']) && isset($_POST['IPS'])) {
     connectToDB();
-    $selectedColumns = $_POST['userColumns'] ?? [];
-    $userData = getUserDataByColumns($selectedColumns);
+    $selectedUserColumns = $_POST['userColumns'] ?? [];
+    $userData = getDataByColumns($selectedUserColumns, "Users");
+    $selectedUTZColumns = $_POST['UTZColumns'] ?? [];
+    $UTZData = getDataByColumns($selectedUTZColumns, "UserTimeZone");
+    $selectedPMColumns = $_POST['PMColumns'] ?? [];
+    $PMData = getDataByColumns($selectedPMColumns, "PracticeMode");
+    $selectedPostColumns = $_POST['postColumns'] ?? [];
+    $postData = getDataByColumns($selectedPostColumns, "Post");
+    $selectedRequestColumns = $_POST['requestColumns'] ?? [];
+    $requestData = getDataByColumns($selectedRequestColumns, "Request");
+    $selectedEPColumns = $_POST['EPColumns'] ?? [];
+    $EPData = getDataByColumns($selectedEPColumns, "ExchangePair");
+    $selectedUPColumns = $_POST['UPColumns'] ?? [];
+    $UPData = getDataByColumns($selectedUPColumns, "UserPair");
+    $selectedReviewColumns = $_POST['reviewColumns'] ?? [];
+    $reviewData = getDataByColumns($selectedReviewColumns, "Review");
+    $selectedTSColumns = $_POST['TSColumns'] ?? [];
+    $TSData = getDataByColumns($selectedTSColumns, "TextSession");
+    $selectedOSColumns = $_POST['OSColumns'] ?? [];
+    $OSData = getDataByColumns($selectedOSColumns, "OnlineSession");
+    $selectedIPSColumns = $_POST['IPSColumns'] ?? [];
+    $IPSData = getDataByColumns($selectedIPSColumns, "InPersonSession");
     disconnectFromDB();
 }
 ?>
@@ -82,8 +128,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['user'])) {
 <body>
 <?php include 'includes/header.php'; ?>
 <div class="container">
-    <h2>Display Select Columns in Tables</h2>
-
     <h3>User Table</h3>
     <form method="POST" action="view-data.php">
         <label for="user">Choose columns:</label>
@@ -99,8 +143,143 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['user'])) {
         </select>
         <input type="submit" name="user" class="btn btn-primary" value="Display Selected Columns">
     </form>
+    <?php renderTable($userData, $selectedUserColumns); ?>
 
-    <?php renderUserTable($userData, $selectedColumns); ?>
+    <h3>UserTimeZone Table</h3>
+    <form method="POST" action="view-data.php">
+        <label for="UTZ">Choose columns:</label>
+        <select name="UTZColumns" id="UTZ" multiple class="form-select mb-3">
+            <option value="country">country</option>
+            <option value="city">city</option>
+            <option value="time_zone">time_zone</option>
+        </select>
+    <input type="submit" name="UTZ" class="btn btn-primary" value="Display Selected Columns">
+    </form>
+    <?php renderTable($UTZData, $selectedUTZColumns); ?>
+
+    <h3>PracticeMode Table</h3>
+    <form method="POST" action="view-data.php">
+        <label for="PM">Choose columns:</label>
+        <select name="PMColumns" id="PM" multiple class="form-select mb-3">
+            <option value="mode_name">mode_name</option>
+            <option value="mode_description">mode_description</option>
+        </select>
+    <input type="submit" name="PM" class="btn btn-primary" value="Display Selected Columns">
+    </form>
+    <?php renderTable($PMData, $selectedPMColumns); ?>
+
+    <h3>Post Table</h3>
+    <form method="POST" action="view-data.php">
+        <label for="post">Choose columns:</label>
+        <select name="postColumns" id="post" multiple class="form-select mb-3">
+            <option value="post_id">post_id</option>
+            <option value="pair_id">pair_id</option>
+            <option value="availability">availability</option>
+            <option value="learning_language">learning_language</option>
+            <option value="teaching_language">teaching_language</option>
+            <option value="content">content</option>
+            <option value="created_at">created_at</option>
+            <option value="accepted_at">accepted_at</option>
+            <option value="status">status</option>
+        </select>
+    <input type="submit" name="post" class="btn btn-primary" value="Display Selected Columns">
+    </form>
+    <?php renderTable($postData, $selectedPostColumns); ?>
+
+    <h3>Request Table</h3>
+    <form method="POST" action="view-data.php">
+        <label for="request">Choose columns:</label>
+        <select name="requestColumns" id="request" multiple class="form-select mb-3">
+            <option value="request_id">request_id</option>
+            <option value="user_id">user_id</option>
+            <option value="post_id">post_id</option>
+            <option value="content">content</option>
+            <option value="availability">availability</option>
+            <option value="status">status</option>
+            <option value="requested_at">requested_at</option>
+        </select>
+    <input type="submit" name="request" class="btn btn-primary" value="Display Selected Columns">
+    </form>
+    <?php renderTable($requestData, $selectedRequestColumns); ?>
+
+    <h3>ExchangePair Table</h3>
+    <form method="POST" action="view-data.php">
+        <label for="EP">Choose columns:</label>
+        <select name="EPColumns" id="EP" multiple class="form-select mb-3">
+            <option value="pair_id">pair_id</option>
+            <option value="user1_id">user1_id</option>
+            <option value="user2_id">user2_id</option>
+        </select>
+    <input type="submit" name="EP" class="btn btn-primary" value="Display Selected Columns">
+    </form>
+    <?php renderTable($EPData, $selectedEPColumns); ?>
+
+    <h3>UserPair Table</h3>
+    <form method="POST" action="view-data.php">
+        <label for="UP">Choose columns:</label>
+        <select name="UPColumns" id="UP" multiple class="form-select mb-3">
+            <option value="user_id">user_id</option>
+            <option value="pair_id">pair_id</option>
+        </select>
+    <input type="submit" name="UP" class="btn btn-primary" value="Display Selected Columns">
+    </form>
+   <?php renderTable($UPData, $selectedUPColumns); ?>
+
+    <h3>Review Table</h3>
+    <form method="POST" action="view-data.php">
+        <label for="review">Choose columns:</label>
+        <select name="reviewColumns" id="review" multiple class="form-select mb-3">
+            <option value="user_id">user_id</option>
+            <option value="pair_id">pair_id</option>
+        </select>
+    <input type="submit" name="review" class="btn btn-primary" value="Display Selected Columns">
+    </form>
+    <?php renderTable($reviewData, $selectedReviewColumns); ?>
+
+    <h3>TextSession Table</h3>
+    <form method="POST" action="view-data.php">
+        <label for="TS">Choose columns:</label>
+        <select name="TSColumns" id="TS" multiple class="form-select mb-3">
+            <option value="session_id">session_id</option>
+            <option value="pair_id">pair_id</option>
+            <option value="confirmed">confirmed</option>
+            <option value="time">time</option>
+            <option value="record">record</option>
+        </select>
+    <input type="submit" name="TS" class="btn btn-primary" value="Display Selected Columns">
+    </form>
+    <?php renderTable($TSData, $selectedTSColumns); ?>
+
+    <h3>OnlineSession Table</h3>
+    <form method="POST" action="view-data.php">
+        <label for="OS">Choose columns:</label>
+        <select name="OSColumns" id="OS" multiple class="form-select mb-3">
+            <option value="session_id">session_id</option>
+            <option value="pair_id">pair_id</option>
+            <option value="confirmed">confirmed</option>
+            <option value="time">time</option>
+            <option value="access_link">access_link</option>
+        </select>
+    <input type="submit" name="OS" class="btn btn-primary" value="Display Selected Columns">
+    </form>
+    <?php renderTable($OSData, $selectedOSColumns); ?>
+
+    <h3>InPersonSession Table</h3>
+    <form method="POST" action="view-data.php">
+        <label for="IPS">Choose columns:</label>
+        <select name="IPSColumns" id="IPS" multiple class="form-select mb-3">
+            <option value="session_id">session_id</option>
+            <option value="pair_id">pair_id</option>
+            <option value="confirmed">confirmed</option>
+            <option value="time">time</option>
+            <option value="country">country</option>
+            <option value="city">city</option>
+            <option value="address">address</option>
+        </select>
+    <input type="submit" name="IPS" class="btn btn-primary" value="Display Selected Columns">
+    </form>
+    <?php renderTable($IPSData, $selectedIPSColumns); ?>
+
 </div>
 </body>
 </html>
