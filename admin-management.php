@@ -17,6 +17,7 @@ include('handlers/reset-tables.php');
 include('handlers/create-tuples.php');
 include('handlers/print-tuples.php');
 include('handlers/queries.php');
+include('includes/alerts.php');
 connectToDB();
 
 
@@ -141,21 +142,33 @@ $reviewTemplateArray = getReviewTemplate();
 
     function handleUpdateRequest()
     {
-        global $db_conn;
+        global $db_conn, $success;
+        $success = true;
         $rating = $_POST['rating'];
         $comment_templdate = $_POST['comment_template'];
         executePlainSQL(udpateReviewTemplateQuery($rating, $comment_templdate));
         oci_commit($db_conn);
+        if ($success) {
+			renderAutoDismissAlert('templateUpdateAlert', 'success', 'Template updated successfully!', 2000, 1000);
+		} else {
+			renderAutoDismissAlert('templateUpdateAlert', 'danger', 'Failed to update Template!', 2000, 1000);
+		}
         echo "<script>window.location.href = window.location.href;</script>";
         exit();
     }
 
     function handleDeleteRequest()
     {
-        global $db_conn;
+        global $db_conn, $success;
+        $success = true;
         $rating = $_POST['rating'];
         executePlainSQL(deleteReviewTemplateByRatingQuery($rating));
         oci_commit($db_conn);
+        if ($success) {
+			renderAutoDismissAlert('templateDeleteAlert', 'success', 'Template deleted successfully!');
+		} else {
+			renderAutoDismissAlert('templateDeleteAlert', 'danger', 'Failed to delete Template!');
+		}
         echo "<script>window.location.href = window.location.href;</script>";
         exit();
     }
