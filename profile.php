@@ -6,7 +6,6 @@ error_reporting(E_ALL);
 // parameters
 session_start();
 $logged_in_user_id = $_SESSION['logged_in_user_id'] ?? '';
-echo "'$logged_in_user_id'";
 
 $db_conn = NULL;	// login credentials are used in connectToDB()
 $success = true;	// keep track of errors so page redirects only if there are no errors
@@ -40,8 +39,6 @@ function getProfileByUser($user_id)
 
 list($userProfiles, $selectedModes) = getProfileByUser($logged_in_user_id);
 $userProfile = $userProfiles[0] ?? [];
-print_r($selectedModes);
-print_r($userProfile);
 $languages = ['English', 'French', 'Spanish', 'Chinese', 'Japanese'];
 ?>
 

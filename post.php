@@ -19,6 +19,19 @@ include('handlers/queries.php');
 include('includes/alerts.php');
 connectToDB();
 
+function getPostByUserID($user_id)
+{
+    global $db_conn, $success;
+    $success = true;
+    $result = executePlainSQL(getPostByUserIDQuery($user_id));
+    $resultArray = [];
+    while ($row = oci_fetch_array($result, OCI_ASSOC)) {
+        $row['AVAILABILITY'] = is_object($row['AVAILABILITY']) ? $row['AVAILABILITY']->load() : $row['AVAILABILITY'];
+        $row['CONTENT'] = is_object($row['CONTENT']) ? $row['CONTENT']->load() : $row['CONTENT'];
+        $resultArray[] = $row;
+    }
+    return $resultArray;
+}
 
 $languages = ['English', 'French', 'Spanish', 'Chinese', 'Japanese'];
 ?>
@@ -34,9 +47,10 @@ $languages = ['English', 'French', 'Spanish', 'Chinese', 'Japanese'];
 <body>
     <?php include 'includes/header.php'; ?>
     <?php
+    $myPosts = [];
     if (empty($logged_in_user_id)) 
         renderFailRedirectAlert('Please login to make a post!', 'login.php', 3);
-    
+        $myPosts = getPostByUserID($logged_in_user_id);
     ?>
     <div class="container my-4">
         <!-- Nav pills -->
@@ -54,97 +68,121 @@ $languages = ['English', 'French', 'Spanish', 'Chinese', 'Japanese'];
         </ul>
 
         <!-- Tab content -->
-        <form id="postForm" action="" method="POST" class="needs-validation" novalidate>
-            <div class="row g-3">
+        <div class="tab-content" id="reviewTabsContent">
+            <!-- New Post -->
+            <div class="tab-pane fade show active" id="write" role="tabpanel" aria-labelledby="write-tab">
+                <form id="postForm" action="" method="POST" class="needs-validation" novalidate>
+                    <div class="row g-3">
 
-                <!-- Teaching Language -->
-                <div class="col-md-6">
-                <label for="teachingLanguage" class="form-label">
-                    Teaching Language
-                    <small class="text-muted d-block">The language you can help others with.</small>
-                </label>
-                <select onchange="restrictPracticeLanguage(this)" class="form-select" id="teachingLanguage" name="teaching_language" required>
-                    <option value="" selected disabled>Choose one</option>
-                    <?php foreach ($languages as $lang): ?>
-					  <option value="<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($lang) ?></option>
-					<?php endforeach; ?>
-                </select>
-                <div class="invalid-feedback">Please select a teaching language.</div>
-                </div>
+                        <!-- Teaching Language -->
+                        <div class="col-md-6">
+                        <label for="teachingLanguage" class="form-label">
+                            Teaching Language
+                            <small class="text-muted d-block">The language you can help others with.</small>
+                        </label>
+                        <select onchange="restrictPracticeLanguage(this)" class="form-select" id="teachingLanguage" name="teaching_language" required>
+                            <option value="" selected disabled>Choose one</option>
+                            <?php foreach ($languages as $lang): ?>
+                            <option value="<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($lang) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <div class="invalid-feedback">Please select a teaching language.</div>
+                        </div>
 
-                <!-- Learning Language -->
-                <div class="col-md-6">
-                <label for="learningLanguage" class="form-label">
-                    Learning Language
-                    <small class="text-muted d-block">The language you want to learn.</small>
-                </label>
-                <select class="form-select" id="learningLanguage" name="learning_language" required>
-                    <option value="" selected disabled>Choose one</option>
-                    <?php foreach ($languages as $lang): ?>
-					  <option id="<?= htmlspecialchars($lang) ?>" value="<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($lang) ?></option>
-					<?php endforeach; ?>
-                </select>
-                <div class="invalid-feedback">Please select a learning language.</div>
-                </div>
+                        <!-- Learning Language -->
+                        <div class="col-md-6">
+                        <label for="learningLanguage" class="form-label">
+                            Learning Language
+                            <small class="text-muted d-block">The language you want to learn.</small>
+                        </label>
+                        <select class="form-select" id="learningLanguage" name="learning_language" required>
+                            <option value="" selected disabled>Choose one</option>
+                            <?php foreach ($languages as $lang): ?>
+                            <option id="<?= htmlspecialchars($lang) ?>" value="<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($lang) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <div class="invalid-feedback">Please select a learning language.</div>
+                        </div>
 
-                <script>
-                    var previousSelectedLanguage = "";
+                        <script>
+                            var previousSelectedLanguage = "";
 
-                    // append dropdown option with language to element with id 'location' if it is not an empty string
-                    function restorePreviousLanguage(language, location) {
-                        if (language) {
-                            option = document.createElement("option");
-                            option.setAttribute("id", language);
-                            option.setAttribute("value", language);
-                            option.innerHTML = language;
+                            // append dropdown option with language to element with id 'location' if it is not an empty string
+                            function restorePreviousLanguage(language, location) {
+                                if (language) {
+                                    option = document.createElement("option");
+                                    option.setAttribute("id", language);
+                                    option.setAttribute("value", language);
+                                    option.innerHTML = language;
 
-                            parentElem = document.getElementById(location);
-                            parentElem.appendChild(option);
-                        }
-                    }
+                                    parentElem = document.getElementById(location);
+                                    parentElem.appendChild(option);
+                                }
+                            }
 
-                    // if user selects a language in native language dropdown box, 
-                    // remove that language from the practice language box if it exists
-                    // restore previous selected language
-                    function restrictPracticeLanguage(element) {
-                        restorePreviousLanguage(previousSelectedLanguage, "learningLanguage");
+                            // if user selects a language in native language dropdown box, 
+                            // remove that language from the practice language box if it exists
+                            // restore previous selected language
+                            function restrictPracticeLanguage(element) {
+                                restorePreviousLanguage(previousSelectedLanguage, "learningLanguage");
 
-                        selectedLanguage = element.value;
-                        toRemove = document.getElementById(selectedLanguage);
-                        if (toRemove) {
-                            toRemove.remove();
-                            previousSelectedLanguage = selectedLanguage;
-                        }
-                    }
-                </script>
+                                selectedLanguage = element.value;
+                                toRemove = document.getElementById(selectedLanguage);
+                                if (toRemove) {
+                                    toRemove.remove();
+                                    previousSelectedLanguage = selectedLanguage;
+                                }
+                            }
+                        </script>
 
-                <!-- Availability -->
-                <div class="col-12">
-                <label for="availability" class="form-label">
-                    Availability
-                    <small class="text-muted d-block">E.g., Weekdays after 6pm, weekends anytime</small>
-                </label>
-                <textarea class="form-control" id="availability" name="availability" rows="2" required></textarea>
-                <div class="invalid-feedback">Please describe your availability.</div>
-                </div>
+                        <!-- Availability -->
+                        <div class="col-12">
+                        <label for="availability" class="form-label">
+                            Availability
+                            <small class="text-muted d-block">E.g., Weekdays after 6pm, weekends anytime</small>
+                        </label>
+                        <textarea class="form-control" id="availability" name="availability" rows="2" required></textarea>
+                        <div class="invalid-feedback">Please describe your availability.</div>
+                        </div>
 
-                <!-- Post Content -->
-                <div class="col-12">
-                    <label for="content" class="form-label">
-                        Post Content
-                        <small class="text-muted d-block">Introduce yourself, your goals, etc.</small>
-                    </label>
-                    <textarea class="form-control" id="content" name="content" rows="4" required></textarea>
-                <div class="invalid-feedback">Post content is required.</div>
-                </div>
+                        <!-- Post Content -->
+                        <div class="col-12">
+                            <label for="content" class="form-label">
+                                Post Content
+                                <small class="text-muted d-block">Introduce yourself, your goals, etc.</small>
+                            </label>
+                            <textarea class="form-control" id="content" name="content" rows="4" required></textarea>
+                        <div class="invalid-feedback">Post content is required.</div>
+                        </div>
 
-                <!-- Submit Button -->
-                <div class="col-12 text-end mt-3">
-                    <button type="submit" class="btn btn-primary" name="submit_post">Post</button>
-                    <input type="hidden" id="submitRequest" name="submitRequest" value="1">
-                </div>
+                        <!-- Submit Button -->
+                        <div class="col-12 text-end mt-3">
+                            <button type="submit" class="btn btn-primary" name="submit_post">Post</button>
+                            <input type="hidden" id="submitRequest" name="submitRequest" value="1">
+                        </div>
+                    </div>
+                </form>
             </div>
-        </form>
+            <div class="tab-pane fade" id="written" role="tabpanel" aria-labelledby="written-tab">
+                <?php if (empty($myPosts)): ?>
+                    <p class="mt-3">You haven't written any posts yet.</p>
+                <?php else: ?>
+                    <?php foreach ($myPosts as $post): ?>
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    Teaching: <?= htmlspecialchars($post['TEACHING_LANGUAGE']) ?> →
+                                    Learning: <?= htmlspecialchars($post['LEARNING_LANGUAGE']) ?>
+                                </h5>
+                                <p class="card-text"><strong>Availability:</strong> <?= nl2br(htmlspecialchars($post['AVAILABILITY'])) ?></p>
+                                <p class="card-text"><?= nl2br(htmlspecialchars($post['CONTENT'])) ?></p>
+                                <p class="card-text"><small class="text-muted">Posted on <?= htmlspecialchars($post['CREATED_AT']) ?></small></p>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </div>
+        </div>
         <hr />
         <form method="POST" action="">
             <!-- "action" specifies the file or page that will receive the form data for processing. As with this example, it can be this same file. -->

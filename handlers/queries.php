@@ -555,6 +555,10 @@ function insertPost($user_id, $availability, $learningLang, $teachingLang, $cont
 	oci_commit($db_conn);
 }
 
+function getPostByUserIDQuery($user_id)
+{
+    return "SELECT * FROM Post WHERE user_id = '" . $user_id . "'";
+}
 
 
 // ==============================
