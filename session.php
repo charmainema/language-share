@@ -16,6 +16,7 @@ include('handlers/reset-tables.php');
 include('handlers/create-tuples.php');
 include('handlers/print-tuples.php');
 include('handlers/queries.php');
+include('includes/alerts.php');
 connectToDB();
 
 function getSessionDataByFunction($user_id, $queryFuncName) {
@@ -522,7 +523,7 @@ https://www.w3schools.com/bootstrap5/index.php
 		});
 
 		document.getElementById('inviteForm').addEventListener('submit', e => {
-			alert('Session invite sent!');
+			// alert('Session invite sent!');
 			const modal = bootstrap.Modal.getInstance(inviteModal);
 			modal.hide();
 		});
@@ -594,6 +595,9 @@ https://www.w3schools.com/bootstrap5/index.php
 
 	function handleSessionCreation()
 	{
+        global $success;
+        $success = true;
+        echo "handleSessionCreation";
 		$pair_id = $_POST['pair_id'] ?? null;
 		$availability = $_POST['availability'];
 		$session_type = $_POST['session-type'];
@@ -604,21 +608,27 @@ https://www.w3schools.com/bootstrap5/index.php
 			$oracleFormattedDatetime = str_replace('T', ' ', $session_datetime) . ':00';
 
 		if ($session_type === 'in-person') {
+            echo "person";
 			$address = $_POST['address'] ?? 'null';
             $partner_id = htmlspecialchars(getPairData($pair_id)[0]['USER2_ID']);
             $location_data = getPartnerLocationData($partner_id)[0];
             $country = htmlspecialchars($location_data['COUNTRY']);
             $city = htmlspecialchars($location_data['CITY']);
 			insertInPersonSession($pair_id, $oracleFormattedDatetime, $address, $country, $city);
+            if (!$success) renderAutoDismissAlert('inPersonSessionInsertFailAlert', 'danger', 'Failed to insert in-person session!');
 		} elseif ($session_type === 'online') {
+            echo "online";
 			$session_link = $_POST['session-link'] ?? 'null';
 			insertOnlineSession($pair_id, $oracleFormattedDatetime, $session_link);
+            if (!$success) renderAutoDismissAlert('onlineSessionFailAlert', 'danger', 'Failed to insert online session!');
 		} elseif ($session_type === 'text') {
-			insetTextSession($pair_id, $oracleFormattedDatetime, ' ');
+            echo "text";
+			insertTextSession($pair_id, $oracleFormattedDatetime, ' ');
+            if (!$success) renderAutoDismissAlert('textSessionFailAlert', 'danger', 'Failed to insert text session!');
 		} else {
-			echo "Invalid session type.\n";
+			renderAutoDismissAlert('sessionInvalidAlert', 'danger', 'Invalid session type.');
 		}
-		echo "Session invite created successfully.";
+		renderAutoDismissAlert('sessionSuccessAlert', 'success', 'Session invite sent successfully.');
 	}
 
 

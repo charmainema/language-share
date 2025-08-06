@@ -491,7 +491,7 @@ function insertOnlineSession($pair_id, $time, $access_link)
     oci_commit($db_conn);
 }
 
-function insetTextSession($pair_id, $time, $record)
+function insertTextSession($pair_id, $time, $record)
 {
 	global $db_conn;
 	$result = executePlainSQL("SELECT TextSession_seq.NEXTVAL FROM dual");
