@@ -135,7 +135,17 @@ function insertRequestData()
         ['R007', 'U004', '5', "Alice, interested in language exchange.", 'Evenings', 'Pending', '2025-07-15'],
         ['R008', 'U004', '1', "Bob, your Spanish looks great.", 'Evenings', 'Accepted', '2025-07-16'],
         ['R009', 'U005', '2', "Charlie, can we meet on the weekend?", 'Weekends', 'Declined', '2025-07-17'],
-        ['R010', 'U005', '3', "Diana, I'd love to practice Mandarin with you.", 'Mornings', 'Accepted', '2025-07-18'],
+        ['R010', 'U005', '3', "Peter, let's meet this Tuesday or Wednesday.", 'Mornings', 'Accepted', '2025-07-18'],
+        ['R010', 'U006', '6', "Ryan, I'd love to practice Japanese with you.", 'Weekends', 'Accepted', '2025-07-18'],
+        ['R010', 'U006', '6', "Naomi, your post caught my attention, want to partner up?", 'Weekends', 'Declined', '2025-07-19'],
+        ['R010', 'U007', '7', "Zoe, would love to learn Korean from you.", 'Mornings', 'Accepted', '2025-07-20'],
+        ['R010', 'U007', '7', "Ethan, interested in exchange with you.", 'Mornings', 'Accepted', '2025-07-21'],
+        ['R010', 'U008', '8', "Mia, I'd love to practice French with you.", 'Evenings', 'Accepted', '2025-07-21'],
+        ['R010', 'U008', '8', "Diana, I can help you with Spanish.", 'Evenings', 'Declined', '2025-07-22'],
+        ['R010', 'U009', '9', "Bob, which days work best for you?", 'Flexible', 'Pending', '2025-07-23'],
+        ['R010', 'U026', '10', "James, let's practice together.", 'Afternoons', 'Accepted', '2025-07-24'],
+        ['R010', 'U026', '11', "Jack, it would be great to practice with you.", 'Afternoons', 'Accepted', '2025-07-24'],
+        ['R010', 'U030', '12', "Janet, are you also free on mornings?", 'Mornings', 'Pending', '2025-07-25']
     ];
     foreach ($requests as $r) {
         $escapedContent = str_replace("'", "''", $r[3]); 
