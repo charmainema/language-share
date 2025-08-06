@@ -53,15 +53,14 @@ https://www.w3schools.com/bootstrap5/index.php
 		<?php
 		$partners = getSessionDataByFunction($logged_in_user_id, "getPartnerByUserIDAndTeachingQuery");
 		foreach ($partners as $partner):
-			$partner_id 		= htmlspecialchars($partner['USER_ID']);
-			$pair_id			= htmlspecialchars($partner['PAIR_ID']);
-			$partner_name 		= htmlspecialchars($partner['NAME']);
-			$partner_country 	= htmlspecialchars($partner['COUNTRY']);
-			$partner_city 		= htmlspecialchars($partner['CITY']);
-			$partner_teach_lang = htmlspecialchars($partner['TEACHING_LANGUAGE']);
-			$partner_learn_lang = htmlspecialchars($partner['LEARNING_LANGUAGE']);
-			$partner_time_zone	= htmlspecialchars($partner['TIME_ZONE']);
-
+			$partner_id 		= htmlspecialchars($partner['USER_ID'] ?? '');
+			$pair_id			= htmlspecialchars($partner['PAIR_ID'] ?? '');
+			$partner_name 		= htmlspecialchars($partner['NAME'] ?? '');
+			$partner_country 	= htmlspecialchars($partner['COUNTRY'] ?? '');
+			$partner_city 		= htmlspecialchars($partner['CITY'] ?? '');
+			$partner_teach_lang = htmlspecialchars($partner['TEACHING_LANGUAGE'] ?? '');
+			$partner_learn_lang = htmlspecialchars($partner['LEARNING_LANGUAGE'] ?? '');
+			$partner_time_zone	= htmlspecialchars($partner['TIME_ZONE'] ?? '');
             echo "";
 		?>
 
@@ -107,12 +106,12 @@ https://www.w3schools.com/bootstrap5/index.php
                 $confirmed              = htmlspecialchars($session['CONFIRMED']); 
                 if ($confirmed == '0')
                 {  
-                    $partner_name 		= htmlspecialchars($session['NAME']);
-                    $country    		= htmlspecialchars($session['COUNTRY']);
-                    $city          		= htmlspecialchars($session['CITY']);
-                    $address          	= htmlspecialchars($session['ADDRESS']);
-                    $time 	            = htmlspecialchars($session['TIME']);
-                    $time_zone          = htmlspecialchars($session['TIME_ZONE']);
+                    $partner_name 		= htmlspecialchars($session['NAME'] ?? '');
+                    $country    		= htmlspecialchars($session['COUNTRY'] ?? '');
+                    $city          		= htmlspecialchars($session['CITY'] ?? '');
+                    $address          	= htmlspecialchars($session['ADDRESS'] ?? '');
+                    $time 	            = htmlspecialchars($session['TIME'] ?? '');
+                    $time_zone          = htmlspecialchars($session['TIME_ZONE'] ?? '');
                     echo '
                     <div class="col-md-4">
                         <div class="card mb-3">
@@ -138,10 +137,10 @@ https://www.w3schools.com/bootstrap5/index.php
                 $confirmed              = htmlspecialchars($session['CONFIRMED']); 
                 if ($confirmed == '0')
                 { 
-                    $partner_name 		= htmlspecialchars($session['NAME']);
-                    $session_link       = htmlspecialchars($session['ACCESS_LINK']);
-                    $time 	            = htmlspecialchars($session['TIME']);
-                    $time_zone          = htmlspecialchars($session['TIME_ZONE']);
+                    $partner_name 		= htmlspecialchars($session['NAME'] ?? '');
+                    $session_link       = htmlspecialchars($session['ACCESS_LINK'] ?? '');
+                    $time 	            = htmlspecialchars($session['TIME'] ?? '');
+                    $time_zone          = htmlspecialchars($session['TIME_ZONE'] ?? '');
                     echo '
                     <div class="col-md-4">
                         <div class="card mb-3">
@@ -167,9 +166,9 @@ https://www.w3schools.com/bootstrap5/index.php
                 $confirmed              = htmlspecialchars($session['CONFIRMED']); 
                 if ($confirmed == '0')
                 {
-                    $partner_name 		= htmlspecialchars($session['NAME']);
-                    $time 	            = htmlspecialchars($session['TIME']);
-                    $time_zone          = htmlspecialchars($session['TIME_ZONE']);
+                    $partner_name 		= htmlspecialchars($session['NAME'] ?? '');
+                    $time 	            = htmlspecialchars($session['TIME'] ?? '');
+                    $time_zone          = htmlspecialchars($session['TIME_ZONE'] ?? '');
                     echo '
                     <div class="col-md-4">
                         <div class="card mb-3">
@@ -196,12 +195,12 @@ https://www.w3schools.com/bootstrap5/index.php
                 $confirmed              = htmlspecialchars($session['CONFIRMED']); 
                 if ($confirmed == '0')
                 {  
-                    $partner_name 		= htmlspecialchars($session['NAME']);
-                    $country    		= htmlspecialchars($session['COUNTRY']);
-                    $city          		= htmlspecialchars($session['CITY']);
-                    $address          	= htmlspecialchars($session['ADDRESS']);
-                    $time 	            = htmlspecialchars($session['TIME']);
-                    $time_zone          = htmlspecialchars($session['TIME_ZONE']);
+                    $partner_name 		= htmlspecialchars($session['NAME'] ?? '');
+                    $country    		= htmlspecialchars($session['COUNTRY'] ?? '');
+                    $city          		= htmlspecialchars($session['CITY'] ?? '');
+                    $address          	= htmlspecialchars($session['ADDRESS'] ?? '');
+                    $time 	            = htmlspecialchars($session['TIME'] ?? '');
+                    $time_zone          = htmlspecialchars($session['TIME_ZONE'] ?? '');
                     echo '
                     <div class="col-md-4">
                         <div class="card mb-3">
@@ -231,10 +230,10 @@ https://www.w3schools.com/bootstrap5/index.php
                 $confirmed              = htmlspecialchars($session['CONFIRMED']); 
                 if ($confirmed == '0')
                 { 
-                    $partner_name 		= htmlspecialchars($session['NAME']);
-                    $session_link       = htmlspecialchars($session['ACCESS_LINK']);
-                    $time 	            = htmlspecialchars($session['TIME']);
-                    $time_zone          = htmlspecialchars($session['TIME_ZONE']);
+                    $partner_name 		= htmlspecialchars($session['NAME'] ?? '');
+                    $session_link       = htmlspecialchars($session['ACCESS_LINK'] ?? '');
+                    $time 	            = htmlspecialchars($session['TIME'] ?? '');
+                    $time_zone          = htmlspecialchars($session['TIME_ZONE'] ?? '');
                     echo '
                     <div class="col-md-4">
                         <div class="card mb-3">
@@ -264,9 +263,9 @@ https://www.w3schools.com/bootstrap5/index.php
                 $confirmed              = htmlspecialchars($session['CONFIRMED']); 
                 if ($confirmed == '0')
                 {
-                    $partner_name 		= htmlspecialchars($session['NAME']);
-                    $time 	            = htmlspecialchars($session['TIME']);
-                    $time_zone          = htmlspecialchars($session['TIME_ZONE']);
+                    $partner_name 		= htmlspecialchars($session['NAME'] ?? '');
+                    $time 	            = htmlspecialchars($session['TIME'] ?? '');
+                    $time_zone          = htmlspecialchars($session['TIME_ZONE'] ?? '');
                     echo '
                     <div class="col-md-4">
                         <div class="card mb-3">
@@ -298,11 +297,11 @@ https://www.w3schools.com/bootstrap5/index.php
                 $confirmed              = htmlspecialchars($session['CONFIRMED']); 
                 if ($confirmed == '1')
                 {  
-                    $partner_name 		= htmlspecialchars($session['NAME']);
-                    $country    		= htmlspecialchars($session['COUNTRY']);
-                    $city          		= htmlspecialchars($session['CITY']);
-                    $address          	= htmlspecialchars($session['ADDRESS']);
-                    $time 	            = htmlspecialchars($session['TIME']);
+                    $partner_name 		= htmlspecialchars($session['NAME'] ?? '');
+                    $country    		= htmlspecialchars($session['COUNTRY'] ?? '');
+                    $city          		= htmlspecialchars($session['CITY'] ?? '');
+                    $address          	= htmlspecialchars($session['ADDRESS'] ?? '');
+                    $time 	            = htmlspecialchars($session['TIME'] ?? '');
                     echo '
                     <div class="col-md-4">
                         <div class="card mb-3">
@@ -331,10 +330,10 @@ https://www.w3schools.com/bootstrap5/index.php
                 $confirmed              = htmlspecialchars($session['CONFIRMED']); 
                 if ($confirmed == '1')
                 { 
-                    $partner_name 		= htmlspecialchars($session['NAME']);
-                    $session_link       = htmlspecialchars($session['ACCESS_LINK']);
-                    $time 	            = htmlspecialchars($session['TIME']);
-                    $time_zone          = htmlspecialchars($session['TIME_ZONE']);
+                    $partner_name 		= htmlspecialchars($session['NAME'] ?? '');
+                    $session_link       = htmlspecialchars($session['ACCESS_LINK'] ?? '');
+                    $time 	            = htmlspecialchars($session['TIME'] ?? '');
+                    $time_zone          = htmlspecialchars($session['TIME_ZONE'] ?? '');
                     echo '
                     <div class="col-md-4">
                         <div class="card mb-3">
@@ -364,9 +363,9 @@ https://www.w3schools.com/bootstrap5/index.php
                 $confirmed              = htmlspecialchars($session['CONFIRMED']); 
                 if ($confirmed == '1')
                 {
-                    $partner_name 		= htmlspecialchars($session['NAME']);
-                    $time 	            = htmlspecialchars($session['TIME']);
-                    $time_zone          = htmlspecialchars($session['TIME_ZONE']);
+                    $partner_name 		= htmlspecialchars($session['NAME'] ?? '');
+                    $time 	            = htmlspecialchars($session['TIME'] ?? '');
+                    $time_zone          = htmlspecialchars($session['TIME_ZONE'] ?? '');
                     //$record             = htmlspecialchars($session['RECORD']);
                     echo '
                     <div class="col-md-4">

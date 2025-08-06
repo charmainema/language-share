@@ -307,6 +307,19 @@ function getPartnerByUserIDAndTeachingQuery($user_id)
             LEFT JOIN UserTimeZone UTZ ON UTZ.country = U.country AND UTZ.city = U.city";
 }
 
+function getPartnerByUserIDQuery($user_id)
+{
+    return "SELECT U.*, EP.pair_id, P.teaching_language, P.learning_language, UTZ.time_zone
+            FROM ExchangePair EP
+            JOIN Post P ON EP.pair_id = P.pair_id 
+            JOIN Users U ON 
+                (EP.user1_id = '$user_id' AND U.user_id = EP.user2_id)
+                OR 
+                (EP.user2_id = '$user_id' AND U.user_id = EP.user1_id)
+            LEFT JOIN UserTimeZone UTZ ON UTZ.country = U.country AND UTZ.city = U.city";
+}
+
+
 function getSentInPersonSessionByUserIDQuery($user_id)
 {
     return "SELECT IPS.*, U2.name, UTZ.time_zone
