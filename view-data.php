@@ -42,7 +42,7 @@ function getDataByColumns($columns, $table)
 {
     global $db_conn;
     if (empty($columns)) return [];
-    $query = "SELECT DISTINCT" . implode(", ", $columns) . " FROM " . $table;
+    $query = "SELECT DISTINCT " . implode(", ", $columns) . " FROM " . $table;
     $result = executePlainSQL($query);
     $data = [];
     while (($row = OCI_Fetch_Array($result, OCI_ASSOC + OCI_RETURN_NULLS)) !== false) {
