@@ -511,7 +511,23 @@ function insertPost($user_id, $availability, $learningLang, $teachingLang, $cont
 
 
 // ==============================
-// admin-dashboard.php queries
+// profile.php queries
+// ==============================
+
+function updateProfile($user_id, $user_name, $country, $city, $age, $gender, $bio) {
+    global $db_conn;
+
+    $SQL = "UPDATE Users
+            SET name = '$user_name', country = '$country', city = '$city', age = '$age', gender = '$gender', bio = '$bio'
+            WHERE user_id = '$user_id'";
+    
+    executePlainSQL($SQL);
+    oci_commit($db_conn);
+}
+
+
+// ==============================
+// admin.php queries
 // ==============================
 
 // Nested Aggregation with Group By
@@ -615,14 +631,10 @@ function getRevieweeLessThanRatingQuery($rating)
 }
 
 
-// ==============================
-// admin-management.php queries
-// ==============================
 
-function getReviewTemplateQuery()
-{
-    return "SELECT * FROM ReviewTemplate ORDER BY rating ASC";
-}
+
+
+
 
 function udpateReviewTemplateQuery($rating, $comment_template)
 {

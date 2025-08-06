@@ -133,9 +133,9 @@ function resetExchangePairTable() {
 	$table = "ExchangePair";
 	resetTable($table);
 	executePlainSQL("CREATE TABLE $table (
-					pair_id	varchar (20) PRIMARY KEY,
-					user1_id varchar (10),
-					user2_id varchar (10),
+					pair_id	varchar(20) PRIMARY KEY,
+					user1_id varchar(10),
+					user2_id varchar(10),
 					CHECK (user1_id <> user2_id)
 					)");
 	echo "<br>$table Table created successfully.<br>";

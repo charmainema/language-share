@@ -122,8 +122,6 @@ function insertExchangePairData()
         ['U003U004', 'U003', 'U004'],
         ['U003U005', 'U003', 'U005'],
         ['U004U005', 'U004', 'U005'],
-        ['U003U004', 'U003', 'U004'],
-        ['U003U005', 'U003', 'U005'],
     ];
     foreach ($exchangePairs as $pair) {
         $sql = "INSERT INTO ExchangePair (pair_id, user1_id, user2_id) VALUES (
@@ -141,8 +139,6 @@ function insertUserPairData()
     $userPairs = [
         ['U001', 'U001U002'],
         ['U002', 'U001U002'],
-        ['U001', 'U001U002'],
-        ['U002', 'U001U003'],
         ['U001', 'U001U003'],
         ['U003', 'U001U003'],
         ['U001', 'U001U004'],
@@ -258,40 +254,38 @@ function insertReviewTemplateData() {
     echo "Inserted ReviewTemplate records successfully.<br>";
 }
 
-
 function insertTextSessionData() {
 	global $db_conn;
-	executePlainSQL("INSERT INTO TextSession VALUES (TextSession_seq.NEXTVAL, 'EP001', '1', TIMESTAMP '2025-07-20 10:00:00 +00:00', 'Hola, soy Carlos')");
-	executePlainSQL("INSERT INTO TextSession VALUES (TextSession_seq.NEXTVAL, 'EP002', '0', TIMESTAMP '2025-07-21 15:30:00 +08:00', 'Bonjour, je m''appelle Marie')");
-	executePlainSQL("INSERT INTO TextSession VALUES (TextSession_seq.NEXTVAL, 'EP003', '1', TIMESTAMP '2025-07-22 09:45:00 -07:00', 'こんにちは')");
-	executePlainSQL("INSERT INTO TextSession VALUES (TextSession_seq.NEXTVAL, 'EP004', '0', TIMESTAMP '2025-07-23 20:15:00 +01:00', '안녕하세요')");
-	executePlainSQL("INSERT INTO TextSession VALUES (TextSession_seq.NEXTVAL, 'EP005', '1', TIMESTAMP '2025-07-24 18:00:00 +09:00', 'Hallo, ich heiße Anna')");
+	executePlainSQL("INSERT INTO TextSession VALUES (TextSession_seq.NEXTVAL, 'U001U002', '1', TIMESTAMP '2025-07-20 10:00:00 +00:00', 'Hola, soy Carlos')");
+	executePlainSQL("INSERT INTO TextSession VALUES (TextSession_seq.NEXTVAL, 'U001U003', '0', TIMESTAMP '2025-07-21 15:30:00 +08:00', 'Bonjour, je m''appelle Marie')");
+	executePlainSQL("INSERT INTO TextSession VALUES (TextSession_seq.NEXTVAL, 'U003U004', '1', TIMESTAMP '2025-07-22 09:45:00 -07:00', 'こんにちは')");
+	executePlainSQL("INSERT INTO TextSession VALUES (TextSession_seq.NEXTVAL, 'U004U005', '0', TIMESTAMP '2025-07-23 20:15:00 +01:00', '안녕하세요')");
+	executePlainSQL("INSERT INTO TextSession VALUES (TextSession_seq.NEXTVAL, 'U001U004', '1', TIMESTAMP '2025-07-24 18:00:00 +09:00', 'Hallo, ich heiße Anna')");
 	oci_commit($db_conn);
 }
 
 function insertOnlineSessionData()
 {
 	global $db_conn;
-	executePlainSQL("INSERT INTO OnlineSession VALUES (OnlineSession_seq.NEXTVAL, 'PAIR_A', '1', SYSTIMESTAMP, 'https://link1.com')");
-	executePlainSQL("INSERT INTO OnlineSession VALUES (OnlineSession_seq.NEXTVAL, 'PAIR_B', '0', SYSTIMESTAMP, 'https://link2.com')");
-	executePlainSQL("INSERT INTO OnlineSession VALUES (OnlineSession_seq.NEXTVAL, 'PAIR_C', '1', SYSTIMESTAMP, 'https://link3.com')");
-	executePlainSQL("INSERT INTO OnlineSession VALUES (OnlineSession_seq.NEXTVAL, 'PAIR_D', '0', SYSTIMESTAMP, 'https://link4.com')");
-	executePlainSQL("INSERT INTO OnlineSession VALUES (OnlineSession_seq.NEXTVAL, 'PAIR_E', '1', SYSTIMESTAMP, 'https://link5.com')");
+	executePlainSQL("INSERT INTO OnlineSession VALUES (OnlineSession_seq.NEXTVAL, 'U001U002', '1', SYSTIMESTAMP, 'https://link1.com')");
+	executePlainSQL("INSERT INTO OnlineSession VALUES (OnlineSession_seq.NEXTVAL, 'U001U003', '0', SYSTIMESTAMP, 'https://link2.com')");
+	executePlainSQL("INSERT INTO OnlineSession VALUES (OnlineSession_seq.NEXTVAL, 'U003U004', '1', SYSTIMESTAMP, 'https://link3.com')");
+	executePlainSQL("INSERT INTO OnlineSession VALUES (OnlineSession_seq.NEXTVAL, 'U004U005', '0', SYSTIMESTAMP, 'https://link4.com')");
+	executePlainSQL("INSERT INTO OnlineSession VALUES (OnlineSession_seq.NEXTVAL, 'U001U004', '1', SYSTIMESTAMP, 'https://link5.com')");
 	oci_commit($db_conn);
 }
 
 function insertInPersonSessionData()
 {
     global $db_conn;
-    executePlainSQL("INSERT INTO InPersonSession VALUES (InPersonSession_seq.NEXTVAL, 'U001U005', '0', TIMESTAMP '2025-07-20 10:00:00 +00:00', 'Canada', 'Vancouver', '123 West St.')");
-    executePlainSQL("INSERT INTO InPersonSession VALUES (InPersonSession_seq.NEXTVAL, 'EP001', '1', TIMESTAMP '2025-07-20 10:00:00 +00:00', 'Canada', 'Vancouver', '123 West St.')");
-    executePlainSQL("INSERT INTO InPersonSession VALUES (InPersonSession_seq.NEXTVAL, 'EP002', '0', TIMESTAMP '2025-07-21 14:30:00 -07:00', 'USA', 'Seattle', '456 East Ave.')");
-    executePlainSQL("INSERT INTO InPersonSession VALUES (InPersonSession_seq.NEXTVAL, 'EP003', '1', TIMESTAMP '2025-07-22 09:15:00 +08:00', 'China', 'Beijing', '789 Central Rd.')");
-    executePlainSQL("INSERT INTO InPersonSession VALUES (InPersonSession_seq.NEXTVAL, 'EP004', '0', TIMESTAMP '2025-07-23 19:45:00 +01:00', 'UK', 'London', '101 North St.')");
-    executePlainSQL("INSERT INTO InPersonSession VALUES (InPersonSession_seq.NEXTVAL, 'EP005', '1', TIMESTAMP '2025-07-24 18:00:00 +09:00', 'Japan', 'Tokyo', '202 South Blvd.')");
+    executePlainSQL("INSERT INTO InPersonSession VALUES (InPersonSession_seq.NEXTVAL, 'U001U002', '0', TIMESTAMP '2025-07-20 10:00:00 +00:00', 'Canada', 'Vancouver', '123 West St.')");
+    executePlainSQL("INSERT INTO InPersonSession VALUES (InPersonSession_seq.NEXTVAL, 'U001U003', '1', TIMESTAMP '2025-07-20 10:00:00 +00:00', 'Canada', 'Vancouver', '123 West St.')");
+    executePlainSQL("INSERT INTO InPersonSession VALUES (InPersonSession_seq.NEXTVAL, 'U003U004', '0', TIMESTAMP '2025-07-21 14:30:00 -07:00', 'USA', 'Seattle', '456 East Ave.')");
+    executePlainSQL("INSERT INTO InPersonSession VALUES (InPersonSession_seq.NEXTVAL, 'U004U005', '1', TIMESTAMP '2025-07-22 09:15:00 +08:00', 'China', 'Beijing', '789 Central Rd.')");
+    executePlainSQL("INSERT INTO InPersonSession VALUES (InPersonSession_seq.NEXTVAL, 'U001U004', '0', TIMESTAMP '2025-07-23 19:45:00 +01:00', 'UK', 'London', '101 North St.')");
+    executePlainSQL("INSERT INTO InPersonSession VALUES (InPersonSession_seq.NEXTVAL, 'U003U005', '1', TIMESTAMP '2025-07-24 18:00:00 +09:00', 'Japan', 'Tokyo', '202 South Blvd.')");
     oci_commit($db_conn);
 }
-
 
 
 ?>

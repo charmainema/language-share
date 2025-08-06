@@ -61,6 +61,8 @@ https://www.w3schools.com/bootstrap5/index.php
 			$partner_teach_lang = htmlspecialchars($partner['TEACHING_LANGUAGE']);
 			$partner_learn_lang = htmlspecialchars($partner['LEARNING_LANGUAGE']);
 			$partner_time_zone	= htmlspecialchars($partner['TIME_ZONE']);
+
+            echo "";
 		?>
 
 		<div class="col-md-4">
