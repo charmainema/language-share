@@ -626,10 +626,10 @@ function getRevieweeLessThanRatingQuery($rating)
             ORDER BY reviewee_id, reviewed_at DESC";
 }
 
-
+// Division
 function getUserPreferredAllPracticeModeQuery()
 {
-    return "SELECT u.user_id, u.name
+    return "SELECT COUNT(*) AS user_count
             FROM Users u
             WHERE NOT EXISTS (
                 SELECT pm.mode_name
@@ -639,6 +639,20 @@ function getUserPreferredAllPracticeModeQuery()
                 FROM PreferredPracticeMode ppm
                 WHERE ppm.user_id = u.user_id
             )";
+}
+
+// Division
+function countUsersWithExactModesQuery($countModes, $modes)
+{
+    return "SELECT COUNT(*) AS user_count
+            FROM (
+                SELECT user_id
+                FROM PreferredPracticeMode
+                GROUP BY user_id
+                HAVING 
+                    COUNT(DISTINCT mode_name) = $countModes
+                    AND COUNT(DISTINCT CASE WHEN mode_name IN ($modes) THEN mode_name END) = $countModes
+            ) subquery";
 }
 
 

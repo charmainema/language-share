@@ -186,19 +186,67 @@ function renderLowReviewRatingUsersTable($users)
     <?php
 }
 
-function getUserPreferredAllPracticeMode()
+function countUsersByExactPracticeModes($countModes, $modes)
 {
     global $db_conn;
-    $result = executePlainSQL(getUserPreferredAllPracticeModeQuery());
+    $placeholders = "'" . implode("','", $modes) . "'";
+
+    $result = $countModes == 3 ? $result = executePlainSQL(getUserPreferredAllPracticeModeQuery()) : 
+                                    $result = executePlainSQL(countUsersWithExactModesQuery($countModes, $placeholders));
     $resultArray = [];
-    while ($row = oci_fetch_array($result)) {
+    while ($row = oci_fetch_array($result, OCI_ASSOC))
         $resultArray[] = $row;
-    }
-    print_r($resultArray);
+    return $resultArray[0]['USER_COUNT'] ?? 0;
 }
 
-$resultArray = getUserPreferredAllPracticeMode();
-print_r($resultArray);
+function countUsersBySelectedPracticeModes($text, $online, $inperson)
+{
+    global $db_conn;
+    $modes = [];
+    if ($text) $modes[] = 'Text';
+    if ($online) $modes[] = 'Online';
+    if ($inperson) $modes[] = 'In-Person';
+    if (count($modes) === 0) return 0;
+    return countUsersByExactPracticeModes(count($modes), $modes);
+}
+
+function renderPracticeModeUserCountTable()
+{
+    ?>
+    <table border="1" cellpadding="8" cellspacing="0">
+        <thead>
+            <tr>
+            <th>Text</th>
+            <th>Online</th>
+            <th>In-Person</th>
+            <th>Number of Users</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php 
+            $modes = [
+            ['V','V','V'],
+            ['X','V','V'],
+            ['V','X','V'],
+            ['V','V','X'],
+            ['V','X','X'],
+            ['X','V','X'],
+            ['X','X','V'],
+            ];
+            foreach ($modes as $mode) {
+            $count = countUsersBySelectedPracticeModes(
+                $mode[0] === 'V', 
+                $mode[1] === 'V', 
+                $mode[2] === 'V'
+            );
+            echo "<tr><td>{$mode[0]}</td><td>{$mode[1]}</td><td>{$mode[2]}</td><td>{$count}</td></tr>";
+            }
+            ?>
+        </tbody>
+    </table>
+    <?php
+}
+
 
 ?>
 <html>
@@ -229,6 +277,11 @@ print_r($resultArray);
                     Low Rating Users
                 </button>
             </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="prefer-mode-tab" data-bs-toggle="pill" data-bs-target="#mode-preference" type="button" role="tab" aria-controls="mode-preference" aria-selected="false">
+                    View Practice Mode Preference
+                </button>
+            </li>
         </ul>
 
         <div class="tab-content" id="reviewTabsContent">
@@ -245,6 +298,10 @@ print_r($resultArray);
             <div class="tab-pane fade" id="low-rating" role="tabpanel" aria-labelledby="low-rating-tab">
                 <?php renderLowReviewRatingUsersTable($lowReviewRatingUsers); ?>
             </div>
+
+            <div class="tab-pane fade" id="mode-preference" role="tabpanel" aria-labelledby="mode-preference-tab">
+                <?php renderPracticeModeUserCountTable(); ?>
+            </div>
         </div>
 
     </div>
@@ -260,4 +317,40 @@ print_r($resultArray);
     </form>
 
 </body>
+<?php
+    function handleResetRequest()
+	{
+        resetPreferredPracticeModeTable();
+        insertPreferredPracticeModeData();
+	}
+
+	function handleDisplayRequest()
+	{
+        printPreferredPracticeMode();
+	}
+
+    function handlePOSTRequest()
+	{
+		if (connectToDB()) {
+			if (array_key_exists('resetTablesRequest', $_POST))
+				handleResetRequest();
+			disconnectFromDB();
+		}
+	}
+
+    function handleGETRequest()
+	{
+		if (connectToDB()) {
+			if (array_key_exists('displayTuples', $_GET))
+				handleDisplayRequest();
+			disconnectFromDB();
+		}
+	}
+
+    if (isset($_POST['reset']) || isset($_POST['update']) || isset($_POST['delete']))
+            handlePOSTRequest();
+    else if (isset($_GET['displayTuplesRequest']))
+            handleGETRequest();
+
+?>
 </html>
