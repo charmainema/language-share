@@ -39,20 +39,155 @@ connectToDB();
 
     <h3>User Table</h3>
     <form method="POST" action="view-data.php">
-    <label for="user">Choose columns:</label>
-    <select name="userColumns" id="user" multiple>
-        <option value="user_id">user_id</option>
-        <option value="name">name</option>
-        <option value="email">email</option>
-        <option value="country">country</option>
-        <option value="city">city</option>
-        <option value="age">age</option>
-        <option value="gender">gender</option>
-        <option value="bio">bio</option>
-    </select>
+        <label for="user">Choose columns:</label>
+        <select name="userColumns" id="user" multiple>
+            <option value="user_id">user_id</option>
+            <option value="name">name</option>
+            <option value="email">email</option>
+            <option value="country">country</option>
+            <option value="city">city</option>
+            <option value="age">age</option>
+            <option value="gender">gender</option>
+            <option value="bio">bio</option>
+        </select>
+        <br>
     <input type="submit" name="user"></p>
     </form>
-    <br>
+
+    <h3>UserTimeZone Table</h3>
+    <form method="POST" action="view-data.php">
+        <label for="UTZ">Choose columns:</label>
+        <select name="UTZColumns" id="UTZ" multiple>
+            <option value="country">country</option>
+            <option value="city">city</option>
+            <option value="time_zone">time_zone</option>
+        </select>
+        <br>
+    <input type="submit" name="UTZ"></p>
+    </form>
+
+    <h3>PracticeMode Table</h3>
+    <form method="POST" action="view-data.php">
+        <label for="PM">Choose columns:</label>
+        <select name="PMColumns" id="PM" multiple>
+            <option value="mode_name">mode_name</option>
+            <option value="mode_description">mode_description</option>
+        </select>
+        <br>
+    <input type="submit" name="PM"></p>
+    </form>
+
+    <h3>Post Table</h3>
+    <form method="POST" action="view-data.php">
+        <label for="post">Choose columns:</label>
+        <select name="postColumns" id="post" multiple>
+            <option value="post_id">post_id</option>
+            <option value="pair_id">pair_id</option>
+            <option value="availability">availability</option>
+            <option value="learning_language">learning_language</option>
+            <option value="teaching_language">teaching_language</option>
+            <option value="content">content</option>
+            <option value="created_at">created_at</option>
+            <option value="accepted_at">accepted_at</option>
+            <option value="status">status</option>
+        </select>
+        <br>
+    <input type="submit" name="post"></p>
+    </form>
+
+    <h3>Request Table</h3>
+    <form method="POST" action="view-data.php">
+        <label for="request">Choose columns:</label>
+        <select name="requestColumns" id="request" multiple>
+            <option value="request_id">request_id</option>
+            <option value="user_id">user_id</option>
+            <option value="post_id">post_id</option>
+            <option value="content">content</option>
+            <option value="availability">availability</option>
+            <option value="status">status</option>
+            <option value="requested_at">requested_at</option>
+        </select>
+        <br>
+    <input type="submit" name="request"></p>
+    </form>
+
+    <h3>ExchangePair Table</h3>
+    <form method="POST" action="view-data.php">
+        <label for="EP">Choose columns:</label>
+        <select name="EPColumns" id="EP" multiple>
+            <option value="pair_id">pair_id</option>
+            <option value="user1_id">user1_id</option>
+            <option value="user2_id">user2_id</option>
+        </select>
+        <br>
+    <input type="submit" name="EP"></p>
+    </form>
+
+    <h3>UserPair Table</h3>
+    <form method="POST" action="view-data.php">
+        <label for="UP">Choose columns:</label>
+        <select name="UPColumns" id="UP" multiple>
+            <option value="user_id">user_id</option>
+            <option value="pair_id">pair_id</option>
+        </select>
+        <br>
+    <input type="submit" name="UP"></p>
+    </form>
+
+    <h3>Review Table</h3>
+    <form method="POST" action="view-data.php">
+        <label for="review">Choose columns:</label>
+        <select name="reviewColumns" id="review" multiple>
+            <option value="user_id">user_id</option>
+            <option value="pair_id">pair_id</option>
+        </select>
+        <br>
+    <input type="submit" name="review"></p>
+    </form>
+
+    <h3>TextSession Table</h3>
+    <form method="POST" action="view-data.php">
+        <label for="TS">Choose columns:</label>
+        <select name="TSColumns" id="TS" multiple>
+            <option value="session_id">session_id</option>
+            <option value="pair_id">pair_id</option>
+            <option value="confirmed">confirmed</option>
+            <option value="time">time</option>
+            <option value="record">record</option>
+        </select>
+        <br>
+    <input type="submit" name="TS"></p>
+    </form>
+
+    <h3>OnlineSession Table</h3>
+    <form method="POST" action="view-data.php">
+        <label for="OS">Choose columns:</label>
+        <select name="OSColumns" id="OS" multiple>
+            <option value="session_id">session_id</option>
+            <option value="pair_id">pair_id</option>
+            <option value="confirmed">confirmed</option>
+            <option value="time">time</option>
+            <option value="access_link">access_link</option>
+        </select>
+        <br>
+    <input type="submit" name="OS"></p>
+    </form>
+
+    <h3>InPersonSession Table</h3>
+    <form method="POST" action="view-data.php">
+        <label for="IPS">Choose columns:</label>
+        <select name="IPSColumns" id="IPS" multiple>
+            <option value="session_id">session_id</option>
+            <option value="pair_id">pair_id</option>
+            <option value="confirmed">confirmed</option>
+            <option value="time">time</option>
+            <option value="country">country</option>
+            <option value="city">city</option>
+            <option value="address">address</option>
+        </select>
+        <br>
+    <input type="submit" name="IPS"></p>
+    </form>
 
     <?php
 
@@ -80,16 +215,16 @@ connectToDB();
 	function handleDisplayRequest()
 	{
         displayColumns("Users", $_POST['userColumns']);
-        // displayColumns("UserTimeZone", $_POST['UTZ[]']);
-        // displayColumns("PracticeMode", $_POST['PM[]']);
-        // displayColumns("Post", $_POST['post[]']);
-        // displayColumns("Request", $_POST['request[]']);
-        // displayColumns("ExchangePair", $_POST['EP[]']);
-        // displayColumns("UserPair", $_POST['UP[]']);
-        // displayColumns("Review", $_POST['review[]']);
-        // displayColumns("TextSession", $_POST['TS[]']);
-        // displayColumns("OnlineSession", $_POST['OS[]']);
-        // displayColumns("InPersonSession", $_POST['IPS[]']);
+        displayColumns("UserTimeZone", $_POST['UTZColumns']);
+        displayColumns("PracticeMode", $_POST['PMColumns']);
+        displayColumns("Post", $_POST['postColumns']);
+        displayColumns("Request", $_POST['requestColumns']);
+        displayColumns("ExchangePair", $_POST['EPColumns']);
+        displayColumns("UserPair", $_POST['UPColumns']);
+        displayColumns("Review", $_POST['reviewColumns']);
+        displayColumns("TextSession", $_POST['TSColumns']);
+        displayColumns("OnlineSession", $_POST['OSColumns']);
+        displayColumns("InPersonSession", $_POST['IPSColumns']);
 	}
 
     // HANDLE ALL POST ROUTES
@@ -98,6 +233,7 @@ connectToDB();
 		if (connectToDB()) {
 			if (array_key_exists('userColumns', $_POST))
 				// handleDisplayRequest();
+                // IDK
 			disconnectFromDB();
 		}
 	}
@@ -112,7 +248,12 @@ connectToDB();
 		}
 	}
 
-   if (isset($_POST['user']))
+   if (isset($_POST['user']) || isset($_POST['UTZ']) ||
+       isset($_POST['PM']) || isset($_POST['post']) ||
+       isset($_POST['request']) || isset($_POST['EP']) ||
+       isset($_POST['UP']) || isset($_POST['review']) ||
+       isset($_POST['TS']) || isset($_POST['OS']) ||
+       isset($_POST['IPS']))
 		handlePOSTRequest();
 	else if (isset($_GET['displayTuplesRequest']))
 		handleGETRequest();
