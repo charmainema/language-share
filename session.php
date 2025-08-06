@@ -18,7 +18,7 @@ include('handlers/print-tuples.php');
 include('handlers/queries.php');
 connectToDB();
 
-function getRequestDataByFunction($user_id, $queryFuncName) {
+function getSessionDataByFunction($user_id, $queryFuncName) {
 	global $db_conn;
 	$statement = executePlainSQL($queryFuncName($user_id));
 	$resultArray = [];
@@ -51,7 +51,7 @@ https://www.w3schools.com/bootstrap5/index.php
 	<h2>Your Partners</h2>
 	<div class="row">
 		<?php
-		$partners = getRequestDataByFunction($logged_in_user_id, "getPartnerByUserIDQuery");
+		$partners = getSessionDataByFunction($logged_in_user_id, "getPartnerByUserIDAndTeachingQuery");
 		foreach ($partners as $partner):
 			$partner_id 		= htmlspecialchars($partner['USER_ID']);
 			$pair_id			= htmlspecialchars($partner['PAIR_ID']);
@@ -91,6 +91,10 @@ https://www.w3schools.com/bootstrap5/index.php
 			</div>
 		</div>
 		<?php endforeach; ?>
+
+        <?php 
+            // sort partners by teaching language
+        ?>
 	</div>
 
     <!-- sent invites -->
@@ -98,7 +102,7 @@ https://www.w3schools.com/bootstrap5/index.php
     <div class="row"> 
         <!-- load sent in-person invites -->
         <?php
-            $sessions = getRequestDataByFunction($logged_in_user_id, "getSentInPersonSessionByUserIDQuery");
+            $sessions = getSessionDataByFunction($logged_in_user_id, "getSentInPersonSessionByUserIDQuery");
             foreach ($sessions as $session) {
                 $confirmed              = htmlspecialchars($session['CONFIRMED']); 
                 if ($confirmed == '0')
@@ -129,7 +133,7 @@ https://www.w3schools.com/bootstrap5/index.php
         
         <!-- load sent online invites -->
         <?php
-            $sessions = getRequestDataByFunction($logged_in_user_id, "getSentOnlineSessionByUserIDQuery");
+            $sessions = getSessionDataByFunction($logged_in_user_id, "getSentOnlineSessionByUserIDQuery");
             foreach ($sessions as $session) {
                 $confirmed              = htmlspecialchars($session['CONFIRMED']); 
                 if ($confirmed == '0')
@@ -158,7 +162,7 @@ https://www.w3schools.com/bootstrap5/index.php
 
         <!-- load sent text invites -->
         <?php
-            $sessions = getRequestDataByFunction($logged_in_user_id, "getSentTextSessionByUserIDQuery");
+            $sessions = getSessionDataByFunction($logged_in_user_id, "getSentTextSessionByUserIDQuery");
             foreach ($sessions as $session) {
                 $confirmed              = htmlspecialchars($session['CONFIRMED']); 
                 if ($confirmed == '0')
@@ -187,7 +191,7 @@ https://www.w3schools.com/bootstrap5/index.php
     <div class="row">
         <!-- load in-person invites -->
         <?php
-            $sessions = getRequestDataByFunction($logged_in_user_id, "getInPersonSessionByUserIDQuery");
+            $sessions = getSessionDataByFunction($logged_in_user_id, "getInPersonSessionByUserIDQuery");
             foreach ($sessions as $session) {
                 $confirmed              = htmlspecialchars($session['CONFIRMED']); 
                 if ($confirmed == '0')
@@ -222,7 +226,7 @@ https://www.w3schools.com/bootstrap5/index.php
 
         <!-- load online invites -->
         <?php
-            $sessions = getRequestDataByFunction($logged_in_user_id, "getOnlineSessionByUserIDQuery");
+            $sessions = getSessionDataByFunction($logged_in_user_id, "getOnlineSessionByUserIDQuery");
             foreach ($sessions as $session) {
                 $confirmed              = htmlspecialchars($session['CONFIRMED']); 
                 if ($confirmed == '0')
@@ -255,7 +259,7 @@ https://www.w3schools.com/bootstrap5/index.php
 
         <!-- load text invites -->
         <?php
-            $sessions = getRequestDataByFunction($logged_in_user_id, "getTextSessionByUserIDQuery");
+            $sessions = getSessionDataByFunction($logged_in_user_id, "getTextSessionByUserIDQuery");
             foreach ($sessions as $session) {
                 $confirmed              = htmlspecialchars($session['CONFIRMED']); 
                 if ($confirmed == '0')
@@ -289,7 +293,7 @@ https://www.w3schools.com/bootstrap5/index.php
     <div class="row">
         <!-- load in-person sessions -->
         <?php
-            $sessions = getRequestDataByFunction($logged_in_user_id, "getAllInPersonSessionByUserIDQuery");
+            $sessions = getSessionDataByFunction($logged_in_user_id, "getAllInPersonSessionByUserIDQuery");
             foreach ($sessions as $session) {
                 $confirmed              = htmlspecialchars($session['CONFIRMED']); 
                 if ($confirmed == '1')
@@ -322,7 +326,7 @@ https://www.w3schools.com/bootstrap5/index.php
     <div class="row">
         <!-- load online sessions -->
         <?php
-            $sessions = getRequestDataByFunction($logged_in_user_id, "getAllOnlineSessionByUserIDQuery");
+            $sessions = getSessionDataByFunction($logged_in_user_id, "getAllOnlineSessionByUserIDQuery");
             foreach ($sessions as $session) {
                 $confirmed              = htmlspecialchars($session['CONFIRMED']); 
                 if ($confirmed == '1')
@@ -355,7 +359,7 @@ https://www.w3schools.com/bootstrap5/index.php
     <div class="row">
         <!-- load text invites -->
         <?php
-            $sessions = getRequestDataByFunction($logged_in_user_id, "getAllTextSessionByUserIDQuery");
+            $sessions = getSessionDataByFunction($logged_in_user_id, "getAllTextSessionByUserIDQuery");
             foreach ($sessions as $session) {
                 $confirmed              = htmlspecialchars($session['CONFIRMED']); 
                 if ($confirmed == '1')
@@ -569,6 +573,26 @@ https://www.w3schools.com/bootstrap5/index.php
 		printInPersonSession();
 	}
 
+    function getPairData($pair_id) {
+        global $db_conn;
+        $statement = executePlainSQL(getPartnerByPairID($pair_id));
+        $resultArray = [];
+        while ($row = oci_fetch_assoc($statement)) {
+            $resultArray[] = $row;
+        }
+	    return $resultArray;
+    }
+
+    function getPartnerLocationData($partner_id) {
+        global $db_conn;
+        $statement = executePlainSQL(getCountryCityByUserID($partner_id));
+        $resultArray = [];
+        while ($row = oci_fetch_assoc($statement)) {
+            $resultArray[] = $row;
+        }
+	    return $resultArray;
+    }
+
 	function handleSessionCreation()
 	{
 		$pair_id = $_POST['pair_id'] ?? null;
@@ -582,7 +606,11 @@ https://www.w3schools.com/bootstrap5/index.php
 
 		if ($session_type === 'in-person') {
 			$address = $_POST['address'] ?? 'null';
-			insertInPersonSession($pair_id, $oracleFormattedDatetime, $address);
+            $partner_id = htmlspecialchars(getPairData($pair_id)[0]['USER2_ID']);
+            $location_data = getPartnerLocationData($partner_id)[0];
+            $country = htmlspecialchars($location_data['COUNTRY']);
+            $city = htmlspecialchars($location_data['CITY']);
+			insertInPersonSession($pair_id, $oracleFormattedDatetime, $address, $country, $city);
 		} elseif ($session_type === 'online') {
 			$session_link = $_POST['session-link'] ?? 'null';
 			insertOnlineSession($pair_id, $oracleFormattedDatetime, $session_link);
