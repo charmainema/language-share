@@ -43,7 +43,7 @@ $isAdmin = $isLoggedIn && ($_SESSION['logged_in_user_id'] === 'admin');
             </svg>
           </a> 
           <ul class="dropdown-menu text-small shadow" data-popper-placement="bottom-end"> 
-            <li><a class="dropdown-item" href="#">Profile</a></li> 
+            <li><a class="dropdown-item" href="profile.php">Profile</a></li> 
             <li><a class="dropdown-item" href="#">Settings</a></li> 
             <li><hr class="dropdown-divider"></li> 
             <li><a class="dropdown-item" href="logout.php">Sign out</a></li> 

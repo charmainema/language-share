@@ -18,7 +18,10 @@ include('handlers/create-tuples.php');
 include('handlers/print-tuples.php');
 include('handlers/queries.php');
 connectToDB();
+
+$languages = ['English', 'French', 'Spanish', 'Chinese', 'Japanese'];
 ?>
+
 
 
 <!--
@@ -39,6 +42,7 @@ https://www.w3schools.com/bootstrap5/index.php
 
     <form method="POST" class="container mt-4">
 		<!-- Language Section -->
+        <h2>Edit Profile</h2>
 		<fieldset class="mb-4 p-4 border rounded shadow-sm">
 			<legend class="w-auto px-2 fw-bold">Languages</legend>
 
@@ -46,7 +50,9 @@ https://www.w3schools.com/bootstrap5/index.php
 				<label for="nativeLanguage" class="form-label">Native Language</label>
 				<select class="form-select" name="nativeLanguage" id="nativeLanguage" required>
 					<option selected disabled value="">Choose...</option>
-					<option>English</option>
+					<?php foreach ($languages as $lang): ?>
+					  <option value="<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($lang) ?></option>
+					<?php endforeach; ?>
 				</select>
 			</div>
 
@@ -54,7 +60,9 @@ https://www.w3schools.com/bootstrap5/index.php
 				<label for="languagePractice" class="form-label">Language to Practice</label>
 				<select class="form-select" name="languagePractice" id="languagePractice" required>
 					<option selected disabled value="">Choose...</option>
-					<option>English</option>
+					<?php foreach ($languages as $lang): ?>
+					  <option value="<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($lang) ?></option>
+					<?php endforeach; ?>
 				</select>
 			</div>
 		</fieldset>
@@ -203,57 +211,11 @@ https://www.w3schools.com/bootstrap5/index.php
         }
     }
 
-	function handleProfileSubmission()
-	{
-		$userTuple = array(
-			":bind1" => $_POST['user_id'],
-			":bind2" => $_POST['user_name'],
-			":bind3" => $_POST['email'],
-			":bind4" => $_POST['country'],
-			":bind5" => $_POST['city'],
-			":bind6" => $_POST['age'],
-			":bind7" => $_POST['gender'],
-			":bind8" => $_POST['bio']
-		);
-		$userTuples = array($userTuple);
-
-		$modeTuples = array();
-		$selectedMode = $_POST['exchange'] ?? [];
-		foreach ($selectedMode as $mode) {
-			$modeTuples[] = array(
-				":bind1" => $_POST['user_id'],
-				":bind2" => $mode
-			);
-		}
-
-		try{
-			insertUser($userTuples);
-			insertPreferredPracticeMode($modeTuples);
-			echo '<div class="alert alert-success d-flex align-items-center fixed-top w-100 justify-content-center" role="alert">';
-			echo '<div class="spinner-border text-success me-2" role="status" aria-hidden="true"></div>';
-			echo '<div>Registration successful! You will be redirected to the homepage in 5 seconds.</div>';
-			echo '</div>';
-			#echo "<script> setTimeout(function() {window.location.href = 'index.php';}, 5000);  // Redirect after 3 seconds</script>";
-		} catch (Exception $e) {
-			echo "<p>Error: " . htmlspecialchars($e->getMessage()) . "</p>";
-		}
-
-		$apiKey = 'AIzaSyB9AObSPHZl7rOmils7B2hHISZvRnvLPLg';
-		$latlon = getLatLonGoogle($_POST['city'], $_POST['country'], $apiKey);
-		if ($latlon !== null) {
-			$lat = $latlon['lat'];
-			$lon = $latlon['lon'];
-			$timestamp = time();
-			$timezone = getTimezoneGoogle($lat, $lon, $timestamp, $apiKey);
-			if ($timezone !== null) {
-				insertUserTimezone($_POST['city'], $timezone);
-			} else {
-				echo "not able to get timezone";
-			}
-		} else {
-			echo "not able to get latitude and longitude";
-		}
-	}
+    function handleProfileSubmission() {
+        $user_id = $_SESSION['pending_user_id'] ?? '';
+        $id = htmlspecialchars($user_id);
+        updateProfile($id, $_POST['user_name'], $_POST['country'], $_POST['city'], $_POST['age'], $_POST['gender'], $_POST['bio']);
+    }
 
 	// HANDLE ALL POST ROUTES
 	// A better coding practice is to have one method that reroutes your requests accordingly. It will make it easier to add/remove functionality.
