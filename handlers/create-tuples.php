@@ -334,8 +334,29 @@ function insertReviewData()
         ["U001U004", "U004", "2025-07-25", 1, "Low energy throughout."],
         ["U001U004", "U004", "2025-07-26", 1, "Responses were slow."],
         ["U001U004", "U004", "2025-07-27", 1, "Seemed unprepared."],
-    ];
-
+        ["U001U006", "U001", "2025-07-28", 5, "Awesome teacher."],
+        ["U001U006", "U006", "2025-07-28", 5, "Great at teaching."],
+        ["U001U007", "U001", "2025-07-29", 3, "Clear most of the time."],
+        ["U001U007", "U007", "2025-07-30", 3, "Good at explaining grammar."],
+        ["U001U008", "U001", "2025-07-30", 4, "Good conversationalist."],
+        ["U001U008", "U008", "2025-07-31", 5, "Taught at a good pace."],
+        ["U002U026", "U002", "2025-07-31", 1, "Seemed unprepared."],
+        ["U002U026", "U026", "2025-07-31", 1, "A bit hard to follow."],
+        ["U001U008", "U008", "2025-08-01", 2, "A bit unprepared."],
+        ["U001U009", "U001", "2025-08-02", 3, "Always shows up on time."],
+        ["U001U009", "U009", "2025-08-03", 4, "Provided clear notes."],
+        ["U002U026", "U002", "2025-08-03", 5, "Very fluent."],
+        ["U002U030", "U002", "2025-08-04", 1, "Didn't show up on time."],
+        ["U002U030", "U030", "2025-08-04", 4, "Friendly and well-spoken."],
+        ["U008U009", "U008", "2025-08-04", 4, "Talked very clearly."],
+        ["U008U009", "U009", "2025-08-05", 5, "Really encouraging teacher."],
+        ["U008U026", "U008", "2025-08-06", 5, "Answered my questions easily."],
+        ["U008U026", "U026", "2025-08-07", 3, "Solid partner."],
+        ["U009U030", "U009", "2025-08-08", 4, "Excellent notes."],
+        ["U009U030", "U030", "2025-08-09", 3, "Could be a bit more patient."],
+        ["U026U030", "U026", "2025-08-10", 2, "Could be a bit more organized."],
+        ["U026U030", "U030", "2025-08-11", 4, "Learned lots from them."],;
+    ]
     foreach ($reviews as $r) {
         $escapedComment = str_replace("'", "''", $r[4]);
         $sql = "INSERT INTO Review (pair_id, reviewee_id, reviewed_at, rating, review_comment) VALUES (
