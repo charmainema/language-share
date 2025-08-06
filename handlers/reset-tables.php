@@ -176,7 +176,7 @@ function resetReviewTemplateTable() {
 	resetTable($table);
 	executePlainSQL("CREATE TABLE $table (
 					rating int PRIMARY KEY CHECK(rating >= 0 AND rating <= 5),
-					star_label char (45) NULL,
+					star_label VARCHAR2(50 CHAR) NULL,
 					comment_template varchar (50)
 					)");
 	echo "<br>$table Table created successfully.<br>";

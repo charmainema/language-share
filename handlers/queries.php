@@ -511,7 +511,7 @@ function insertPost($user_id, $availability, $learningLang, $teachingLang, $cont
 
 
 // ==============================
-// admin.php queries
+// admin-dashboard.php queries
 // ==============================
 
 // Nested Aggregation with Group By
@@ -615,9 +615,13 @@ function getRevieweeLessThanRatingQuery($rating)
 }
 
 
+// ==============================
+// admin-management.php queries
+// ==============================
 
-
-
-
+function getReviewTemplateQuery()
+{
+    return "SELECT * FROM ReviewTemplate ORDER BY rating ASC";
+}
 
 ?>
