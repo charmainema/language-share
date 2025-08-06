@@ -45,7 +45,7 @@ function getDataByColumns($columns, $table)
     $query = "SELECT " . implode(", ", $columns) . " FROM " . $table;
     $result = executePlainSQL($query);
     $data = [];
-    while (($row = OCI_Fetch_Array($result, OCI_ASSOC)) !== false) {
+    while (($row = OCI_Fetch_Array($result, OCI_ASSOC + OCI_RETURN_NULLS)) !== false) {
         $row = is_object($row) ? $row->load() : $row;
         $data[] = $row;
     }
@@ -84,37 +84,74 @@ function renderTable($rows, $columns)
     <?php
 }
 
-// Handle POST request
-// TODO: if statement
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['user']) && isset($_POST['UTZ'])
-&& isset($_POST['PM']) && isset($_POST['post'])
-&& isset($_POST['request']) && isset($_POST['EP']) && isset($_POST['UP'])
-&& isset($_POST['review']) && isset($_POST['TS']) && isset($_POST['OS']) && isset($_POST['IPS'])) {
+
+
+function handlePOSTRequest()
+{
+    global $selectedUserColumns, $userData;
+    global $selectedUTZColumns, $UTZData;
+    global $selectedPMColumns, $PMData;
+    global $selectedPostColumns, $postData;
+    global $selectedRequestColumns, $requestData;
+    global $selectedEPColumns, $EPData;
+    global $selectedUPColumns, $UPData;
+    global $selectedReviewColumns, $reviewData;
+    global $selectedTSColumns, $TSData;
+    global $selectedOSColumns, $OSData;
+    global $selectedIPSColumns, $IPSData;
+
+    if (isset($_POST['user'])) {
+        $selectedUserColumns = $_POST['userColumns'] ?? [];
+        $userData = getDataByColumns($selectedUserColumns, "Users");
+    }
+    else if (isset($_POST['UTZ'])) {
+        $selectedUTZColumns = $_POST['UTZColumns'] ?? [];
+        $UTZData = getDataByColumns($selectedUTZColumns, "UserTimeZone");
+    }
+    else if (isset($_POST['PM'])) {
+        $selectedPMColumns = $_POST['PMColumns'] ?? [];
+        $PMData = getDataByColumns($selectedPMColumns, "PracticeMode");
+    }
+    else if (isset($_POST['post'])) {
+        $selectedPostColumns = $_POST['postColumns'] ?? [];
+        $postData = getDataByColumns($selectedPostColumns, "Post");
+    }
+    else if (isset($_POST['request'])) {
+        $selectedRequestColumns = $_POST['requestColumns'] ?? [];
+        $requestData = getDataByColumns($selectedRequestColumns, "Request");
+    }
+    else if (isset($_POST['EP'])) {
+        $selectedEPColumns = $_POST['EPColumns'] ?? [];
+        $EPData = getDataByColumns($selectedEPColumns, "ExchangePair");
+    }
+    else if (isset($_POST['UP'])) {
+        $selectedUPColumns = $_POST['UPColumns'] ?? [];
+        $UPData = getDataByColumns($selectedUPColumns, "UserPair");
+    }
+    else if (isset($_POST['review'])) {
+        $selectedReviewColumns = $_POST['reviewColumns'] ?? [];
+        $reviewData = getDataByColumns($selectedReviewColumns, "Review");
+    }
+    else if (isset($_POST['TS'])) {
+        $selectedTSColumns = $_POST['TSColumns'] ?? [];
+        $TSData = getDataByColumns($selectedTSColumns, "TextSession");
+    }
+    else if (isset($_POST['OS'])) {
+        $selectedOSColumns = $_POST['OSColumns'] ?? [];
+        $OSData = getDataByColumns($selectedOSColumns, "OnlineSession");
+    }
+    else if (isset($_POST['IPS'])) {
+        $selectedIPSColumns = $_POST['IPSColumns'] ?? [];
+        $IPSData = getDataByColumns($selectedIPSColumns, "InPersonSession");
+    }
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     connectToDB();
-    $selectedUserColumns = $_POST['userColumns'] ?? [];
-    $userData = getDataByColumns($selectedUserColumns, "Users");
-    $selectedUTZColumns = $_POST['UTZColumns'] ?? [];
-    $UTZData = getDataByColumns($selectedUTZColumns, "UserTimeZone");
-    $selectedPMColumns = $_POST['PMColumns'] ?? [];
-    $PMData = getDataByColumns($selectedPMColumns, "PracticeMode");
-    $selectedPostColumns = $_POST['postColumns'] ?? [];
-    $postData = getDataByColumns($selectedPostColumns, "Post");
-    $selectedRequestColumns = $_POST['requestColumns'] ?? [];
-    $requestData = getDataByColumns($selectedRequestColumns, "Request");
-    $selectedEPColumns = $_POST['EPColumns'] ?? [];
-    $EPData = getDataByColumns($selectedEPColumns, "ExchangePair");
-    $selectedUPColumns = $_POST['UPColumns'] ?? [];
-    $UPData = getDataByColumns($selectedUPColumns, "UserPair");
-    $selectedReviewColumns = $_POST['reviewColumns'] ?? [];
-    $reviewData = getDataByColumns($selectedReviewColumns, "Review");
-    $selectedTSColumns = $_POST['TSColumns'] ?? [];
-    $TSData = getDataByColumns($selectedTSColumns, "TextSession");
-    $selectedOSColumns = $_POST['OSColumns'] ?? [];
-    $OSData = getDataByColumns($selectedOSColumns, "OnlineSession");
-    $selectedIPSColumns = $_POST['IPSColumns'] ?? [];
-    $IPSData = getDataByColumns($selectedIPSColumns, "InPersonSession");
+    handlePOSTRequest();
     disconnectFromDB();
 }
+
 ?>
 
 <html>
@@ -143,12 +180,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['user']) && isset($_PO
         </select>
         <input type="submit" name="user" class="btn btn-primary" value="Display Selected Columns">
     </form>
-    <?php renderTable($userData, $selectedUserColumns); ?>
+    <?php 
+    renderTable($userData, $selectedUserColumns); ?>
 
     <h3>UserTimeZone Table</h3>
     <form method="POST" action="view-data.php">
         <label for="UTZ">Choose columns:</label>
-        <select name="UTZColumns" id="UTZ" multiple class="form-select mb-3">
+        <select name="UTZColumns[]" id="UTZ" multiple class="form-select mb-3">
             <option value="country">country</option>
             <option value="city">city</option>
             <option value="time_zone">time_zone</option>
@@ -160,7 +198,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['user']) && isset($_PO
     <h3>PracticeMode Table</h3>
     <form method="POST" action="view-data.php">
         <label for="PM">Choose columns:</label>
-        <select name="PMColumns" id="PM" multiple class="form-select mb-3">
+        <select name="PMColumns[]" id="PM" multiple class="form-select mb-3">
             <option value="mode_name">mode_name</option>
             <option value="mode_description">mode_description</option>
         </select>
@@ -171,7 +209,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['user']) && isset($_PO
     <h3>Post Table</h3>
     <form method="POST" action="view-data.php">
         <label for="post">Choose columns:</label>
-        <select name="postColumns" id="post" multiple class="form-select mb-3">
+        <select name="postColumns[]" id="post" multiple class="form-select mb-3">
             <option value="post_id">post_id</option>
             <option value="pair_id">pair_id</option>
             <option value="availability">availability</option>
@@ -189,7 +227,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['user']) && isset($_PO
     <h3>Request Table</h3>
     <form method="POST" action="view-data.php">
         <label for="request">Choose columns:</label>
-        <select name="requestColumns" id="request" multiple class="form-select mb-3">
+        <select name="requestColumns[]" id="request" multiple class="form-select mb-3">
             <option value="request_id">request_id</option>
             <option value="user_id">user_id</option>
             <option value="post_id">post_id</option>
@@ -205,7 +243,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['user']) && isset($_PO
     <h3>ExchangePair Table</h3>
     <form method="POST" action="view-data.php">
         <label for="EP">Choose columns:</label>
-        <select name="EPColumns" id="EP" multiple class="form-select mb-3">
+        <select name="EPColumns[]" id="EP" multiple class="form-select mb-3">
             <option value="pair_id">pair_id</option>
             <option value="user1_id">user1_id</option>
             <option value="user2_id">user2_id</option>
@@ -217,7 +255,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['user']) && isset($_PO
     <h3>UserPair Table</h3>
     <form method="POST" action="view-data.php">
         <label for="UP">Choose columns:</label>
-        <select name="UPColumns" id="UP" multiple class="form-select mb-3">
+        <select name="UPColumns[]" id="UP" multiple class="form-select mb-3">
             <option value="user_id">user_id</option>
             <option value="pair_id">pair_id</option>
         </select>
@@ -228,7 +266,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['user']) && isset($_PO
     <h3>Review Table</h3>
     <form method="POST" action="view-data.php">
         <label for="review">Choose columns:</label>
-        <select name="reviewColumns" id="review" multiple class="form-select mb-3">
+        <select name="reviewColumns[]" id="review" multiple class="form-select mb-3">
             <option value="user_id">user_id</option>
             <option value="pair_id">pair_id</option>
         </select>
@@ -239,7 +277,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['user']) && isset($_PO
     <h3>TextSession Table</h3>
     <form method="POST" action="view-data.php">
         <label for="TS">Choose columns:</label>
-        <select name="TSColumns" id="TS" multiple class="form-select mb-3">
+        <select name="TSColumns[]" id="TS" multiple class="form-select mb-3">
             <option value="session_id">session_id</option>
             <option value="pair_id">pair_id</option>
             <option value="confirmed">confirmed</option>
@@ -253,7 +291,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['user']) && isset($_PO
     <h3>OnlineSession Table</h3>
     <form method="POST" action="view-data.php">
         <label for="OS">Choose columns:</label>
-        <select name="OSColumns" id="OS" multiple class="form-select mb-3">
+        <select name="OSColumns[]" id="OS" multiple class="form-select mb-3">
             <option value="session_id">session_id</option>
             <option value="pair_id">pair_id</option>
             <option value="confirmed">confirmed</option>
@@ -267,7 +305,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['user']) && isset($_PO
     <h3>InPersonSession Table</h3>
     <form method="POST" action="view-data.php">
         <label for="IPS">Choose columns:</label>
-        <select name="IPSColumns" id="IPS" multiple class="form-select mb-3">
+        <select name="IPSColumns[]" id="IPS" multiple class="form-select mb-3">
             <option value="session_id">session_id</option>
             <option value="pair_id">pair_id</option>
             <option value="confirmed">confirmed</option>
