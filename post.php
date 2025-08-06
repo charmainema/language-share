@@ -56,7 +56,7 @@ $languages = ['English', 'French', 'Spanish', 'Chinese', 'Japanese'];
                     Teaching Language
                     <small class="text-muted d-block">The language you can help others with.</small>
                 </label>
-                <select class="form-select" id="teachingLanguage" name="teaching_language" required>
+                <select onchange="restrictPracticeLanguage(this)" class="form-select" id="teachingLanguage" name="teaching_language" required>
                     <option value="" selected disabled>Choose one</option>
                     <?php foreach ($languages as $lang): ?>
 					  <option value="<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($lang) ?></option>
@@ -74,11 +74,42 @@ $languages = ['English', 'French', 'Spanish', 'Chinese', 'Japanese'];
                 <select class="form-select" id="learningLanguage" name="learning_language" required>
                     <option value="" selected disabled>Choose one</option>
                     <?php foreach ($languages as $lang): ?>
-					  <option value="<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($lang) ?></option>
+					  <option id="<?= htmlspecialchars($lang) ?>" value="<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($lang) ?></option>
 					<?php endforeach; ?>
                 </select>
                 <div class="invalid-feedback">Please select a learning language.</div>
                 </div>
+
+                <script>
+                    var previousSelectedLanguage = "";
+
+                    // append dropdown option with language to element with id 'location' if it is not an empty string
+                    function restorePreviousLanguage(language, location) {
+                        if (language) {
+                            option = document.createElement("option");
+                            option.setAttribute("id", language);
+                            option.setAttribute("value", language);
+                            option.innerHTML = language;
+
+                            parentElem = document.getElementById(location);
+                            parentElem.appendChild(option);
+                        }
+                    }
+
+                    // if user selects a language in native language dropdown box, 
+                    // remove that language from the practice language box if it exists
+                    // restore previous selected language
+                    function restrictPracticeLanguage(element) {
+                        restorePreviousLanguage(previousSelectedLanguage, "learningLanguage");
+
+                        selectedLanguage = element.value;
+                        toRemove = document.getElementById(selectedLanguage);
+                        if (toRemove) {
+                            toRemove.remove();
+                            previousSelectedLanguage = selectedLanguage;
+                        }
+                    }
+                </script>
 
                 <!-- Availability -->
                 <div class="col-12">
