@@ -89,6 +89,7 @@ connectToDB();
 		resetPreferredPracticeModeTable();
 		insertUsersData();
 		insertPracticeModeData();
+		insertPreferredPracticeModeData();
 	}
 
 	function checkUserIDOrEmailExists()

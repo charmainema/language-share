@@ -148,6 +148,7 @@ https://www.w3schools.com/bootstrap5/index.php
 		resetUserTimeZone();
 		insertUsersData();
 		insertPracticeModeData();
+		insertPreferredPracticeModeData();
 		insertUserTimeZoneData();
 	}
 

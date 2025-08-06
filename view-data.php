@@ -84,8 +84,6 @@ function renderTable($rows, $columns)
     <?php
 }
 
-
-
 function handlePOSTRequest()
 {
     global $selectedUserColumns, $userData;
