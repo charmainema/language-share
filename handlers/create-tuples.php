@@ -55,7 +55,20 @@ function insertUserTimeZoneData()
 		['Canada', 'Winnipeg', 'America/Winnipeg'],
 		['Canada', 'Calgary', 'America/Edmonton'],
 		['Japan', 'Kyoto', 'Asia/Tokyo'],
-		['France', 'Lyon', 'Europe/Paris']
+        ['Japan', 'Tokyo', 'Asia/Tokyo'],
+		['France', 'Lyon', 'Europe/Paris'],
+        ['France', 'Paris', 'Europe/Paris'],
+        ['Philippines', 'Manila', 'Asia/Manila'],
+        ['Canada', 'Ottawa', 'America/Toronto'],
+        ['Canada', 'Toronto', 'America/Toronto'],
+        ['United States', 'Chicago', 'America/Chicago'],
+        ['United States', 'New York', 'America/New_York'],
+        ['United States', 'Los Angeles', 'America/Los_Angeles'],
+        ['United Kingdom', 'London', 'Europe/London'],
+        ['South Korea', 'Seoul', 'Asia/Seoul'],
+        ['China', 'Shanghai', 'Asia/Shanghai'],
+        ['Spain', 'Madrid', 'Europe/Madrid'],
+        ['Australia', 'Sydney', 'Australia/Sydney']
 	];
 	foreach ($timeZones as $tz) {
 		$sql = "INSERT INTO UserTimeZone (country, city, time_zone) VALUES (
