@@ -32,7 +32,7 @@ $isAdmin = $isLoggedIn && ($_SESSION['logged_in_user_id'] === 'admin');
           <? /*php if ($isAdmin): */?>
             <li><a href="admin-dashboard.php" class="nav-link px-2 text-warning">Dashboard</a></li>
             <li><a href="user-management.php" class="nav-link px-2 text-warning">User Management</a></li>
-          <?php endif;?>
+            <? /* php endif; */?>
         </ul>
 
         <div class="flex-shrink-0 dropdown"> 
