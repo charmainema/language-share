@@ -16,6 +16,7 @@ include('handlers/reset-tables.php');
 include('handlers/create-tuples.php');
 include('handlers/print-tuples.php');
 include('handlers/queries.php');
+include('includes/alerts.php');
 connectToDB();
 
 function loadPartnerByUserID($user_id)
@@ -66,7 +67,8 @@ function checkifReviewExist($pair_id, $reviewee_id)
 
 function handleReviewSubmission()
 {
-    global $db_conn, $logged_in_user_id;
+    global $db_conn, $logged_in_user_id, $success;
+    $success = true;
     $reviewee_id = $_POST['partner_dropdown'];
     $rating = $_POST['rating'];
     $comment = $_POST['comment'];
@@ -76,10 +78,14 @@ function handleReviewSubmission()
         executePlainSQL(insertReviewQuery($pair_id, $reviewee_id, $rating, $comment));
         oci_commit($db_conn);
         echo "<p>Review submitted successfully.</p>";   // TODO: not tested yet
+        if ($success) renderAutoDismissAlert('reviewInsertAlert', 'success', 'Review inserted successfully!');
+        else renderAutoDismissAlert('reviewInsertAlert', 'danger', 'Failed to insert review!');
     } else {
         executePlainSQL(updateReviewQuery($pair_id, $reviewee_id, $rating, $comment));
         oci_commit($db_conn);
         echo "<p>Review updated successfully.</p>";
+        if ($success) renderAutoDismissAlert('reviewUpdateAlert', 'success', 'Review updated successfully!');
+        else renderAutoDismissAlert('reviewUpdateAlert', 'danger', 'Failed to update review!');
     }
 }
 
