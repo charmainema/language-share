@@ -1,4 +1,8 @@
 <?php
+$db_conn = NULL;	// login credentials are used in connectToDB()
+$success = true;	// keep track of errors so page redirects only if there are no errors
+$show_debug_alert_messages = False; // show which methods are being triggered (see debugAlertMessage())
+
 include_once(__DIR__ . '/../includes/db-connection.php');
 connectToDB();
 

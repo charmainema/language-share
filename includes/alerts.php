@@ -18,7 +18,7 @@ function showAlertAndFade($id, $message, $displayTime = 2000, $fadeTime = 500) {
 	EOT;
 }
 
-function renderAutoDismissAlert($id, $type, $message, $displayTime = 2000, $fadeTime = 500)
+function renderAutoDismissAlert($id, $type, $message, $displayTime = 2500, $fadeTime = 1000)
 {
     $allowed_types = ['success', 'danger', 'warning', 'info'];
     if (!in_array($type, $allowed_types)) {

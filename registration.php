@@ -17,9 +17,9 @@ include('handlers/reset-tables.php');
 include('handlers/create-tuples.php');
 include('handlers/print-tuples.php');
 include('handlers/queries.php');
+include('includes/alerts.php');
 connectToDB();
 
-$languages = ['English', 'French', 'Spanish', 'Chinese', 'Japanese'];
 ?>
 
 <!--
@@ -39,75 +39,23 @@ https://www.w3schools.com/bootstrap5/index.php
 	<?php include 'includes/header.php'; ?>
 
     <form method="POST" class="container mt-4">
-		<!-- Language Section -->
-		<fieldset class="mb-4 p-4 border rounded shadow-sm">
-			<legend class="w-auto px-2 fw-bold">Languages</legend>
-
-			<div class="mb-3">
-				<label for="nativeLanguage" class="form-label">Native Language</label>
-				<select onchange="restrictPracticeLanguage(this)" class="form-select" name="nativeLanguage" id="nativeLanguage" required>
-					<option selected disabled value="">Choose...</option>
-					<?php foreach ($languages as $lang): ?>
-					  <option value="<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($lang) ?></option>
-					<?php endforeach; ?>
-				</select>
-			</div>
-
-			<div class="mb-3">
-				<label for="languagePractice" class="form-label">Language to Practice</label>
-				<select class="form-select" name="languagePractice" id="languagePractice" required>
-					<option selected disabled value="">Choose...</option>
-					<?php foreach ($languages as $lang): ?>
-					  <option id="p<?= htmlspecialchars($lang) ?>" value="<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($lang) ?></option>
-					<?php endforeach; ?>
-				</select>
-			</div>
-		</fieldset>
-
-        <script>
-            var previousSelectedLanguage = "";
-
-            // append dropdown option with language to element with id 'location' if it is not an empty string
-            function restorePreviousLanguage(language, location) {
-                if (language) {
-                    option = document.createElement("option");
-                    option.setAttribute("id", `p${language}`);
-                    option.setAttribute("value", language);
-                    option.innerHTML = language;
-
-                    parentElem = document.getElementById(location);
-                    parentElem.appendChild(option);
-                }
-            }
-
-            // if user selects a language in native language dropdown box, 
-            // remove that language from the practice language box if it exists
-            // restore previous selected language
-            function restrictPracticeLanguage(element) {
-                restorePreviousLanguage(previousSelectedLanguage, "languagePractice");
-
-                selectedLanguage = element.value;
-                toRemove = document.getElementById(`p${selectedLanguage}`);
-                if (toRemove) {
-                    toRemove.remove();
-                    previousSelectedLanguage = selectedLanguage;
-                }
-            }
-        </script>
-
 		<!-- Exchange Type Section -->
 		<fieldset class="mb-4 p-4 border rounded shadow-sm">
+			<?php
+			$defaultExchange = ['Text', 'Online', 'In-Person'];
+			$selected = $_POST['exchange'] ?? $defaultExchange;
+			?>
 			<legend class="w-auto px-2 fw-bold">Type of Exchange Wanted</legend>
 			<div class="form-check form-switch mb-2">
-				<input class="form-check-input" type="checkbox" id="textChatToggle" name="exchange[]" value="Text" checked>
+				<input class="form-check-input" type="checkbox" id="textChatToggle" name="exchange[]" value="Text" <?= in_array('Text', $selected) ? 'checked' : '' ?>>
 				<label class="form-check-label" for="textChatToggle">Text Chat</label>
 			</div>
 			<div class="form-check form-switch mb-2">
-				<input class="form-check-input" type="checkbox" id="onlineToggle" name="exchange[]" value="Online" checked>
+				<input class="form-check-input" type="checkbox" id="onlineToggle" name="exchange[]" value="Online" <?= in_array('Online', $selected) ? 'checked' : '' ?>>
 				<label class="form-check-label" for="onlineToggle">Online</label>
 			</div>
 			<div class="form-check form-switch">
-				<input class="form-check-input" type="checkbox" id="inPersonToggle" name="exchange[]" value="In-Person" checked>
+				<input class="form-check-input" type="checkbox" id="inPersonToggle" name="exchange[]" value="In-Person" <?= in_array('In-Person', $selected) ? 'checked' : '' ?>>
 				<label class="form-check-label" for="inPersonToggle">In-Person</label>
 			</div>
 		</fieldset>
@@ -118,42 +66,42 @@ https://www.w3schools.com/bootstrap5/index.php
 
 			<div class="mb-3">
 				<label for="user_name" class="form-label">Name</label>
-				<input type="text" class="form-control" id="user_name" name="user_name" required>
+				<input type="text" class="form-control" id="user_name" name="user_name" required value="<?= htmlspecialchars($_POST['user_name'] ?? '') ?>">
 			</div>
 
 			<div class="row">
 				<div class="col-md-6 mb-3">
 					<label class="form-label">Gender</label><br>
 					<div class="form-check form-check-inline">
-						<input class="form-check-input" type="radio" name="gender" id="male" value="M" required>
+						<input class="form-check-input" type="radio" name="gender" id="male" value="M" <?= (isset($_POST['gender']) && $_POST['gender'] === 'M') ? 'checked' : '' ?>>
 						<label class="form-check-label" for="male">Male</label>
 					</div>
 					<div class="form-check form-check-inline">
-						<input class="form-check-input" type="radio" name="gender" id="female" value="F">
+						<input class="form-check-input" type="radio" name="gender" id="female" value="F" <?= (isset($_POST['gender']) && $_POST['gender'] === 'F') ? 'checked' : '' ?>>
 						<label class="form-check-label" for="female">Female</label>
 					</div>
 				</div>
 				<div class="col-md-6 mb-3">
 					<label for="age" class="form-label">Age</label>
-					<input type="number" class="form-control" id="age" name="age" min=1 max=100 required>
+					<input type="number" class="form-control" id="age" name="age" min=1 max=100 required value="<?= htmlspecialchars($_POST['age'] ?? '') ?>">
 				</div>
 			</div>
 
 			<div class="row">
 				<div class="col-md-6 mb-3">
 					<label for="country" class="form-label">Country</label>
-					<input type="text" class="form-control" id="country" name="country" required>
+					<input type="text" class="form-control" id="country" name="country" required value="<?= htmlspecialchars($_POST['country'] ?? '') ?>">
 				</div>
 				<div class="col-md-6 mb-3">
 					<label for="city" class="form-label">City</label>
-					<input type="text" class="form-control" id="city" name="city" required>
+					<input type="text" class="form-control" id="city" name="city" required value="<?= htmlspecialchars($_POST['city'] ?? '') ?>">
 				</div>
 			</div>
 
 			<div class="mb-3">
 				<label for="bio" class="form-label">Biography</label>
 				<small class="form-text text-muted d-block mb-1">Do not write your email</small>
-				<textarea class="form-control" name="bio" id="bio" rows="4" required></textarea>
+				<textarea class="form-control" name="bio" id="bio" rows="4" required><?= htmlspecialchars($_POST['bio'] ?? '') ?></textarea>
 			</div>
 		</fieldset>
 
@@ -266,45 +214,61 @@ https://www.w3schools.com/bootstrap5/index.php
 		return $modeTuples;
 	}
 
+
+
 	function handleLocationAndTimezone($country, $city, $apiKey)
 	{
+		global $success;
+		$success = true;
+
 		$latlon = getLatLonGoogle($city, $country, $apiKey);
-		if ($latlon !== null) {
-			$timezone = getTimezoneGoogle($latlon['lat'], $latlon['lon'], time(), $apiKey);
-			if ($timezone !== null) {
-				echo "Latitude: {$latlon['lat']}<br>";
-				echo "Longitude: {$latlon['lon']}<br>";
-				echo "TimeZone: $timezone<br>";
-				if (!checkifExistCountryCityTimeZone($country, $city)) {
-					insertUserTimezone($country, $city, $timezone);
-				}
-			} else {
-				echo "Not able to get timezone.<br>";
-			}
-		} else {
-			echo "Not able to get latitude and longitude.<br>";
+		if ($latlon === null) 
+			return ['success' => false, 'message' => 'Failed to find Latitude and longitude. Please input valid country, city name.'];
+		
+		$timezone = getTimezoneGoogle($latlon['lat'], $latlon['lon'], time(), $apiKey);
+		if ($timezone === null)
+			return ['success' => false, 'message' => 'Failed to find the time zone! Please input valid country, city name or check with admin.'];
+		
+		if (!checkifExistCountryCityTimeZone($country, $city)) {
+			insertUserTimezone($country, $city, $timezone);
+			if (!$success) 
+				return ['success' => false, 'message' => 'Failed to insert time zone! Please input valid country, city name or check with admin.'];
+			return ['success' => true, 'message' => 'Time zone inserted successfully!'];
 		}
+
+		return ['success' => true, 'message' => 'Time zone already exists.'];
 	}
+
 
 	function handleProfileSubmission()
 	{
+		global $success;
+		$success = true;
 		$userTuple = getUserDataFromPost();
 		$modeTuples = getPreferredPracticeModesFromPost();
-		try{
-			insertUser([$userTuple]);
-			if (!empty($modeTuples))
-				insertPreferredPracticeMode($modeTuples);
+		$apiKey = 'AIzaSyB9AObSPHZl7rOmils7B2hHISZvRnvLPLg';
+
+		$timezoneResult = handleLocationAndTimezone($userTuple[':bind4'], $userTuple[':bind5'], $apiKey);
+		if (!$timezoneResult['success']) {
+			renderAutoDismissAlert('timezoneFailAlert', 'danger', $timezoneResult['message']);
+			return;
+		}
+
+		insertUser([$userTuple]);
+		if (!empty($modeTuples)) {
+			insertPreferredPracticeMode($modeTuples);
+		}
+		if ($success) {
 			echo '<div class="alert alert-success d-flex align-items-center fixed-top w-100 justify-content-center" role="alert">';
 			echo '<div class="spinner-border text-success me-2" role="status" aria-hidden="true"></div>';
 			echo '<div>Registration successful! You will be redirected to the homepage in 5 seconds.</div>';
 			echo '</div>';
-			#echo "<script> setTimeout(function() {window.location.href = 'index.php';}, 5000);  // Redirect after 3 seconds</script>";
-		} catch (Exception $e) {
-			echo "<p>Error: " . htmlspecialchars($e->getMessage()) . "</p>";
+			#echo "<script> setTimeout(function() {window.location.href = 'index.php';}, 5000);</script>";
+		} else {
+			renderAutoDismissAlert('profileInsertAlert', 'danger', 'Failed to insert profile!');
 		}
-		$apiKey = 'AIzaSyB9AObSPHZl7rOmils7B2hHISZvRnvLPLg';
-		handleLocationAndTimezone($userTuple[':bind4'], $userTuple[':bind5'], $apiKey);
 	}
+
 
 	// HANDLE ALL POST ROUTES
 	// A better coding practice is to have one method that reroutes your requests accordingly. It will make it easier to add/remove functionality.
