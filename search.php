@@ -89,7 +89,7 @@ https://www.w3schools.com/bootstrap5/index.php
             <div class="row g-3">
                 <div class="col-md-3">
                     <label class="form-label">Native Language</label>
-                    <select class="form-select" name="native_language">
+                    <select onchange="restrictPracticeLanguage(this)" class="form-select" name="native_language">
                         <option selected disabled>Select...</option>
                         <?php
                         $languages = loadColumnDistinctTuples('POST', 'TEACHING_LANGUAGE');
@@ -101,16 +101,47 @@ https://www.w3schools.com/bootstrap5/index.php
                 </div>
                 <div class="col-md-3">
                     <label class="form-label">Target Language</label>
-                    <select class="form-select" name="target_language">
+                    <select id="target_language" class="form-select" name="target_language">
                         <option selected disabled>Select...</option>
                         <?php
                         $languages = loadColumnDistinctTuples('POST', 'LEARNING_LANGUAGE');
                         foreach ($languages as $lang) {
-                            echo '<option value="' . htmlspecialchars($lang) . '">' . htmlspecialchars($lang) . '</option>';
+                            echo '<option id="' . htmlspecialchars($lang) . '" value="' . htmlspecialchars($lang) . '">' . htmlspecialchars($lang) . '</option>';
                         }
                         ?>
                     </select>
                 </div>
+
+                <script>
+                    var previousSelectedLanguage = "";
+
+                    // append dropdown option with language to element with id 'location' if it is not an empty string
+                    function restorePreviousLanguage(language, location) {
+                        if (language) {
+                            option = document.createElement("option");
+                            option.setAttribute("id", language);
+                            option.setAttribute("value", language);
+                            option.innerHTML = language;
+
+                            parentElem = document.getElementById(location);
+                            parentElem.appendChild(option);
+                        }
+                    }
+
+                    // if user selects a language in native language dropdown box, 
+                    // remove that language from the practice language box if it exists
+                    // restore previous selected language
+                    function restrictPracticeLanguage(element) {
+                        restorePreviousLanguage(previousSelectedLanguage, "target_language");
+
+                        selectedLanguage = element.value;
+                        toRemove = document.getElementById(selectedLanguage);
+                        if (toRemove) {
+                            toRemove.remove();
+                            previousSelectedLanguage = selectedLanguage;
+                        }
+                    }
+                </script>
 
                 <div class="col-md-3 align-self-end">
                     <button type="submit" class="btn btn-primary w-100" name="search_post">Search Partner</button>

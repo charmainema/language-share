@@ -17,6 +17,28 @@ include('handlers/create-tuples.php');
 include('handlers/print-tuples.php');
 include('handlers/queries.php');
 connectToDB();
+
+function fetchPartners($user_id)
+{
+    global $db_conn;
+    $statement = executePlainSQL(loadPartnerByUserIDQuery($user_id));
+    $resultArray = [];
+    while ($row = oci_fetch_assoc($statement))
+        $resultArray[] = $row;
+    return $resultArray;
+}
+
+function fetchPairId($user_id, $pair_id)
+{
+    global $db_conn;
+    $statement = executePlainSQL(loadPairIdByUsersQuery($user_id, $pair_id));
+    $resultArray = [];
+    while ($row = oci_fetch_assoc($statement))
+        $resultArray[] = $row;
+    return $resultArray;
+}
+
+$partners = fetchPartners($logged_in_user_id);
 ?>
 
 
@@ -34,48 +56,114 @@ https://www.w3schools.com/bootstrap5/index.php
 </head>
 
 <body>
-	<?php include 'includes/header.php'; ?>
+    <?php include 'includes/header.php'; ?>
 
-	<?php
+    <br>
+    <table class="table table-bordered table-hover">
+        <thead class="table-light">
+            <tr>
+                <th scope="col">User ID</th>
+                <th scope="col">User Name</th>
+            </tr>
+        </thead>
 
-    function printPartners($user_id)
-    {
-        global $db_conn;
-        $result = executePlainSQL(loadPartnerByUserIDQuery($user_id));
-        echo "<table>";
-        echo "<tr><th>user_id</th><th>name</th></tr>";
-        while ($row = OCI_Fetch_Array($result, OCI_ASSOC))
-        	echo "<tr><td>" . $row["USER_ID"] . "</td><td>" . $row["NAME"] . "<button class='remove_partner'>Delete</button> </td></tr>";
-        echo "</table>";
-    }
+        <tbody>
+            <?php 
+                foreach ($partners as $partner) {
+                    $partner_id = htmlspecialchars($partner['USER_ID']);
+                    $partner_name = htmlspecialchars($partner['NAME']);
+                    // $pid = fetchPairId($logged_in_user_id, $partner_id)[0];
+                    // $pair_id = htmlspecialchars($pid['PAIR_ID']);
+                    echo '<tr>
+                                <td>' . $partner_id . '</td>
+                                <td>' . $partner_name . '</td>
+                                <td>
+                                    <form method="POST">
+                                        <button value="' . $partner_id . '" type="submit" class="btn btn-danger btn-sm" name="delete">Delete Partner</button>
+                                    </form>
+                                </td>
+                            </tr>';
+                }
+            ?>
+        </tbody>
+    </table>
+    <br>
 
-    printPartners($logged_in_user_id);
+    <h2>Reset</h2>
+	<p>If you wish to reset the table press on the reset button. If this is the first time you're running this page, you MUST use reset</p>
 
-	// HANDLE ALL POST ROUTES
-	// A better coding practice is to have one method that reroutes your requests accordingly. It will make it easier to add/remove functionality.
-	function handlePOSTRequest()
-	{
-		if (connectToDB()) {
-			if (array_key_exists('remove_partner', $_POST))
-				deleteExchangePair();
-			disconnectFromDB();
-		}
-	}
+	<form method="POST" action="manage-partners.php">
+		<!-- "action" specifies the file or page that will receive the form data for processing. As with this example, it can be this same file. -->
+		<input type="hidden" id="resetTablesRequest" name="resetTablesRequest">
+		<p><input type="submit" value="Reset" name="reset"></p>
+	</form>
 
-	// HANDLE ALL GET ROUTES
-	// A better coding practice is to have one method that reroutes your requests accordingly. It will make it easier to add/remove functionality.
-	// function handleGETRequest()
-	// {
-	// 	if (connectToDB()) {
-	// 		if (array_key_exists('displayTuples', $_GET))
-	// 			handleDisplayRequest();
-	// 		disconnectFromDB();
-	// 	}
-	// }
+	<hr />
 
-	if (isset($_POST['remove_partner']))
-		handlePOSTRequest();
-	?>
+	<h2>Display Tuples in Session</h2>
+	<form method="GET" action="manage-partners.php">
+		<input type="hidden" id="displayTuplesRequest" name="displayTuplesRequest">
+		<input type="submit" name="displayTuples"></p>
+	</form>
+
+    <?php 
+
+        function handleResetRequest()
+        {
+            resetUsersTable();
+            resetRequestTable();
+            resetPostTable();
+            resetExchangePairTable();
+            resetUserPairTable();
+            insertUsersData();
+            insertRequestData();
+            insertPostData();
+            insertExchangePairData();
+            insertUserPairData();
+        }
+    
+        function handleDisplayRequest()
+        {
+            printRequest();
+            printUsers();
+            printExchangePair();
+            printUserPair();
+            printOnlineSession();
+            printTextSession();
+            printInPersonSession();
+        }
+    
+        // HANDLE ALL POST ROUTES
+        // A better coding practice is to have one method that reroutes your requests accordingly. It will make it easier to add/remove functionality.
+        function handlePOSTRequest()
+        {
+            if (connectToDB()) {
+                if (array_key_exists('resetTablesRequest', $_POST))
+                    handleResetRequest();
+                else if (isset($_POST['delete']))
+                    $logged_in_user_id = $_SESSION['logged_in_user_id'] ?? '';
+                    deleteExchangePair($logged_in_user_id, $_POST['delete']);
+                    echo "<meta http-equiv='refresh' content='0'>";
+                disconnectFromDB();
+            }
+        }
+    
+        // HANDLE ALL GET ROUTES
+        // A better coding practice is to have one method that reroutes your requests accordingly. It will make it easier to add/remove functionality.
+        function handleGETRequest()
+        {
+        	if (connectToDB()) {
+        		if (array_key_exists('displayTuples', $_GET))
+        			handleDisplayRequest();
+        		disconnectFromDB();
+        	}
+        }
+    
+        if (isset($_POST['reset']) || isset($_POST['delete']))
+            handlePOSTRequest();
+        else if (isset($_GET['displayTuplesRequest'])) 
+            handleGETRequest();
+    ?>
 </body>
 
 </html>
