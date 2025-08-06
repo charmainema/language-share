@@ -99,70 +99,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['user'])) {
         </select>
         <input type="submit" name="user" class="btn btn-primary" value="Display Selected Columns">
     </form>
-    <br>
 
-    <?php
-
-    function displayColumns($table, $columns)
-    {
-        global $db_conn;
-        $query = "SELECT " . implode(", ", $columns) . " FROM " . $table;
-        $result = executePlainSQL($query);
-        echo "<table class='table'>";
-        echo "<thead><tr>";
-        foreach ($columns as $column) {
-            echo "<th>" . htmlspecialchars($column) . "</th>";
-        }
-        echo "</tr></thead><tbody>";
-        while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
-            echo "<tr>";
-            foreach ($columns as $column) {
-                echo "<td>" . htmlspecialchars($row[$column]) . "</td>";
-            }
-            echo "</tr>";
-        }
-        echo "</tbody></table>";
-    }
-
-	function handleDisplayRequest()
-	{
-        displayColumns("Users", $_POST['userColumns']);
-        // displayColumns("UserTimeZone", $_POST['UTZ[]']);
-        // displayColumns("PracticeMode", $_POST['PM[]']);
-        // displayColumns("Post", $_POST['post[]']);
-        // displayColumns("Request", $_POST['request[]']);
-        // displayColumns("ExchangePair", $_POST['EP[]']);
-        // displayColumns("UserPair", $_POST['UP[]']);
-        // displayColumns("Review", $_POST['review[]']);
-        // displayColumns("TextSession", $_POST['TS[]']);
-        // displayColumns("OnlineSession", $_POST['OS[]']);
-        // displayColumns("InPersonSession", $_POST['IPS[]']);
-	}
-
-    // HANDLE ALL POST ROUTES
-	function handlePOSTRequest()
-	{
-		if (connectToDB()) {
-			if (array_key_exists('userColumns', $_POST))
-				// handleDisplayRequest();
-			disconnectFromDB();
-		}
-	}
-
-    // HANDLE ALL GET ROUTES
-	function handleGETRequest()
-	{
-		if (connectToDB()) {
-			if (array_key_exists('displayTuples', $_GET))
-				handleDisplayRequest();
-			disconnectFromDB();
-		}
-	}
-
-   if (isset($_POST['user']))
-		handlePOSTRequest();
-	else if (isset($_GET['displayTuplesRequest']))
-		handleGETRequest();
-
-    ?>
+    <?php renderUserTable($userData, $selectedColumns); ?>
+</div>
+</body>
 </html>
