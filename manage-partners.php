@@ -98,7 +98,7 @@ https://www.w3schools.com/bootstrap5/index.php
 		<p><input type="submit" value="Reset" name="reset"></p>
 	</form>
 
-	<hr />
+	<hr/>
 
 	<h2>Display Tuples in Session</h2>
 	<form method="GET" action="manage-partners.php">
