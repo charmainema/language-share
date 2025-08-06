@@ -624,4 +624,15 @@ function getReviewTemplateQuery()
     return "SELECT * FROM ReviewTemplate ORDER BY rating ASC";
 }
 
+function udpateReviewTemplateQuery($rating, $comment_template)
+{
+    return "UPDATE ReviewTemplate SET comment_template = '" . $comment_template . "' WHERE rating = '" . $rating . "'";
+}
+
+function deleteReviewTemplateByRatingQuery($rating)
+{
+    return "DELETE FROM ReviewTemplate WHERE rating = '" . $rating . "'";
+}
+
+
 ?>

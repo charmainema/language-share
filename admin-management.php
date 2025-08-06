@@ -88,7 +88,7 @@ $reviewTemplateArray = getReviewTemplate();
                                         <input type="hidden" name="rating" value="<?= htmlspecialchars($row['RATING']) ?>">
                                         <input type="text" class="form-control me-2" name="comment_template" value="<?= htmlspecialchars($row['COMMENT_TEMPLATE']) ?>" required>
                                         <input type="hidden" id="updateRequest" name="updateRequest">
-                                        <input type="submit" class="btn btn-primary btn-sm" name="update">Update</button>
+                                        <input type="submit" class="btn btn-primary btn-sm" name="update"></button>
                                     </form>
                                 </td>
                                 <td>
@@ -115,21 +115,72 @@ $reviewTemplateArray = getReviewTemplate();
         </div>
 
     </div>
+    <form method="POST" action="">
+            <input type="hidden" id="resetTablesRequest" name="resetTablesRequest">
+            <p><input type="submit" value="Reset" name="reset"></p>
+        </form>
+        <hr />
+        <form method="GET" action="">
+            <input type="hidden" id="displayTuplesRequest" name="displayTuplesRequest">
+            <input type="submit" name="displayTuples"> </p>
+    </form>
 
 </body>
 
 <?php
+    function handleResetRequest()
+	{
+        resetReviewTemplateTable();
+        insertReviewTemplateData();
+	}
 
+	function handleDisplayRequest()
+	{
+        printReviewTemplate();
+	}
 
     function handleUpdateRequest()
     {
-        
+        global $db_conn;
+        $rating = $_POST['rating'];
+        $comment_templdate = $_POST['comment_template'];
+        executePlainSQL(udpateReviewTemplateQuery($rating, $comment_templdate));
+        oci_commit($db_conn);
+        echo "<script>window.location.href = window.location.href;</script>";
+        exit();
     }
 
     function handleDeleteRequest()
     {
-
+        global $db_conn;
+        $rating = $_POST['rating'];
+        executePlainSQL(deleteReviewTemplateByRatingQuery($rating));
+        oci_commit($db_conn);
+        echo "<script>window.location.href = window.location.href;</script>";
+        exit();
     }
+
+    function handlePOSTRequest()
+	{
+		if (connectToDB()) {
+			if (array_key_exists('resetTablesRequest', $_POST))
+				handleResetRequest();
+            else if (array_key_exists('updateRequest', $_POST))
+				handleUpdateRequest();
+			else if (array_key_exists('deleteRequest', $_POST))
+				handleDeleteRequest();
+			disconnectFromDB();
+		}
+	}
+
+    function handleGETRequest()
+	{
+		if (connectToDB()) {
+			if (array_key_exists('displayTuples', $_GET))
+				handleDisplayRequest();
+			disconnectFromDB();
+		}
+	}
 
     if (isset($_POST['reset']) || isset($_POST['update']) || isset($_POST['delete']))
             handlePOSTRequest();
