@@ -260,6 +260,32 @@ function insertPreferredPracticeModeData()
     executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U002', 'Online')");
     executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U003', 'In-Person')");
     executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U004', 'Text')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U005', 'Online')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U006', 'Online')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U007', 'Online')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U008', 'Text')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U009', 'In-Person')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U010', 'Text')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U011', 'In-Person')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U012', 'Text')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U013', 'Online')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U014', 'In-Person')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U015', 'In-Person')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U016', 'In-Person')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U017', 'Text')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U018', 'Text')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U019', 'Online')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U020', 'Text')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U021', 'In-Person')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U022', 'Text')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U023', 'In-Person')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U024', 'Text')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U025', 'Online')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U026', 'In-Person')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U027', 'Online')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U028', 'Online')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U029', 'Text')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U030', 'In-Person')");
     oci_commit($db_conn);
 }
 
@@ -309,7 +335,6 @@ function insertReviewData()
         ["U001U004", "U004", "2025-07-26", 1, "Responses were slow."],
         ["U001U004", "U004", "2025-07-27", 1, "Seemed unprepared."],
     ];
-
 
     foreach ($reviews as $r) {
         $escapedComment = str_replace("'", "''", $r[4]);
