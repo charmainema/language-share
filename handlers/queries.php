@@ -527,7 +527,7 @@ function updateProfile($user_id, $user_name, $country, $city, $age, $gender, $bi
 
 
 // ==============================
-// admin.php queries
+// admin-dashboard.php queries
 // ==============================
 
 // Nested Aggregation with Group By
@@ -631,10 +631,14 @@ function getRevieweeLessThanRatingQuery($rating)
 }
 
 
+// ==============================
+// admin-management.php queries
+// ==============================
 
-
-
-
+function getReviewTemplateQuery()
+{
+    return "SELECT * FROM ReviewTemplate ORDER BY rating ASC";
+}
 
 function udpateReviewTemplateQuery($rating, $comment_template)
 {
