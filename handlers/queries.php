@@ -210,11 +210,20 @@ function loadPartnerByUserIDQuery($user_id)
 			)";
 }
 
+function loadPairIdByUsersQuery($user_id, $partner_id)
+{
+	return "SELECT EP.*
+            FROM ExchangePair EP";
+}
+
 function deleteExchangePair($user1_id, $user2_id)
 {
-	return "DELETE FROM ExchangePair
+    global $db_conn;
+	$SQL = "DELETE FROM ExchangePair
 			WHERE (user1_id = '$user1_id' AND user2_id = '$user2_id') OR
 				  (user1_id = '$user2_id' AND user2_id = '$user1_id')";
+    executePlainSQL($SQL);
+    oci_commit($db_conn);
 }
 
 function loadReviewByReviewerQuery($user_id)
