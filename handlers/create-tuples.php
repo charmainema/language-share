@@ -89,7 +89,12 @@ function insertPostData()
         [null,       'U003', 'Weekends', 'French',  'English', "Can teach English on weekends, learning French.", '2025-07-02', null,       'Open'],
         ['U003U004', 'U004', 'Mornings', 'Mandarin','English', "Serious learner looking for native Mandarin speakers.", '2025-07-03', '2025-07-17', 'Accepted'],
         ['U001U005', 'U005', 'Flexible', 'Japanese','English', "Beginner looking for Japanese speaking partner.", '2025-07-04', '2025-07-19', 'Accepted'],
-        [null,       'U001', 'Evenings', 'English', 'Spanish', "Native Spanish speaker offering conversation practice.", '2025-07-05', null,       'Open'],
+        [null,       'U006', 'Evenings', 'Mandarin', 'French', "Native Spanish speaker offering conversation practice.", '2025-07-05', null,       'Open'],
+        [null,       'U007', 'Mornings', 'English', 'French', "Native French speaker offering conversation practice.", '2025-07-06', null,       'Open'],
+        [null,       'U008', 'Weekends', 'English', 'Filipino', "Native Filipino speaker offering conversation practice.", '2025-07-06', null,       'Open'],
+        [null,       'U009', 'Weekends', 'Korean', 'English', "Fluent in English, looking for Korean speakers.", '2025-07-07', null,       'Open'],
+        [null,       'U026', 'Evenings', 'French', 'Spanish', "Looking for Spanish speakers who want to learn French.", '2025-07-08', null,       'Open'],
+        [null,       'U030', 'Flexible', 'English', 'Mandarin', "Native English speaker wanting to learn Mandarin.", '2025-07-09', null,       'Open']
     ];
 
     foreach ($posts as $p) {
