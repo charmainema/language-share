@@ -172,6 +172,20 @@ $languages = ['English', 'French', 'Spanish', 'Chinese', 'Japanese'];
                                     Learning: <?= htmlspecialchars($post['LEARNING_LANGUAGE']) ?>
                                 </h5>
                                 <p class="card-text"><strong>Availability:</strong> <?= nl2br(htmlspecialchars($post['AVAILABILITY'])) ?></p>
+                                <p class="card-text">
+                                    <strong>Status:</strong>
+                                    <span class="badge 
+                                        <?php 
+                                        switch ($post['STATUS']) {
+                                            case 'Accepted': echo 'bg-success'; break;
+                                            case 'Open':     echo 'bg-primary'; break;
+                                            case 'Cancelled':echo 'bg-danger'; break;
+                                            default:         echo 'bg-secondary'; 
+                                        }
+                                        ?>">
+                                        <?= htmlspecialchars($post['STATUS']) ?>
+                                    </span>
+                                </p>
                                 <p class="card-text"><?= nl2br(htmlspecialchars($post['CONTENT'])) ?></p>
                                 <p class="card-text"><small class="text-muted">Posted on <?= htmlspecialchars($post['CREATED_AT']) ?></small></p>
                             </div>
