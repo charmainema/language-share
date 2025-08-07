@@ -376,7 +376,7 @@ https://www.w3schools.com/bootstrap5/index.php
         </div>
         <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            <!-- 同步送出表單 -->
+
             <button type="submit" class="btn btn-primary" name="submit_request">Create Request</button>
         </div>
         </form>

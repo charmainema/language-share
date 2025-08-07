@@ -46,6 +46,10 @@ https://www.w3schools.com/bootstrap5/index.php
 
 <body>
 	<?php include 'includes/header.php'; ?>
+	<?php
+    if (empty($logged_in_user_id)) 
+        renderFailRedirectAlert('Please login to view your requests!', 'login.php', 3);
+    ?>
 	<div class="container my-4">
 
 		<!-- Nav pills -->

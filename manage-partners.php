@@ -135,13 +135,18 @@ https://www.w3schools.com/bootstrap5/index.php
         // A better coding practice is to have one method that reroutes your requests accordingly. It will make it easier to add/remove functionality.
         function handlePOSTRequest()
         {
+            global $db_conn, $success;
             if (connectToDB()) {
                 if (array_key_exists('resetTablesRequest', $_POST))
                     handleResetRequest();
-                else if (isset($_POST['delete']))
+                else if (isset($_POST['delete'])) {
                     $logged_in_user_id = $_SESSION['logged_in_user_id'] ?? '';
                     deleteExchangePair($logged_in_user_id, $_POST['delete']);
                     echo "<meta http-equiv='refresh' content='0'>";
+                    if ($success) renderAutoDismissAlert('partnerDeleteAlert', 'success', 'Partner deleted successfully!');
+                    else renderAutoDismissAlert('partnerDeleteAlert', 'danger', 'Failed to delete partner!');
+                }
+                    
                 disconnectFromDB();
             }
         }

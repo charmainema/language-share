@@ -1577,6 +1577,7 @@ function printRequestJoinPostPairUser()
         FROM Request R
         JOIN Post P ON R.post_id = P.post_id
         JOIN Users U ON P.user_id = U.user_id
+        ORDER BY R.request_id DESC
     ");
 
     echo "<table class='table table-bordered'>";
