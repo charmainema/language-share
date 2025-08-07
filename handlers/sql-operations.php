@@ -1009,7 +1009,6 @@ function getSentInPersonSessionByUserIDQuery($user_id)
     return "SELECT IPS.*, U2.name, UTZ.time_zone
             FROM ExchangePair EP
             JOIN InPersonSession IPS ON EP.pair_id = IPS.pair_id
-            JOIN Post P ON EP.pair_id = P.pair_id
             JOIN Users U2 ON U2.user_id = EP.user2_id
             JOIN Users U ON EP.user1_id = '$user_id' AND U.user_id = EP.user2_id
             LEFT JOIN UserTimeZone UTZ ON UTZ.country = U.country AND UTZ.city = U.city";
@@ -1021,7 +1020,6 @@ function getSentOnlineSessionByUserIDQuery($user_id)
     return "SELECT OS.*, U2.name, UTZ.time_zone
             FROM ExchangePair EP
             JOIN OnlineSession OS ON EP.pair_id = OS.pair_id
-            JOIN Post P ON EP.pair_id = P.pair_id
             JOIN Users U2 ON U2.user_id = EP.user2_id
             JOIN Users U ON EP.user1_id = '$user_id' AND U.user_id = EP.user2_id
             LEFT JOIN UserTimeZone UTZ ON UTZ.country = U.country AND UTZ.city = U.city";
@@ -1032,7 +1030,6 @@ function getSentTextSessionByUserIDQuery($user_id)
     return "SELECT TS.*, U2.name, UTZ.time_zone
             FROM ExchangePair EP
             JOIN TextSession TS ON EP.pair_id = TS.pair_id
-            JOIN Post P ON EP.pair_id = P.pair_id
             JOIN Users U2 ON U2.user_id = EP.user2_id
             JOIN Users U ON EP.user1_id = '$user_id' AND U.user_id = EP.user2_id
             LEFT JOIN UserTimeZone UTZ ON UTZ.country = U.country AND UTZ.city = U.city";
