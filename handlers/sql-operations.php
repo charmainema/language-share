@@ -1,4 +1,8 @@
 <?php
+$db_conn = NULL;	// login credentials are used in connectToDB()
+$success = true;	// keep track of errors so page redirects only if there are no errors
+$show_debug_alert_messages = False; // show which methods are being triggered (see debugAlertMessage())
+
 include_once(__DIR__ . '/../includes/db-connection.php');
 connectToDB();
 
@@ -700,7 +704,1015 @@ function insertInPersonSessionData()
     oci_commit($db_conn);
 }
 
-		
+// QUERIES START HERE
 
+// ==============================
+// sign-up.php queries
+// ==============================
+
+function getUserCountQueryByUserID($user_id)
+{
+	return "SELECT COUNT(*)
+			FROM Users
+			WHERE user_id = '" . $user_id . "'";
+}
+
+function getUserCountQueryByEmail($email)
+{
+	return "SELECT COUNT(*)
+			FROM Users
+			WHERE email = '" . $email . "'";
+}
+
+// ==============================
+// login.php queries
+// ==============================
+
+function getUserCountQueryByUserIDAndEmail($user_id, $email)
+{
+	return "SELECT COUNT(*)
+			FROM Users
+			WHERE user_id = '" . $user_id . "' AND email = '" . $email . "'";
+}
+
+// ==============================
+// search.php queries
+// ==============================
+
+function getPostsQueryByLanguages($teachingLanguage, $learningLanguage)
+{
+	return $cmdStr = "SELECT * 
+					FROM Post P
+					JOIN Users U ON P.user_id = U.user_id 
+					WHERE teaching_language = '" . $teachingLanguage . "' 
+					AND learning_language = '" . $learningLanguage . "'
+					AND status IN ('Open')";
+}
+
+function getReviewQueryByReviewee($user_id)
+{
+	return  "SELECT *
+                FROM Review
+                JOIN Users ON Users.user_id = Review.reviewee_id
+                WHERE reviewee_id = '" . $user_id . "'";;
+}
+
+// ==============================
+// request.php queries
+// ==============================
+
+function getRequestQueryByUser($user_id)
+{
+	return "SELECT R.*, U.user_id as poster_id, U.name as poster_name
+			FROM Request R 
+			JOIN Post P ON R.post_id = P.post_id
+			JOIN Users U ON P.user_id = U.user_id
+			WHERE R.user_id = '" . $user_id . "'";
+}
+
+// Get requests sent by a user (as the requester)
+function getRequestQueryBySender($user_id)
+{
+	return "SELECT R.*, U.user_id as post_owner_id, U.name as post_owner_name
+			FROM Request R 						   -- R = requester
+			JOIN Post P ON R.post_id = P.post_id
+			JOIN Users U ON P.user_id = U.user_id  -- U = post owner
+			WHERE R.user_id = '" . $user_id . "'";
+}
+
+// Get requests received by a user (as the post owner)
+function getRequestQueryByReceiver($user_id)
+{
+	return "SELECT R.*, 
+				U1.user_id AS post_owner_id,
+				U1.name AS post_owner_name,
+				U2.user_id AS requester_id,
+				U2.name AS requester_name
+			FROM Request R
+			JOIN Post P ON R.post_id = P.post_id
+			JOIN Users U1 ON P.user_id = U1.user_id  -- U1 = who receives the request (poster)
+			JOIN Users U2 ON R.user_id = U2.user_id  -- U2 = who sent the request (requester)
+			WHERE U1.user_id = '" . $user_id . "'";
+}
+
+// Update request status (accept or decline) 
+function getRequestStatusUpdateQuery($request_id, $status)
+{
+	return "UPDATE Request
+			SET status = '" . $status . "'
+			WHERE request_id ='" . $request_id . "'";
+}
+
+function getCheckExistPairCountQuery($id1, $id2)
+{
+	$user1 = min($id1, $id2);
+	$user2 = max($id1, $id2);
+	return "SELECT COUNT(*) FROM ExchangePair WHERE user1_id = '" . $user1 . "' AND user2_id = '" . $user2 . "'"; 
+}
+
+function getExchangePairInsertQuery($id1, $id2)
+{
+    $user1 = min($id1, $id2);
+    $user2 = max($id1, $id2);
+    $pair_id = $user1 . $user2;
+    return "INSERT INTO ExchangePair (pair_id, user1_id, user2_id) VALUES ('$pair_id', $user1, $user2)";
+}
+
+function getUserPairInsertQuery($user_id, $pair_id)
+{
+	return "INSERT INTO UserPair (user_id, pair_id) VALUES ('$user_id', '$pair_id')";
+}
+
+// ==============================
+// registration.php queries
+// ==============================
+
+function insertUser($alltuples)
+{
+    global $db_conn;
+    executeBoundSQL("INSERT INTO Users (user_id, name, email, country, city, age, gender, bio)
+						VALUES (:bind1, :bind2, :bind3, :bind4, :bind5, :bind6, :bind7, :bind8)
+						", $alltuples);
+    oci_commit($db_conn);
+}
+
+function insertPreferredPracticeMode($tuple)
+{
+    global $db_conn;
+    executeBoundSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name)
+                        VALUES (:bind1, :bind2)", $tuple);
+    oci_commit($db_conn);
+}
+
+function deleteAllPreferredPracticeModeByUserID($user_id)
+{
+    global $db_conn;
+    executePlainSQL("DELETE FROM PreferredPracticeMode WHERE user_id = '" . $user_id . "'");
+    oci_commit($db_conn);
+}
+
+function checkifExistCountryCityTimeZone($country, $city)
+{
+	global $db_conn;
+	$result = executePlainSQL("SELECT COUNT(*) FROM UserTimeZone WHERE country = '" . $country . "' AND city = '" . $city . "'");
+	$row = oci_fetch_row($result);
+	if ($row[0] > 0)
+		return true;
+	return false;
+}
+
+function insertUserTimezone($country, $city, $timezone)
+{
+	global $db_conn;
+	executePlainSQL("INSERT INTO UserTimeZone (country, city, time_zone) VALUES ('$country', '$city','$timezone')");
+	oci_commit($db_conn);
+}
+
+// JOIN query
+// get TOP user by their review ratings
+function aggregateUserRating($lower_bound)
+{
+	return  "SELECT user_id, name, AVG(rating)
+            FROM Review
+			JOIN Users ON Review.reviewee_id = Users.user_id
+            GROUP BY user_id
+            HAVING AVG(rating) >= '" . $lower_bound . "'";
+}
+
+// Division
+// find how many users participate more than one languages (e.g. bilingual) 
+// TODO
+// the below query is a previous query to be overwritten
+function dividedReviewRating($language_of_interest)
+{
+	return  "SELECT language, grade
+            FROM QuizResult
+            WHERE grade > ALL (SELECT grade
+							FROM QuizResult
+							WHERE language = '" . $language_of_interest . "')";
+}
+
+// ==============================
+// review.php queries
+// ==============================
+
+// Aggregation with Group By
+// review user rating by age group
+function aggregateReviewRating()
+{
+	return  "SELECT age, AVG(rating)
+            FROM Review
+			JOIN Users ON Review.reviewee_id = Users.user_id
+            GROUP BY age";
+}
+
+function loadPartnerByUserIDQuery($user_id)
+{
+	return "SELECT U.user_id, U.name 
+			FROM Users U
+			WHERE user_id IN (
+				SELECT user2_id
+				FROM ExchangePair P
+				WHERE user1_id = '" . $user_id . "'
+				UNION
+				SELECT user1_id
+				FROM ExchangePair P
+				WHERE user2_id = '" . $user_id . "'
+			)";
+}
+
+function loadPairIdByUsersQuery($user_id, $partner_id)
+{
+	return "SELECT EP.*
+            FROM ExchangePair EP";
+}
+
+function deleteExchangePair($user1_id, $user2_id)
+{
+    global $db_conn;
+	$SQL = "DELETE FROM ExchangePair
+			WHERE (user1_id = '$user1_id' AND user2_id = '$user2_id') OR
+				  (user1_id = '$user2_id' AND user2_id = '$user1_id')";
+    executePlainSQL($SQL);
+    oci_commit($db_conn);
+}
+
+function loadReviewByReviewerQuery($user_id)
+{
+	return "SELECT R.*, U.name AS reviewee_name
+			FROM (
+				SELECT pair_id, user2_id AS partner_id
+				FROM ExchangePair
+				WHERE user1_id = '$user_id'
+				UNION
+				SELECT pair_id, user1_id AS partner_id
+				FROM ExchangePair
+				WHERE user2_id = '$user_id') EP
+			JOIN Review R ON R.pair_id = EP.pair_id
+			JOIN Users U ON EP.partner_id = U.user_id
+			WHERE R.reviewee_id = EP.partner_id";
+}
+
+function loadReviewByRevieweeQuery($user_id)
+{
+	return "SELECT R.*, U.user_id AS reviewer_id, U.name AS reviewer_name
+			FROM (
+				SELECT pair_id, user2_id AS partner_id
+				FROM ExchangePair
+				WHERE user1_id = '$user_id'
+				UNION
+				SELECT pair_id, user1_id AS partner_id
+				FROM ExchangePair
+				WHERE user2_id = '$user_id') EP
+			JOIN Review R ON R.pair_id = EP.pair_id
+			JOIN Users U ON EP.partner_id = U.user_id
+			WHERE R.reviewee_id = '$user_id'";
+}
+
+function insertReviewQuery($pair_id, $reviewee_id, $rating, $comment)
+{
+    return "INSERT INTO Review (pair_id, reviewee_id, reviewed_at, rating, review_comment) 
+            VALUES ('" . $pair_id . "', '" . $reviewee_id . "', SYSDATE, " . $rating . ", '" . $comment . "')";
+}
+
+function checkifReviewExistQuery($pair_id, $reviewee_id)
+{
+    return "SELECT COUNT(*) 
+			FROM Review 
+            WHERE pair_id = '" . $pair_id . "' AND reviewee_id = '" . $reviewee_id . "'";
+}
+
+function updateReviewQuery($pair_id, $reviewee_id, $rating, $comment)
+{
+    return "UPDATE Review
+            SET rating = " . $rating . ",
+                review_comment = '" . $comment . "',
+                reviewed_at = SYSDATE
+            WHERE pair_id = '" . $pair_id . "' AND reviewee_id = '" . $reviewee_id . "'";
+}
+
+function getReviewTemplateByRatingQuery($rating)
+{
+	return "SELECT * FROM ReviewTemplate WHERE rating = '" . $rating . "'";
+}
+
+
+// ==============================
+// session.php queries
+// ==============================
+
+
+function getPartnerByUserIDAndTeachingQuery($user_id)
+{
+    return "SELECT U.*, EP.pair_id, P.teaching_language, P.learning_language, UTZ.time_zone
+            FROM ExchangePair EP
+            JOIN Post P ON EP.pair_id = P.pair_id 
+            JOIN Users U ON 
+                (EP.user1_id = '$user_id' AND U.user_id = EP.user2_id)
+                OR 
+                (EP.user2_id = '$user_id' AND U.user_id = EP.user1_id)
+            LEFT JOIN UserTimeZone UTZ ON UTZ.country = U.country AND UTZ.city = U.city";
+}
+
+function getPartnerByUserIDQuery($user_id)
+{
+    return "SELECT U.*, EP.pair_id, P.teaching_language, P.learning_language, UTZ.time_zone
+            FROM ExchangePair EP
+            JOIN Post P ON EP.pair_id = P.pair_id 
+            JOIN Users U ON 
+                (EP.user1_id = '$user_id' AND U.user_id = EP.user2_id)
+                OR 
+                (EP.user2_id = '$user_id' AND U.user_id = EP.user1_id)
+            LEFT JOIN UserTimeZone UTZ ON UTZ.country = U.country AND UTZ.city = U.city";
+}
+
+
+function getSentInPersonSessionByUserIDQuery($user_id)
+{
+    return "SELECT IPS.*, U2.name, UTZ.time_zone
+            FROM ExchangePair EP
+            JOIN InPersonSession IPS ON EP.pair_id = IPS.pair_id
+            JOIN Post P ON EP.pair_id = P.pair_id
+            JOIN Users U2 ON U2.user_id = EP.user2_id
+            JOIN Users U ON EP.user1_id = '$user_id' AND U.user_id = EP.user2_id
+            LEFT JOIN UserTimeZone UTZ ON UTZ.country = U.country AND UTZ.city = U.city";
+}
+
+
+function getSentOnlineSessionByUserIDQuery($user_id)
+{
+    return "SELECT OS.*, U2.name, UTZ.time_zone
+            FROM ExchangePair EP
+            JOIN OnlineSession OS ON EP.pair_id = OS.pair_id
+            JOIN Post P ON EP.pair_id = P.pair_id
+            JOIN Users U2 ON U2.user_id = EP.user2_id
+            JOIN Users U ON EP.user1_id = '$user_id' AND U.user_id = EP.user2_id
+            LEFT JOIN UserTimeZone UTZ ON UTZ.country = U.country AND UTZ.city = U.city";
+}
+
+function getSentTextSessionByUserIDQuery($user_id)
+{
+    return "SELECT TS.*, U2.name, UTZ.time_zone
+            FROM ExchangePair EP
+            JOIN TextSession TS ON EP.pair_id = TS.pair_id
+            JOIN Post P ON EP.pair_id = P.pair_id
+            JOIN Users U2 ON U2.user_id = EP.user2_id
+            JOIN Users U ON EP.user1_id = '$user_id' AND U.user_id = EP.user2_id
+            LEFT JOIN UserTimeZone UTZ ON UTZ.country = U.country AND UTZ.city = U.city";
+}
+
+function getInPersonSessionByUserIDQuery($user_id)
+{
+    return "SELECT IPS.*, U2.name, UTZ.time_zone
+            FROM ExchangePair EP
+            JOIN InPersonSession IPS ON EP.pair_id = IPS.pair_id
+            JOIN Post P ON EP.pair_id = P.pair_id
+            JOIN Users U2 ON U2.user_id = EP.user2_id
+            JOIN Users U ON EP.user2_id = '$user_id' AND U.user_id = EP.user1_id
+            LEFT JOIN UserTimeZone UTZ ON UTZ.country = U.country AND UTZ.city = U.city";
+}
+
+
+function getOnlineSessionByUserIDQuery($user_id)
+{
+    return "SELECT OS.*, U2.name, UTZ.time_zone
+            FROM ExchangePair EP
+            JOIN OnlineSession OS ON EP.pair_id = OS.pair_id
+            JOIN Post P ON EP.pair_id = P.pair_id
+            JOIN Users U2 ON U2.user_id = EP.user2_id
+            JOIN Users U ON EP.user2_id = '$user_id' AND U.user_id = EP.user1_id
+            LEFT JOIN UserTimeZone UTZ ON UTZ.country = U.country AND UTZ.city = U.city";
+}
+
+function getTextSessionByUserIDQuery($user_id)
+{
+    return "SELECT TS.*, U2.name, UTZ.time_zone
+            FROM ExchangePair EP
+            JOIN TextSession TS ON EP.pair_id = TS.pair_id
+            JOIN Post P ON EP.pair_id = P.pair_id
+            JOIN Users U2 ON U2.user_id = EP.user2_id
+            JOIN Users U ON EP.user2_id = '$user_id' AND U.user_id = EP.user1_id
+            LEFT JOIN UserTimeZone UTZ ON UTZ.country = U.country AND UTZ.city = U.city";
+}
+
+function getAllInPersonSessionByUserIDQuery($user_id)
+{
+    return "SELECT IPS.*, U2.name, UTZ.time_zone
+            FROM ExchangePair EP
+            JOIN InPersonSession IPS ON EP.pair_id = IPS.pair_id
+            JOIN Post P ON EP.pair_id = P.pair_id
+            JOIN Users U2 ON U2.user_id = EP.user2_id
+            JOIN Users U ON 
+                (EP.user1_id = '$user_id' AND U.user_id = EP.user2_id)
+                OR 
+                (EP.user2_id = '$user_id' AND U.user_id = EP.user1_id)
+            LEFT JOIN UserTimeZone UTZ ON UTZ.country = U.country AND UTZ.city = U.city";
+}
+
+
+function getAllOnlineSessionByUserIDQuery($user_id)
+{
+    return "SELECT OS.*, U2.name, UTZ.time_zone
+            FROM ExchangePair EP
+            JOIN OnlineSession OS ON EP.pair_id = OS.pair_id
+            JOIN Post P ON EP.pair_id = P.pair_id
+            JOIN Users U2 ON U2.user_id = EP.user2_id
+            JOIN Users U ON 
+                (EP.user1_id = '$user_id' AND U.user_id = EP.user2_id)
+                OR 
+                (EP.user2_id = '$user_id' AND U.user_id = EP.user1_id)
+            LEFT JOIN UserTimeZone UTZ ON UTZ.country = U.country AND UTZ.city = U.city";
+}
+
+function getAllTextSessionByUserIDQuery($user_id)
+{
+    return "SELECT TS.*, U2.name, UTZ.time_zone
+            FROM ExchangePair EP
+            JOIN TextSession TS ON EP.pair_id = TS.pair_id
+            JOIN Post P ON EP.pair_id = P.pair_id
+            JOIN Users U2 ON U2.user_id = EP.user2_id
+            JOIN Users U ON 
+                (EP.user1_id = '$user_id' AND U.user_id = EP.user2_id)
+                OR 
+                (EP.user2_id = '$user_id' AND U.user_id = EP.user1_id)
+            LEFT JOIN UserTimeZone UTZ ON UTZ.country = U.country AND UTZ.city = U.city";
+}
+
+function getCountryCityByUserID($user_id) {
+    return "SELECT U.city, U.country
+            FROM Users U
+            WHERE U.user_id = '$user_id'";
+}
+
+function getPartnerByPairID($pair_id) {
+    return "SELECT EP.user2_id
+            FROM ExchangePair EP
+            WHERE EP.pair_id = '$pair_id'";
+}
+
+function insertInPersonSession($pair_id, $time, $address, $country, $city)
+{
+    global $db_conn;
+    $result = executePlainSQL("SELECT InPersonSession_seq.NEXTVAL FROM dual");
+    $row = oci_fetch_array($result, OCI_ASSOC);
+    $session_id = $row['NEXTVAL'];
+
+    $tuple = array(
+        ":bind1" => $session_id,
+        ":bind2" => $pair_id,
+        ":bind3" => 0,
+        ":bind4" => $time,
+        ":bind5" => $country,
+        ":bind6" => $city,
+        ":bind7" => $address
+    );
+
+    executeBoundSQL(
+        "INSERT INTO InPersonSession (session_id, pair_id, confirmed, time, country, city, address)
+         VALUES (:bind1, :bind2, :bind3, TO_TIMESTAMP(:bind4, 'YYYY-MM-DD HH24:MI:SS'), :bind5, :bind6, :bind7)",
+        array($tuple)
+    );
+    oci_commit($db_conn);
+}
+
+function insertOnlineSession($pair_id, $time, $access_link)
+{
+    global $db_conn;
+    $result = executePlainSQL("SELECT OnlineSession_seq.NEXTVAL FROM dual");
+    $row = oci_fetch_array($result, OCI_ASSOC);
+    $session_id = $row['NEXTVAL'];
+
+    $tuple = array(
+        ":bind1" => $session_id,
+        ":bind2" => $pair_id,
+        ":bind3" => 0,
+        ":bind4" => $time,
+        ":bind5" => $access_link
+    );
+
+    executeBoundSQL(
+        "INSERT INTO OnlineSession (session_id, pair_id, confirmed, time, access_link)
+         VALUES (:bind1, :bind2, :bind3, TO_TIMESTAMP(:bind4, 'YYYY-MM-DD HH24:MI:SS'), :bind5)",
+        array($tuple)
+    );
+    oci_commit($db_conn);
+}
+
+function insertTextSession($pair_id, $time, $record)
+{
+	global $db_conn;
+	$result = executePlainSQL("SELECT TextSession_seq.NEXTVAL FROM dual");
+	$row = oci_fetch_array($result, OCI_ASSOC);
+    $session_id = $row['NEXTVAL'];
+
+	 $tuple = array(
+        ":bind1" => $session_id,
+        ":bind2" => $pair_id,
+        ":bind3" => 0,
+        ":bind4" => $time,
+        ":bind5" => $record
+    );
+
+    executeBoundSQL(
+        "INSERT INTO TextSession (session_id, pair_id, confirmed, time, record)
+         VALUES (:bind1, :bind2, :bind3, TO_TIMESTAMP(:bind4, 'YYYY-MM-DD HH24:MI:SS'), :bind5)",
+        array($tuple)
+    );
+    oci_commit($db_conn);
+}
+
+
+// ==============================
+// post.php queries
+// ==============================
+
+function insertPost($user_id, $availability, $learningLang, $teachingLang, $content)
+{
+	global $db_conn;
+	$result = executePlainSQL("SELECT Post_seq.NEXTVAL FROM dual");
+	$row = oci_fetch_array($result, OCI_ASSOC);
+	$post_id = $row['NEXTVAL'];
+	$tuple = array(
+		":bind1" => $post_id,
+		":bind2" => ' ', 
+		":bind3" => $user_id,
+		":bind4" => $availability,
+		":bind5" => $learningLang,
+		":bind6" => $teachingLang,
+		":bind7" => $content,
+        ":bind8" => 'Open'
+	);
+	executeBoundSQL(
+		"INSERT INTO Post (
+			post_id, pair_id, user_id, availability, learning_language,
+			teaching_language, content, created_at, accepted_at, status
+		) VALUES (
+			:bind1, :bind2, :bind3, :bind4, :bind5,
+			:bind6, :bind7, SYSDATE, NULL, :bind8
+		)",
+		array($tuple)
+	);
+	oci_commit($db_conn);
+}
+
+function getPostByUserIDQuery($user_id)
+{
+    return "SELECT * FROM Post WHERE user_id = '" . $user_id . "'";
+}
+
+
+// ==============================
+// profile.php queries
+// ==============================
+
+function updateProfile($user_id, $user_name, $country, $city, $age, $gender, $bio) 
+{
+    global $db_conn;
+    $SQL = "UPDATE Users
+            SET name = '$user_name', country = '$country', city = '$city', age = '$age', gender = '$gender', bio = '$bio'
+            WHERE user_id = '$user_id'";
+    executePlainSQL($SQL);
+    oci_commit($db_conn);
+}
+
+function getProfileByUserQuery($user_id)
+{
+    return "SELECT U.*, PPM.mode_name
+            FROM Users U
+            JOIN PreferredPracticeMode PPM ON U.user_id = PPM.user_id 
+            WHERE U.user_id = '" . $user_id . "'";
+}
+
+
+// ==============================
+// admin-dashboard.php queries
+// ==============================
+
+// Nested Aggregation with Group By
+// find the country with the highest average review rating
+function getCountryReviewStatsWithGlobalAvgComparisonQuery()
+{
+    return "SELECT
+                country,
+                avg_rating,
+                overall_stats.overall_avg,
+                overall_stats.global_min,
+                overall_stats.global_max
+            FROM (
+                SELECT u.country, AVG(r.rating) AS avg_rating
+                FROM Review r
+                JOIN Users u ON r.reviewee_id = u.user_id
+                GROUP BY u.country
+            ) country_avg
+            CROSS JOIN (
+                SELECT
+                    AVG(avg_rating) AS overall_avg,
+                    MIN(avg_rating) AS global_min,
+                    MAX(avg_rating) AS global_max
+                FROM (
+                    SELECT u.country, AVG(r.rating) AS avg_rating
+                    FROM Review r
+                    JOIN Users u ON r.reviewee_id = u.user_id
+                    GROUP BY u.country
+                )
+            ) overall_stats
+            ORDER BY country";
+}
+
+// Demo-ing the Query: Aggregation with GROUP BY
+function getAcceptedRequestByAgeGroupQuery()
+{
+    return "SELECT
+            age_group_start,
+            accepted_count,
+            total_count,
+            ROUND(accepted_count * 1.0 / total_count, 2) AS acceptance_rate
+            FROM (
+                SELECT
+                    FLOOR(u.age / 10) * 10 AS age_group_start,
+                    COUNT(CASE WHEN r.status = 'Accepted' THEN 1 END) AS accepted_count,
+                    COUNT(*) AS total_count
+                FROM Request r
+                JOIN Users u ON r.user_id = u.user_id
+                WHERE u.age IS NOT NULL
+                GROUP BY FLOOR(u.age / 10)
+            )
+            ORDER BY age_group_start";
+}
+
+// Demo-ing the Query: Aggregation with HAVING
+function getRevieweeLessThanRatingQuery($rating)
+{
+    $rating = (int)$rating;
+    return "SELECT 
+                R.reviewee_id,
+                Reviewee.name AS reviewee_name,
+                EP.user1_id AS reviewer_id,
+                Reviewer.name AS reviewer_name,
+                R.rating,
+                DBMS_LOB.SUBSTR(R.review_comment, 4000, 1) AS review_comment,
+                R.reviewed_at
+            FROM Review R
+            JOIN ExchangePair EP ON R.pair_id = EP.pair_id
+            JOIN Users Reviewee ON R.reviewee_id = Reviewee.user_id
+            JOIN Users Reviewer ON EP.user1_id = Reviewer.user_id
+            WHERE EP.user2_id = R.reviewee_id
+            AND R.reviewee_id IN (
+                SELECT R2.reviewee_id
+                FROM Review R2
+                GROUP BY R2.reviewee_id
+                HAVING AVG(R2.rating) < $rating
+            )
+            
+            UNION
+            
+            SELECT 
+                R.reviewee_id,
+                Reviewee.name AS reviewee_name,
+                EP.user2_id AS reviewer_id,
+                Reviewer.name AS reviewer_name,
+                R.rating,
+                DBMS_LOB.SUBSTR(R.review_comment, 4000, 1) AS review_comment,
+                R.reviewed_at
+            FROM Review R
+            JOIN ExchangePair EP ON R.pair_id = EP.pair_id
+            JOIN Users Reviewee ON R.reviewee_id = Reviewee.user_id
+            JOIN Users Reviewer ON EP.user2_id = Reviewer.user_id
+            WHERE EP.user1_id = R.reviewee_id
+            AND R.reviewee_id IN (
+                SELECT R2.reviewee_id
+                FROM Review R2
+                GROUP BY R2.reviewee_id
+                HAVING AVG(R2.rating) < $rating
+            )
+            ORDER BY reviewee_id, reviewed_at DESC";
+}
+
+// Division
+function getUserPreferredAllPracticeModeQuery()
+{
+    return "SELECT COUNT(*) AS user_count
+            FROM Users u
+            WHERE NOT EXISTS (
+                SELECT pm.mode_name
+                FROM PracticeMode pm
+                MINUS
+                SELECT ppm.mode_name
+                FROM PreferredPracticeMode ppm
+                WHERE ppm.user_id = u.user_id
+            )";
+}
+
+// Division
+function countUsersWithExactModesQuery($countModes, $modes)
+{
+    return "SELECT COUNT(*) AS user_count
+            FROM (
+                SELECT user_id
+                FROM PreferredPracticeMode
+                GROUP BY user_id
+                HAVING 
+                    COUNT(DISTINCT mode_name) = $countModes
+                    AND COUNT(DISTINCT CASE WHEN mode_name IN ($modes) THEN mode_name END) = $countModes
+            ) subquery";
+}
+
+
+// ==============================
+// admin-management.php queries
+// ==============================
+
+function getReviewTemplateQuery()
+{
+    return "SELECT * FROM ReviewTemplate ORDER BY rating ASC";
+}
+
+function udpateReviewTemplateQuery($rating, $comment_template)
+{
+    return "UPDATE ReviewTemplate SET comment_template = '" . $comment_template . "' WHERE rating = '" . $rating . "'";
+}
+
+function deleteReviewTemplateByRatingQuery($rating)
+{
+    return "DELETE FROM ReviewTemplate WHERE rating = '" . $rating . "'";
+}
+
+// PRINT STATEMENTS START HERE
+
+function printUsers()
+{ //prints results from a select statement
+	global $db_conn;
+	$result = executePlainSQL("SELECT * FROM Users");
+	echo "<br>Retrieved data from table Users:<br>";
+	echo "<table>";
+	echo "<tr><th>ID</th><th>Name</th><th>Email</th><th>Country</th><th>City</th><th>Age</th><th>Gender</th><th>Bio</th></tr>";
+	while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
+		echo "<tr>";
+		foreach ($row as $value) {
+			if (is_object($value)) 
+				$value = $value->load();
+			echo "<td>" . htmlspecialchars($value) . "</td>";
+		}
+		echo "</tr>";
+	}
+	echo "</table>";
+}
+
+function printUserTimeZone()
+{
+	global $db_conn;
+	$result = executePlainSQL("SELECT * FROM UserTimeZone");
+	echo "<br>Retrieved data from table UserTimeZone:<br>";
+	echo "<table>";
+	echo "<tr><th>Country</th><th>City</th><th>TimeZone</th></tr>";
+	while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
+		echo "<tr>";
+		foreach ($row as $value) {
+			if (is_object($value)) 
+				$value = $value->load();
+			echo "<td>" . htmlspecialchars($value) . "</td>";
+		}
+		echo "</tr>";
+	}
+	echo "</table>";
+}
+
+function printPracticeMode()
+{
+	global $db_conn;
+	$table = 'PracticeMode';
+	$result = executePlainSQL("SELECT * FROM $table");
+	echo "<br>Retrieved data from table $table:<br>";
+	echo "<table>";
+	echo "<tr><th>Mode_Name</th><th>Mode_Description</th></tr>";
+	while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
+		echo "<tr>";
+		foreach ($row as $value) {
+			if (is_object($value)) 
+				$value = $value->load();
+			echo "<td>" . htmlspecialchars($value) . "</td>";
+		}
+		echo "</tr>";
+	}
+	echo "</table>";
+}
+
+function printPreferredPracticeMode()
+{
+	global $db_conn;
+	$table = 'PreferredPracticeMode';
+	$result = executePlainSQL("SELECT * FROM $table");
+	echo "<br>Retrieved data from table $table:<br>";
+	echo "<table>";
+	echo "<tr><th>User_id</th><th>Mode_Name</th></tr>";
+	while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
+		echo "<tr>";
+		foreach ($row as $value) {
+			if (is_object($value)) 
+				$value = $value->load();
+			echo "<td>" . htmlspecialchars($value) . "</td>";
+		}
+		echo "</tr>";
+	}
+	echo "</table>";
+}
+
+function printRequest()
+{
+	global $db_conn;
+	$result = executePlainSQL("SELECT * FROM Request");
+	echo "<br>Retrieved data from table Request:<br>";
+	echo "<table border='1'>";
+	echo "<tr>
+			<th>Request ID</th>
+			<th>User ID</th>
+			<th>Post ID</th>
+			<th>Content</th>
+			<th>Availability</th>
+			<th>Status</th>
+			<th>Requested At</th>
+		</tr>";
+	while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
+		echo "<tr>";
+		echo "<td>" . htmlspecialchars($row["REQUEST_ID"]) . "</td>";
+		echo "<td>" . htmlspecialchars($row["USER_ID"]) . "</td>";
+		echo "<td>" . htmlspecialchars($row["POST_ID"]) . "</td>";
+		$content = is_object($row["CONTENT"]) ? $row["CONTENT"]->load() : $row["CONTENT"];
+		$availability = is_object($row["AVAILABILITY"]) ? $row["AVAILABILITY"]->load() : $row["AVAILABILITY"];
+		echo "<td>" . htmlspecialchars($content) . "</td>";
+		echo "<td>" . htmlspecialchars($availability) . "</td>";
+		echo "<td>" . htmlspecialchars($row["STATUS"]) . "</td>";
+		echo "<td>" . htmlspecialchars($row["REQUESTED_AT"]) . "</td>";
+		echo "</tr>";
+	}
+	echo "</table>";
+}
+
+function printPost()
+{
+    global $db_conn;
+    $result = executePlainSQL("SELECT * FROM Post ORDER BY Post_id DESC");
+    echo "<br>Retrieved data from table Post:<br>";
+    echo "<table border='1'>";
+    echo "<tr>
+            <th>POST_ID</th><th>PAIR_ID</th><th>USER_ID</th><th>Availability</th>
+            <th>Learning Lang</th><th>Teaching Lang</th>
+            <th>Content</th><th>Created At</th><th>Accepted At</th><th>Status</th>
+          </tr>";
+    while ($row = oci_fetch_array($result, OCI_ASSOC+OCI_RETURN_LOBS)) {
+        echo "<tr>";
+        foreach ($row as $key => $value)
+            echo "<td>" . htmlspecialchars($value ?? '') . "</td>";
+        echo "</tr>";
+    }
+    echo "</table>";
+}
+
+
+function printExchangePair()
+{
+	global $db_conn;
+	$result = executePlainSQL("SELECT * FROM ExchangePair");
+	echo "<br>Retrieved data from table ExchangePair:<br>";
+	echo "<table>";
+	echo "<tr><th>pair_id</th><th>user1_id</th><th>user2_id</th></tr>";
+	while ($row = OCI_Fetch_Array($result, OCI_ASSOC))
+		echo "<tr><td>" . $row["PAIR_ID"] . "</td><td>" . $row["USER1_ID"] . "</td><td>" . $row["USER2_ID"] . "</td></tr>";
+	echo "</table>";
+}
+
+function printUserPair()
+{
+	global $db_conn;
+	$result = executePlainSQL("SELECT * FROM UserPair");
+	echo "<br>Retrieved data from table UserPair:<br>";
+	echo "<table>";
+	echo "<tr><th>user_id</th><th>pair_id</th></tr>";
+	while ($row = OCI_Fetch_Array($result, OCI_ASSOC))
+		echo "<tr><td>" . $row["USER_ID"] . "</td><td>" . $row["PAIR_ID"] . "</td></tr>";
+	echo "</table>";
+}
+
+function printReview()
+{
+	global $db_conn;
+	$result = executePlainSQL("SELECT * FROM Review");
+	echo "<br>Retrieved data from table Review:<br>";
+	echo "<table>";
+	echo "<tr><th>pair_id</th><th>reviewee_id</th><th>reviewed_at</th><th>rating</th><th>comment</th></tr>";
+	while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
+		$row["REVIEW_COMMENT"] = is_object($row['REVIEW_COMMENT']) ? $row["REVIEW_COMMENT"]->load() : $row["REVIEW_COMMENT"];
+		echo "<tr>
+				<td>" . htmlspecialchars($row["PAIR_ID"]) . "</td>
+				<td>" . htmlspecialchars($row["REVIEWEE_ID"]) . "</td>
+				<td>" . htmlspecialchars($row["REVIEWED_AT"]) . "</td>
+				<td>" . htmlspecialchars($row["RATING"]) . "</td>
+				<td>" . htmlspecialchars($row["REVIEW_COMMENT"]) . "</td>
+			  </tr>";
+	}
+	echo "</table>";
+}
+
+function printReviewTemplate()
+{
+	global $db_conn;
+	$result = executePlainSQL("SELECT * FROM ReviewTemplate ORDER BY rating DESC");
+	echo "<br>Retrieved data from table ReviewTemplate:<br>";
+	echo "<table>";
+	echo "<tr><th>rating</th><th>star_label</th><th>comment_template</th></tr>";
+	while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
+		echo "<tr>
+				<td>" . htmlspecialchars($row["RATING"]) . "</td>
+				<td>" . htmlspecialchars($row["STAR_LABEL"]) . "</td>
+				<td>" . htmlspecialchars($row["COMMENT_TEMPLATE"]) . "</td>
+			  </tr>";
+	}
+	echo "</table>";
+}
+
+function printOnlineSession()
+{ //prints results from a select statement
+	global $db_conn;
+	$result = executePlainSQL("SELECT * FROM OnlineSession ORDER BY session_id DESC");
+	echo "<br>Retrieved data from table OnlineSession:<br>";
+	echo "<table border='1'>";
+	echo "<thead><tr>
+		<th>Session ID</th>
+		<th>Pair ID</th>
+		<th>Confirmed</th>
+		<th>Time</th>
+		<th>Access Link</th>
+	</tr></thead>";
+	echo "<tbody>";
+	while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
+		echo "<tr>";
+		echo "<td>" . $row["SESSION_ID"] . "</td>";
+		echo "<td>" . $row["PAIR_ID"] . "</td>";
+		echo "<td>" . $row["CONFIRMED"] . "</td>";
+		echo "<td>" . $row["TIME"] . "</td>";
+		echo "<td>" . $row["ACCESS_LINK"] . "</td>";
+		echo "</tr>";
+	}
+	echo "</tbody></table>";
+}
+
+function printTextSession()
+{
+	global $db_conn;
+	$result = executePlainSQL("SELECT * FROM TextSession ORDER BY session_id DESC");
+	echo "<br>Retrieved data from table TextSession:<br>";
+	echo "<table border='1'>";
+	echo "<thead><tr>
+		<th>Session ID</th>
+		<th>Pair ID</th>
+		<th>Confirmed</th>
+		<th>Time</th>
+		<th>Record</th>
+	</tr></thead><tbody>";
+	while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
+		echo "<tr>";
+		echo "<td>" . $row["SESSION_ID"] . "</td>";
+		echo "<td>" . $row["PAIR_ID"] . "</td>";
+		echo "<td>" . $row["CONFIRMED"] . "</td>";
+		echo "<td>" . $row["TIME"] . "</td>";
+		// handle CLOB data type
+		if (is_object($row["RECORD"]) && get_class($row["RECORD"]) == "OCILob") {
+			echo "<td>" . $row["RECORD"]->load() . "</td>";
+		} else {
+			echo "<td>" . $row["RECORD"] . "</td>";
+		}
+		echo "</tr>";
+	}
+	echo "</tbody></table>";
+}
+
+function printInPersonSession()
+{
+	global $db_conn;
+	$result = executePlainSQL("SELECT * FROM InPersonSession ORDER BY session_id DESC");
+	echo "<br>Retrieved data from table InPersonSession:<br>";
+	echo "<table border='1'>";
+	echo "<thead><tr>
+		<th>Session ID</th>
+		<th>Pair ID</th>
+		<th>Confirmed</th>
+		<th>Time</th>
+		<th>Country</th>
+		<th>City</th>
+		<th>Address</th>
+	</tr></thead><tbody>";
+	while ($row = OCI_Fetch_Array($result, OCI_ASSOC)) {
+		echo "<tr>";
+		echo "<td>" . $row["SESSION_ID"] . "</td>";
+		echo "<td>" . $row["PAIR_ID"] . "</td>";
+		echo "<td>" . $row["CONFIRMED"] . "</td>";
+		echo "<td>" . $row["TIME"] . "</td>";
+		echo "<td>" . $row["COUNTRY"] . "</td>";
+		echo "<td>" . $row["CITY"] . "</td>";
+		echo "<td>" . $row["ADDRESS"] . "</td>";
+		echo "</tr>";
+	}
+	echo "</tbody></table>";
+}
 
 ?>
