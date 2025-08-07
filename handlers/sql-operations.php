@@ -815,6 +815,21 @@ function getRequestStatusUpdateQuery($request_id, $status)
 			WHERE request_id ='" . $request_id . "'";
 }
 
+// Projection
+function getDataByColumns($columns, $table)
+{
+    global $db_conn;
+    if (empty($columns)) return [];
+    $query = "SELECT DISTINCT " . implode(", ", $columns) . " FROM " . $table;
+    $result = executePlainSQL($query);
+    $data = [];
+    while (($row = OCI_Fetch_Array($result, OCI_ASSOC + OCI_RETURN_NULLS)) !== false) {
+        $row = is_object($row) ? $row->load() : $row;
+        $data[] = $row;
+    }
+    return $data;
+}
+
 function getCheckExistPairCountQuery($id1, $id2)
 {
 	$user1 = min($id1, $id2);
@@ -880,43 +895,9 @@ function insertUserTimezone($country, $city, $timezone)
 	oci_commit($db_conn);
 }
 
-// JOIN query
-// get TOP user by their review ratings
-function aggregateUserRating($lower_bound)
-{
-	return  "SELECT user_id, name, AVG(rating)
-            FROM Review
-			JOIN Users ON Review.reviewee_id = Users.user_id
-            GROUP BY user_id
-            HAVING AVG(rating) >= '" . $lower_bound . "'";
-}
-
-// Division
-// find how many users participate more than one languages (e.g. bilingual) 
-// TODO
-// the below query is a previous query to be overwritten
-function dividedReviewRating($language_of_interest)
-{
-	return  "SELECT language, grade
-            FROM QuizResult
-            WHERE grade > ALL (SELECT grade
-							FROM QuizResult
-							WHERE language = '" . $language_of_interest . "')";
-}
-
 // ==============================
 // review.php queries
 // ==============================
-
-// Aggregation with Group By
-// review user rating by age group
-function aggregateReviewRating()
-{
-	return  "SELECT age, AVG(rating)
-            FROM Review
-			JOIN Users ON Review.reviewee_id = Users.user_id
-            GROUP BY age";
-}
 
 function loadPartnerByUserIDQuery($user_id)
 {
@@ -1008,11 +989,9 @@ function getReviewTemplateByRatingQuery($rating)
 	return "SELECT * FROM ReviewTemplate WHERE rating = '" . $rating . "'";
 }
 
-
 // ==============================
 // session.php queries
 // ==============================
-
 
 function getPartnerByUserIDAndTeachingQuery($user_id, $teaching_lang)
 {
@@ -1052,7 +1031,6 @@ function getSentInPersonSessionByUserIDQuery($user_id)
     return "SELECT IPS.*, U2.name, UTZ.time_zone
             FROM ExchangePair EP
             JOIN InPersonSession IPS ON EP.pair_id = IPS.pair_id
-            JOIN Post P ON EP.pair_id = P.pair_id
             JOIN Users U2 ON U2.user_id = EP.user2_id
             JOIN Users U ON EP.user1_id = '$user_id' AND U.user_id = EP.user2_id
             LEFT JOIN UserTimeZone UTZ ON UTZ.country = U.country AND UTZ.city = U.city";
@@ -1064,7 +1042,6 @@ function getSentOnlineSessionByUserIDQuery($user_id)
     return "SELECT OS.*, U2.name, UTZ.time_zone
             FROM ExchangePair EP
             JOIN OnlineSession OS ON EP.pair_id = OS.pair_id
-            JOIN Post P ON EP.pair_id = P.pair_id
             JOIN Users U2 ON U2.user_id = EP.user2_id
             JOIN Users U ON EP.user1_id = '$user_id' AND U.user_id = EP.user2_id
             LEFT JOIN UserTimeZone UTZ ON UTZ.country = U.country AND UTZ.city = U.city";
@@ -1075,7 +1052,6 @@ function getSentTextSessionByUserIDQuery($user_id)
     return "SELECT TS.*, U2.name, UTZ.time_zone
             FROM ExchangePair EP
             JOIN TextSession TS ON EP.pair_id = TS.pair_id
-            JOIN Post P ON EP.pair_id = P.pair_id
             JOIN Users U2 ON U2.user_id = EP.user2_id
             JOIN Users U ON EP.user1_id = '$user_id' AND U.user_id = EP.user2_id
             LEFT JOIN UserTimeZone UTZ ON UTZ.country = U.country AND UTZ.city = U.city";
@@ -1241,7 +1217,6 @@ function insertTextSession($pair_id, $time, $record)
     oci_commit($db_conn);
 }
 
-
 // ==============================
 // post.php queries
 // ==============================
@@ -1308,7 +1283,6 @@ function getProfileByUserQuery($user_id)
             WHERE U.user_id = '" . $user_id . "'";
 }
 
-
 // ==============================
 // admin-dashboard.php queries
 // ==============================
@@ -1344,7 +1318,7 @@ function getCountryReviewStatsWithGlobalAvgComparisonQuery()
             ORDER BY country";
 }
 
-// Demo-ing the Query: Aggregation with GROUP BY
+// Aggregation with GROUP BY
 function getAcceptedRequestByAgeGroupQuery()
 {
     return "SELECT
@@ -1365,7 +1339,7 @@ function getAcceptedRequestByAgeGroupQuery()
             ORDER BY age_group_start";
 }
 
-// Demo-ing the Query: Aggregation with HAVING
+// Aggregation with HAVING
 function getRevieweeLessThanRatingQuery($rating)
 {
     $rating = (int)$rating;
@@ -1442,7 +1416,6 @@ function countUsersWithExactModesQuery($countModes, $modes)
             ) subquery";
 }
 
-
 // ==============================
 // admin-management.php queries
 // ==============================
@@ -1465,7 +1438,7 @@ function deleteReviewTemplateByRatingQuery($rating)
 // PRINT STATEMENTS START HERE
 
 function printUsers()
-{ //prints results from a select statement
+{
 	global $db_conn;
 	$result = executePlainSQL("SELECT * FROM Users");
 	echo "<br>Retrieved data from table Users:<br>";
@@ -1657,7 +1630,7 @@ function printReviewTemplate()
 }
 
 function printOnlineSession()
-{ //prints results from a select statement
+{
 	global $db_conn;
 	$result = executePlainSQL("SELECT * FROM OnlineSession ORDER BY session_id DESC");
 	echo "<br>Retrieved data from table OnlineSession:<br>";
