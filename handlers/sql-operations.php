@@ -364,9 +364,9 @@ function insertPostData()
     $posts = [
         // pair_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status
         ['U002U005', 'U002', 'Evenings', 'Spanish', 'English', "Looking for Spanish speakers to exchange with.", '2025-07-01', '2025-07-12', 'Accepted'],
-        ['U001U005', 'U001', 'Mornings', 'Japanese', 'French', "Looking for a native Japanese speaker to practice casual conversation. I can help with French.", '2025-07-02', '2025-07-15', 'Accepted'],
+        ['U001U005', 'U001', 'Mornings', 'Japanese', 'French', "Looking for a native Japanese speaker to practice casual conversation. I can help with French.", '2025-07-02', '2025-07-15', 'Declined'],
         ['',         'U001', 'Mornings', 'Japanese', 'English', "Interested in Japanese culture and casual chat.", '2025-07-03', '', 'Open'],
-        ['',         'U001', 'Weekends', 'French', 'Mandarin', "French learner seeking patient native Mandarin speakers.", '2025-07-04', '2025-07-12', 'Cancelled'],
+        ['',         'U001', 'Weekends', 'French', 'Mandarin', "French learner seeking patient native Mandarin speakers.", '2025-07-04', '2025-07-12', 'Accepted'],
         ['',         'U001', 'Flexible', 'Korean', 'English', "Want to improve Korean for travel.", '2025-07-05', '2025-07-14', 'Open'],
         ['',         'U001', 'Evenings', 'German', 'Spanish', "Offering Spanish practice, learning German from scratch.", '2025-07-06', '2025-07-16', 'Open'],
         [null,       'U003', 'Weekends', 'French',  'English', "Can teach English on weekends, learning French.", '2025-07-02', null,       'Open'],
@@ -412,14 +412,14 @@ function insertRequestData()
     $requests = [
         ['R001', 'U001', '3', "Hi Diana, I'd like to practice Mandarin next week.", 'Weekdays after 6 PM', 'Pending', '2025-07-10'],
         ['R002', 'U001', '4', "Hi Eve, your Japanese post looks interesting!", 'Weekends', 'Accepted', '2025-07-12'],
-        ['R003', 'U002', '5', "Hi Alice, I can help you with English.", 'Evenings', 'Declined', '2025-07-13'],
-        ['R004', 'U002', '2', "Hey Charlie, let's practice French this weekend.", 'Weekends', 'Pending', '2025-07-14'],
+        ['R003', 'U002', '5', "Hi Alice, I can help you with English.", 'Evenings', 'Pending', '2025-07-13'],
+        ['R004', 'U002', '2', "Hey Charlie, let's practice French this weekend.", 'Weekends', 'Accepted', '2025-07-14'],
         ['R005', 'U003', '1', "Bob, I'm free evenings to practice Spanish.", 'Evenings', 'Accepted', '2025-07-14'],
         ['R006', 'U003', '4', "Eve, let's meet and practice.", 'Flexible', 'Declined', '2025-07-15'],
         ['R007', 'U004', '5', "Alice, interested in language exchange.", 'Evenings', 'Pending', '2025-07-15'],
         ['R008', 'U004', '1', "Bob, your Spanish looks great.", 'Evenings', 'Accepted', '2025-07-16'],
         ['R009', 'U005', '2', "Charlie, can we meet on the weekend?", 'Weekends', 'Declined', '2025-07-17'],
-        ['R010', 'U005', '3', "Peter, let's meet this Tuesday or Wednesday.", 'Mornings', 'Accepted', '2025-07-18'],
+        ['R010', 'U005', '3', "Peter, let's meet this Tuesday or Wednesday.", 'Mornings', 'Pending', '2025-07-18'],
         ['R010', 'U006', '6', "Ryan, I'd love to practice Japanese with you.", 'Weekends', 'Accepted', '2025-07-18'],
         ['R010', 'U006', '6', "Naomi, your post caught my attention, want to partner up?", 'Weekends', 'Declined', '2025-07-19'],
         ['R010', 'U007', '7', "Zoe, would love to learn Korean from you.", 'Mornings', 'Accepted', '2025-07-20'],
@@ -1215,6 +1215,15 @@ function insertTextSession($pair_id, $time, $record)
          VALUES (:bind1, :bind2, :bind3, TO_TIMESTAMP(:bind4, 'YYYY-MM-DD HH24:MI:SS'), :bind5)",
         array($tuple)
     );
+    oci_commit($db_conn);
+}
+
+function updateTextRecord($session_id, $record) {
+    global $db_conn;
+    $SQL = "UPDATE TextSession
+            SET record = '$record'
+            WHERE session_id = '$session_id'";
+    executePlainSQL($SQL);
     oci_commit($db_conn);
 }
 
