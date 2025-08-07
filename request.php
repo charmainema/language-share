@@ -13,6 +13,7 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 
 include('includes/db-connection.php');
 include('handlers/sql-operations.php');
+include('includes/alerts.php');
 
 connectToDB();
 

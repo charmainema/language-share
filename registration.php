@@ -260,7 +260,7 @@ https://www.w3schools.com/bootstrap5/index.php
 			echo '<div class="spinner-border text-success me-2" role="status" aria-hidden="true"></div>';
 			echo '<div>Registration successful! You will be redirected to the homepage in 5 seconds.</div>';
 			echo '</div>';
-			#echo "<script> setTimeout(function() {window.location.href = 'index.php';}, 5000);</script>";
+			echo "<script> setTimeout(function() {window.location.href = 'index.php';}, 5000);</script>";
 		} else {
 			renderAutoDismissAlert('profileInsertAlert', 'danger', 'Failed to insert profile!');
 		}
