@@ -408,7 +408,8 @@ https://www.w3schools.com/bootstrap5/index.php
                     $partner_name 		= htmlspecialchars($session['NAME'] ?? '');
                     $time 	            = htmlspecialchars($session['TIME'] ?? '');
                     $time_zone          = htmlspecialchars($session['TIME_ZONE'] ?? '');
-                    //$record             = htmlspecialchars($session['RECORD']);
+                    $session_id         = htmlspecialchars($session['SESSION_ID'] ?? '');
+                    $record             = $session['RECORD']->load();
                     echo '
                     <div class="col-md-4">
                         <div class="card mb-3">
@@ -420,9 +421,9 @@ https://www.w3schools.com/bootstrap5/index.php
                                 <form method="post">
                                     <div class="mb-3">
                                         <label class="form-label" for="record"><strong>Record:</strong></label>
-                                        <textarea class="form-control" name="record">display record here</textarea>
+                                        <textarea class="form-control" name="record-text" required>' . $record . '</textarea>
                                     </div>
-                                    <button type="submit" class="btn btn-primary">Submit</button>
+                                    <button type="submit" class="btn btn-primary" name="record" value="' . $session_id . '">Submit</button>
                                 </form>
                             </div>
                         </div>
@@ -663,16 +664,9 @@ https://www.w3schools.com/bootstrap5/index.php
 		renderAutoDismissAlert('sessionSuccessAlert', 'success', 'Session invite sent successfully.');
 	}
 
-    function getPartnersByTeachingLang($user_id, $teaching_lang) {
-        global $db_conn;
-        $statement = executePlainSQL(getPartnerByUserIDAndTeachingQuery($user_id, $teaching_lang));
-        $resultArray = [];
-        while ($row = oci_fetch_assoc($statement)) {
-            $resultArray[] = $row;
-        }
-        return $resultArray;
+    function handleRecord($record, $session_id) {
+        
     }
-
 
 	// HANDLE ALL POST ROUTES
 	// A better coding practice is to have one method that reroutes your requests accordingly. It will make it easier to add/remove functionality.
@@ -683,6 +677,9 @@ https://www.w3schools.com/bootstrap5/index.php
                 handleResetRequest();
             } else if (isset($_POST['pair_id'])) {
                 handleSessionCreation();
+                echo "<meta http-equiv='refresh' content='0'>";
+            } else if (isset($_POST['record'])) {
+                updateTextRecord($_POST['record'], $_POST['record-text']);
                 echo "<meta http-equiv='refresh' content='0'>";
             }
 			disconnectFromDB();
@@ -700,7 +697,7 @@ https://www.w3schools.com/bootstrap5/index.php
 		}
 	}
 
-	if (isset($_POST['reset']) || isset($_POST['pair_id']))
+	if (isset($_POST['reset']) || isset($_POST['pair_id']) || isset($_POST['record']))
 		handlePOSTRequest();
 	else if (isset($_GET['displayTuplesRequest'])) 
 		handleGETRequest();
