@@ -786,8 +786,6 @@ function getReviewQueryByReviewee($user_id)
 
 function getRequestInsertionQuery($user_id, $post_id, $availability, $content, $status = 'Pending')
 {
-    
-
     return "
         INSERT INTO Request (
             request_id, 

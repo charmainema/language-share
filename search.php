@@ -3,6 +3,10 @@ ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
+// parameters
+session_start();
+$logged_in_user_id = $_SESSION['logged_in_user_id'] ?? '';
+
 $db_conn = NULL;	// login credentials are used in connectToDB()
 $success = true;	// keep track of errors so page redirects only if there are no errors
 $show_debug_alert_messages = False; // show which methods are being triggered (see debugAlertMessage())
@@ -314,15 +318,17 @@ https://www.w3schools.com/bootstrap5/index.php
 
     function handleReqeustCreation()
     {
-        echo "handleReqeustCreation";
-        global $db_conn, $success;
-        $user_id = $_SESSION['user_id'] ?? null;
+        global $db_conn, $success, $logged_in_user_id;
+        if (empty($logged_in_user_id)) {
+            renderFailRedirectAlert('Please login to make a request!', '', 3);
+            return;
+        }
+        
         $post_id = $_POST['post_id'] ?? '';
         $content = $_POST['content'] ?? '';
         $availability = $_POST['availability'] ?? '';
         $success = true;
-        echo getRequestInsertionQuery('U001', 'P001', 'Weekends only', 'Looking forward to practicing!', 'Pending');
-        executePlainSQL(getRequestInsertionQuery($user_id, $post_id, $availability, $content));
+        executePlainSQL(getRequestInsertionQuery($logged_in_user_id, $post_id, $availability, $content));
         oci_commit($db_conn);
         if ($success) renderAutoDismissAlert('requestInsertAlert', 'success', 'Request inserted successfully!');
         else renderAutoDismissAlert('requestInsertAlert', 'danger', 'Failed to insert reqeust!');
