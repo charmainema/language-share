@@ -118,9 +118,10 @@ function resetPostTable() {
 function resetRequestTable() {
 	global $db_conn;
 	$table = "Request";
+    $seqName = $table . '_seq';
 	resetTable($table);
 	executePlainSQL("CREATE TABLE $table (
-					request_id varchar(10) PRIMARY KEY, 
+					request_id int PRIMARY KEY, 
 					user_id varchar(10) NULL,
 					post_id int,
 					content clob,
@@ -128,6 +129,18 @@ function resetRequestTable() {
 					status varchar(8) DEFAULT 'Pending' CHECK (status IN ('Pending', 'Declined', 'Accepted')),
 					requested_at date
 					)");
+    // this part of code is adopted from:
+	// https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/DROP-SEQUENCE.html
+	// https://www.jooq.org/doc/latest/manual/sql-building/ddl-statements/drop-statement/drop-sequence-statement/drop-sequence-if-exists/
+	// -2289 is Oracle error code means the sequence does not exist
+	executePlainSQL("BEGIN
+					EXECUTE IMMEDIATE 'DROP SEQUENCE $seqName';
+                    EXCEPTION
+					WHEN OTHERS THEN
+						IF SQLCODE != -2289 THEN
+							RAISE;
+						END IF;
+                    END;");
 	echo "<br>$table Table created successfully.<br>";
     oci_commit($db_conn);
 }
@@ -1016,7 +1029,7 @@ function getPartnerLocation($partner_id)
 
 function getPartnerByUserIDQuery($user_id)
 {
-    return "SELECT U.*, EP.pair_id, P.teaching_language, P.learning_language, UTZ.time_zone
+    return "SELECT  U.*, EP.pair_id, P.teaching_language, P.learning_language, UTZ.time_zone
             FROM ExchangePair EP
             JOIN Post P ON EP.pair_id = P.pair_id 
             JOIN Users U ON 
@@ -1622,7 +1635,7 @@ function printPost()
 function printExchangePair()
 {
 	global $db_conn;
-	$result = executePlainSQL("SELECT * FROM ExchangePair");
+	$result = executePlainSQL("SELECT * FROM ExchangePair ORDER BY pair_id ASC");
 	echo "<br>Retrieved data from table ExchangePair:<br>";
 	echo "<table>";
 	echo "<tr><th>pair_id</th><th>user1_id</th><th>user2_id</th></tr>";
@@ -1634,7 +1647,7 @@ function printExchangePair()
 function printUserPair()
 {
 	global $db_conn;
-	$result = executePlainSQL("SELECT * FROM UserPair");
+	$result = executePlainSQL("SELECT * FROM UserPair ORDER BY pair_id");
 	echo "<br>Retrieved data from table UserPair:<br>";
 	echo "<table>";
 	echo "<tr><th>user_id</th><th>pair_id</th></tr>";

@@ -234,7 +234,13 @@ https://www.w3schools.com/bootstrap5/index.php
                     <div class="row align-items-center g-0">
                         <div class="col-md-2 text-start d-flex flex-column align-items-start">
                             <img src="https://www.gravatar.com/avatar/?d=mp&s=100" class="rounded-circle mb-2" alt="default avatar" style="width: 80px; height: 80px;">
-                            <a href="#" class="btn btn-sm btn-outline-primary mb-2 w-75">Send Request</a>
+                            <a href="#" 
+                                class="btn btn-sm btn-outline-primary mb-2 w-75 send-request-btn"
+                                data-user-id="' . htmlspecialchars($post['USER_ID']) . '"
+                                data-username="' . htmlspecialchars($post['NAME']) . '"
+                                data-post-id="' . htmlspecialchars($post['POST_ID']) . '">
+                                Send Request
+                            </a>
                             <a href="#" class="btn btn-sm btn-outline-secondary w-75">View Reviews</a>
                         </div>
 
@@ -305,10 +311,89 @@ https://www.w3schools.com/bootstrap5/index.php
         }
     } 
 
-    if (isset($_GET['search_post']))
+    function handleReqeustCreation()
+    {
+        echo "handleReqeustCreation";
+        global $db_conn;
+        $user_id = $_SESSION['user_id'] ?? null;
+        $target_user_id = $_POST['target_user_id'] ?? '';
+        $post_id = $_POST['post_id'] ?? '';
+        $content = $_POST['content'] ?? '';
+        $availability = $_POST['availability'] ?? '';
+        echo "$availability";
+    }   
+
+    function handlePOSTRequest()
+	{
+		if (connectToDB()) {
+			if (array_key_exists('resetTablesRequest', $_POST))
+				handleResetRequest();
+            else if (array_key_exists('submit_request', $_POST))
+				handleReqeustCreation();
+			disconnectFromDB();
+		}
+	}
+
+
+    if (isset($_POST['reset']) || isset($_POST['submit_request']))
+        handlePOSTRequest();
+    else if (isset($_GET['search_post']))
         handlePostSelection();
 
     ?>
+
+    <!-- Send Request Modal -->
+    <div class="modal fade" id="sendRequestModal" tabindex="-1" aria-labelledby="sendRequestModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" id="requestForm" class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title" id="sendRequestModalLabel">Send Request</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+            <div id="modal-request-info"></div>
+            <input type="hidden" name="target_user_id" id="hiddenTargetUserId" value="">
+            <input type="hidden" name="post_id" id="hiddenPostId" value="">
+            <div class="mb-3">
+            <label for="messageContent" class="form-label">Message</label>
+            <textarea class="form-control" id="messageContent" rows="3" name="content" required></textarea>
+            </div>
+            <div class="mb-3">
+            <label for="availabilityInput" class="form-label">Availability</label>
+            <input type="text" class="form-control" id="availabilityInput" name="availability" placeholder="e.g. Weeknights after 6pm" required>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <!-- 同步送出表單 -->
+            <button type="submit" class="btn btn-primary" name="submit_request">Create Request</button>
+        </div>
+        </form>
+    </div>
+    </div>
+
+    <script>
+    document.querySelectorAll('.send-request-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        const userId = this.getAttribute('data-user-id');
+        const postId = this.getAttribute('data-post-id');
+        const username = this.getAttribute('data-username');
+
+        document.getElementById('hiddenTargetUserId').value = userId;
+        document.getElementById('hiddenPostId').value = postId;
+        document.getElementById('modal-request-info').innerHTML =
+            `<p>Send request to <strong>${username}</strong>:</p>`;
+
+        document.getElementById('messageContent').value = '';
+        document.getElementById('availabilityInput').value = '';
+
+        new bootstrap.Modal(document.getElementById('sendRequestModal')).show();
+        });
+    });
+    </script>
+
+
 </body>
 
 </html>
