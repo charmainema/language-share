@@ -13,6 +13,7 @@ $db_conn = NULL;
 
 $selectedUserColumns = [];
 $selectedUTZColumns = [];
+$selectedPPMColumns = [];
 $selectedPMColumns = [];
 $selectedPostColumns = [];
 $selectedRequestColumns = [];
@@ -25,6 +26,7 @@ $selectedIPSColumns = [];
 
 $userData = [];
 $UTZData = [];
+$PPMData = [];
 $PMData = [];
 $postColumns = [];
 $requestData = [];
@@ -71,6 +73,7 @@ function handlePOSTRequest()
 {
     global $selectedUserColumns, $userData;
     global $selectedUTZColumns, $UTZData;
+    global $selectedPPMColumns, $PPMData;
     global $selectedPMColumns, $PMData;
     global $selectedPostColumns, $postData;
     global $selectedRequestColumns, $requestData;
@@ -88,6 +91,10 @@ function handlePOSTRequest()
     else if (isset($_POST['UTZ'])) {
         $selectedUTZColumns = $_POST['UTZColumns'] ?? [];
         $UTZData = getDataByColumns($selectedUTZColumns, "UserTimeZone");
+    }
+    else if (isset($_POST['PPM'])) {
+        $selectedUTZColumns = $_POST['PPMColumns'] ?? [];
+        $UTZData = getDataByColumns($selectedUTZColumns, "PreferredPracticeMode");
     }
     else if (isset($_POST['PM'])) {
         $selectedPMColumns = $_POST['PMColumns'] ?? [];
@@ -175,6 +182,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <input type="submit" name="UTZ" class="btn btn-primary" value="Display Selected Columns">
     </form>
     <?php renderTable($UTZData, $selectedUTZColumns); ?>
+
+    <h3>PreferredPracticeMode Table</h3>
+    <form method="POST" action="view-data.php">
+        <label for="PPM">Choose columns:</label>
+        <select name="PPMColumns[]" id="PPM" multiple class="form-select mb-3" required>
+            <option value="user_id">user_id</option>
+            <option value="mode_name">mode_name</option>
+        </select>
+    <input type="submit" name="PPM" class="btn btn-primary" value="Display Selected Columns">
+    </form>
+    <?php renderTable($PPMData, $selectedPPMColumns); ?>
 
     <h3>PracticeMode Table</h3>
     <form method="POST" action="view-data.php">
