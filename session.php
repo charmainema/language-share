@@ -26,6 +26,18 @@ function getSessionDataByFunction($user_id, $queryFuncName) {
 	return $resultArray;
 }
 
+function getPartnerLocationData($partner_id, $teaching_lang) {
+    global $db_conn;
+    $statement = executePlainSQL(getPartnerByUserIDAndTeachingQuery($partner_id, $teaching_lang));
+    $resultArray = [];
+    while ($row = oci_fetch_assoc($statement)) {
+        $resultArray[] = $row;
+    }
+    return $resultArray;
+}
+
+$languages = ['English', 'French', 'Spanish', 'Chinese', 'Japanese'];
+
 ?>
 <!--
 This page uses Bootstrap’s responsive grid system to create a three-column card layout.
@@ -39,6 +51,7 @@ https://www.w3schools.com/bootstrap5/index.php
 	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="style/session.css" rel="stylesheet">
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 </head>
 
 <body>
@@ -47,9 +60,33 @@ https://www.w3schools.com/bootstrap5/index.php
 	<div class="container my-4">
     <!-- partners -->
 	<h2>Your Partners</h2>
-	<div class="row">
+    <div class="col-md-3">
+        <form method="POST">
+            <label class="form-label">Sort by teaching language</label>
+            <select id="target_language" class="form-select" name="target_language" required>
+                <option value="" selected disabled>Select...</option>
+                <option value="All">All languages</option>
+                <?php foreach ($languages as $lang): ?>
+                    <option value="<?= htmlspecialchars($lang) ?>"><?= htmlspecialchars($lang) ?></option>
+                <?php endforeach; ?>
+            </select>
+            <br>
+            <button type="submit" name="sort" class="btn btn-primary" id="sort">Sort</button>
+        </form>
+    </div>
+	<div class="row" id="partners">
 		<?php
-		$partners = getSessionDataByFunction($logged_in_user_id, "getPartnerByUserIDAndTeachingQuery");
+        $partners;
+        if (isset($_POST['sort'])) {
+            if ($_POST['target_language'] == "All") {
+                $partners = getSessionDataByFunction($logged_in_user_id, "getPartnerByUserIDQuery");
+            } else {
+                $partners = getPartnerLocationData($logged_in_user_id, $_POST['target_language']);
+            }
+        } else {
+            $partners = getSessionDataByFunction($logged_in_user_id, "getPartnerByUserIDQuery");
+        }
+        
 		foreach ($partners as $partner):
 			$partner_id 		= htmlspecialchars($partner['USER_ID'] ?? '');
 			$pair_id			= htmlspecialchars($partner['PAIR_ID'] ?? '');
@@ -62,7 +99,7 @@ https://www.w3schools.com/bootstrap5/index.php
             echo "";
 		?>
 
-		<div class="col-md-4">
+		<div class="col-md-4" id="partner">
 			<div class="card mb-3">
 				<div class="card-body">
 					<h5 class="card-title"><?= $partner_name ?></h5>
@@ -89,9 +126,6 @@ https://www.w3schools.com/bootstrap5/index.php
 		</div>
 		<?php endforeach; ?>
 
-        <?php 
-            // sort partners by teaching language
-        ?>
 	</div>
 
     <!-- sent invites -->
@@ -111,7 +145,7 @@ https://www.w3schools.com/bootstrap5/index.php
                     $time 	            = htmlspecialchars($session['TIME'] ?? '');
                     $time_zone          = htmlspecialchars($session['TIME_ZONE'] ?? '');
                     echo '
-                    <div class="col-md-4">
+                    <div class="col-md-4 partners">
                         <div class="card mb-3">
                             <div class="card-body">
                                 <h5 class="card-title">Sent to: ' . $partner_name . '</h5>
@@ -419,7 +453,7 @@ https://www.w3schools.com/bootstrap5/index.php
                     </div>
 					<div class="mb-3">
 						<label for="sessionDatetime" class="form-label"><strong>Session Date & Time:</strong></label>
-						<input type="datetime-local" class="form-control" id="sessionDatetime" name="sessionDatetime" value="<?php echo date('Y-m-d\TH:i'); ?>" required>
+						<input type="datetime-local" class="form-control" id="sessionDatetime" name="sessionDatetime" value="<?php echo date('Y-m-d\TH:i'); ?>" min="<?php echo date('Y-m-d\TH:i'); ?>" required>
 					</div>
 					</div>
 					<div class="modal-footer">
@@ -545,6 +579,7 @@ https://www.w3schools.com/bootstrap5/index.php
 
 
 	<?php
+    
 	// The following code will be parsed as PHP
 
 	function handleResetRequest()
@@ -573,16 +608,6 @@ https://www.w3schools.com/bootstrap5/index.php
     function getPairData($pair_id) {
         global $db_conn;
         $statement = executePlainSQL(getPartnerByPairID($pair_id));
-        $resultArray = [];
-        while ($row = oci_fetch_assoc($statement)) {
-            $resultArray[] = $row;
-        }
-	    return $resultArray;
-    }
-
-    function getPartnerLocationData($partner_id) {
-        global $db_conn;
-        $statement = executePlainSQL(getCountryCityByUserID($partner_id));
         $resultArray = [];
         while ($row = oci_fetch_assoc($statement)) {
             $resultArray[] = $row;
@@ -628,6 +653,15 @@ https://www.w3schools.com/bootstrap5/index.php
 		renderAutoDismissAlert('sessionSuccessAlert', 'success', 'Session invite sent successfully.');
 	}
 
+    function getPartnersByTeachingLang($user_id, $teaching_lang) {
+        global $db_conn;
+        $statement = executePlainSQL(getPartnerByUserIDAndTeachingQuery($user_id, $teaching_lang));
+        $resultArray = [];
+        while ($row = oci_fetch_assoc($statement)) {
+            $resultArray[] = $row;
+        }
+        return $resultArray;
+    }
 
 
 	// HANDLE ALL POST ROUTES
@@ -635,11 +669,12 @@ https://www.w3schools.com/bootstrap5/index.php
 	function handlePOSTRequest()
 	{
 		if (connectToDB()) {
-			if (array_key_exists('resetTablesRequest', $_POST))
-				handleResetRequest();
-			else if (isset($_POST['pair_id']))
-				handleSessionCreation();
+			if (array_key_exists('resetTablesRequest', $_POST)) {
+                handleResetRequest();
+            } else if (isset($_POST['pair_id'])) {
+                handleSessionCreation();
                 echo "<meta http-equiv='refresh' content='0'>";
+            }
 			disconnectFromDB();
 		}
 	}

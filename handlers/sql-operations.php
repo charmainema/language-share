@@ -1007,7 +1007,7 @@ function getReviewTemplateByRatingQuery($rating)
 // ==============================
 
 
-function getPartnerByUserIDAndTeachingQuery($user_id)
+function getPartnerByUserIDAndTeachingQuery($user_id, $teaching_lang)
 {
     return "SELECT U.*, EP.pair_id, P.teaching_language, P.learning_language, UTZ.time_zone
             FROM ExchangePair EP
@@ -1016,7 +1016,8 @@ function getPartnerByUserIDAndTeachingQuery($user_id)
                 (EP.user1_id = '$user_id' AND U.user_id = EP.user2_id)
                 OR 
                 (EP.user2_id = '$user_id' AND U.user_id = EP.user1_id)
-            LEFT JOIN UserTimeZone UTZ ON UTZ.country = U.country AND UTZ.city = U.city";
+            LEFT JOIN UserTimeZone UTZ ON UTZ.country = U.country AND UTZ.city = U.city
+            WHERE P.teaching_language = '$teaching_lang'";
 }
 
 function getPartnerByUserIDQuery($user_id)
