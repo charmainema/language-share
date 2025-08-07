@@ -551,12 +551,19 @@ function insertPreferredPracticeModeData()
     executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U001', 'In-Person')");
     executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U002', 'Text')");
     executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U002', 'Online')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U003', 'Online')");
     executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U003', 'In-Person')");
     executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U004', 'Text')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U004', 'In-Person')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U005', 'Text')");
     executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U005', 'Online')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U005', 'In-Person')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U006', 'Text')");
     executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U006', 'Online')");
     executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U007', 'Online')");
     executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U008', 'Text')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U008', 'Online')");
+    executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U009', 'Online')");
     executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U009', 'In-Person')");
     executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U010', 'Text')");
     executePlainSQL("INSERT INTO PreferredPracticeMode (user_id, mode_name) VALUES ('U011', 'In-Person')");
@@ -1273,6 +1280,11 @@ function getPostByUserIDQuery($user_id)
     return "SELECT * FROM Post WHERE user_id = '" . $user_id . "'";
 }
 
+function getDeclinePostQuery($post_id)
+{
+    echo "UPDATE Post SET status = 'Cancelled' WHERE post_id = '" . $post_id . "'";
+    return "UPDATE Post SET status = 'Cancelled' WHERE post_id = '" . $post_id . "'";
+}
 
 // ==============================
 // profile.php queries
@@ -1514,7 +1526,7 @@ function printPreferredPracticeMode()
 {
 	global $db_conn;
 	$table = 'PreferredPracticeMode';
-	$result = executePlainSQL("SELECT * FROM $table");
+	$result = executePlainSQL("SELECT * FROM $table ORDER BY user_id ASC");
 	echo "<br>Retrieved data from table $table:<br>";
 	echo "<table>";
 	echo "<tr><th>User_id</th><th>Mode_Name</th></tr>";
@@ -1528,6 +1540,7 @@ function printPreferredPracticeMode()
 		echo "</tr>";
 	}
 	echo "</table>";
+    echo "<hr />";
 }
 
 function printRequest()

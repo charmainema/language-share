@@ -303,12 +303,12 @@ function renderPracticeModeUserCountTable()
 
     </div>
 
+    <hr />
     <form method="POST" action="">
             <input type="hidden" id="resetTablesRequest" name="resetTablesRequest">
             <p><input type="submit" value="Reset" name="reset"></p>
-        </form>
-        <hr />
-        <form method="GET" action="">
+    </form>
+    <form method="GET" action="">
             <input type="hidden" id="displayTuplesRequest" name="displayTuplesRequest">
             <input type="submit" name="displayTuples"> </p>
     </form>

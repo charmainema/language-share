@@ -185,6 +185,13 @@ $languages = ['English', 'French', 'Spanish', 'Chinese', 'Japanese'];
                                         ?>">
                                         <?= htmlspecialchars($post['STATUS']) ?>
                                     </span>
+                                    <?php if ($post['STATUS'] === 'Open'): ?>
+                                        <!-- Decline Button Form -->
+                                        <form method="POST" action="" class="d-inline">
+                                            <input type="hidden" name="decline_post_id" value="<?= htmlspecialchars($post['POST_ID']) ?>">
+                                            <button type="submit" name="decline_post" class="btn btn-sm btn-outline-danger ms-2">Decline</button>
+                                        </form>
+                                    <?php endif; ?>
                                 </p>
                                 <p class="card-text"><?= nl2br(htmlspecialchars($post['CONTENT'])) ?></p>
                                 <p class="card-text"><small class="text-muted">Posted on <?= htmlspecialchars($post['CREATED_AT']) ?></small></p>
@@ -219,6 +226,22 @@ $languages = ['English', 'French', 'Spanish', 'Chinese', 'Japanese'];
         printPost();
     }
 
+    function handleDeclinePost()
+    {
+        echo "handleDeclinePost";
+        global $db_conn, $success;
+        $post_id = $_POST['decline_post_id'] ?? '';
+        if ($post_id) {
+            $success = true;
+            executePlainSQL(getDeclinePostQuery($post_id));
+            oci_commit($db_conn);
+            if ($success) renderAutoDismissAlert('decline-success', 'warning', 'Post declined successfully.');
+            else renderAutoDismissAlert('decline-fail', 'danger', 'Failed to decline post.');
+        } else {
+            renderAutoDismissAlert('decline-fail', 'danger', 'Invalid post ID.');
+        }
+    }
+
     function handleNewPostRequest()
     {
         global $logged_in_user_id, $success;
@@ -239,6 +262,8 @@ $languages = ['English', 'French', 'Spanish', 'Chinese', 'Japanese'];
 				handleResetRequest();
 			else if (array_key_exists('submitRequest', $_POST))
 				handleNewPostRequest();
+            else if (array_key_exists('decline_post', $_POST))
+				handleDeclinePost();
 			disconnectFromDB();
 		}
 	}
@@ -252,7 +277,7 @@ $languages = ['English', 'French', 'Spanish', 'Chinese', 'Japanese'];
         }
     }
 
-    if (isset($_POST['reset']) || isset($_POST['submit_post']))
+    if (isset($_POST['reset']) || isset($_POST['submit_post']) || isset($_POST['decline_post']))
             handlePOSTRequest();
     else if (isset($_GET['displayTuplesRequest']))
             handleGETRequest();

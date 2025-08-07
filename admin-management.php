@@ -52,16 +52,6 @@ $reviewTemplateArray = getReviewTemplate();
                     Edit Review Template
                 </button>
             </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" id="request-tab" data-bs-toggle="pill" data-bs-target="#request" type="button" role="tab" aria-controls="request" aria-selected="false">
-                    View Request Stats
-                </button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" id="low-rating-tab" data-bs-toggle="pill" data-bs-target="#low-rating" type="button" role="tab" aria-controls="low-rating" aria-selected="false">
-                    Low Rating Users
-                </button>
-            </li>
         </ul>
 
         <div class="tab-content" id="reviewTabsContent">
@@ -102,23 +92,16 @@ $reviewTemplateArray = getReviewTemplate();
                 </table>
             
             </div>
-
-            <div class="tab-pane fade" id="request" role="tabpanel" aria-labelledby="request-tab">
-
-            </div>
-
-            <div class="tab-pane fade" id="low-rating" role="tabpanel" aria-labelledby="low-rating-tab">
-
-            </div>
         </div>
 
     </div>
+
+    <hr />
     <form method="POST" action="">
             <input type="hidden" id="resetTablesRequest" name="resetTablesRequest">
             <p><input type="submit" value="Reset" name="reset"></p>
-        </form>
-        <hr />
-        <form method="GET" action="">
+    </form>
+    <form method="GET" action="">
             <input type="hidden" id="displayTuplesRequest" name="displayTuplesRequest">
             <input type="submit" name="displayTuples"> </p>
     </form>
