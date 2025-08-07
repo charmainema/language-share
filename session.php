@@ -453,7 +453,7 @@ https://www.w3schools.com/bootstrap5/index.php
                     </div>
 					<div class="mb-3">
 						<label for="sessionDatetime" class="form-label"><strong>Session Date & Time:</strong></label>
-						<input type="datetime-local" class="form-control" id="sessionDatetime" name="sessionDatetime" value="<?php echo date('Y-m-d\TH:i'); ?>" required>
+						<input type="datetime-local" class="form-control" id="sessionDatetime" name="sessionDatetime" value="<?php echo date('Y-m-d\TH:i'); ?>" min="<?php echo date('Y-m-d\TH:i'); ?>" required>
 					</div>
 					</div>
 					<div class="modal-footer">
