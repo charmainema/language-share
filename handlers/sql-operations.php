@@ -364,13 +364,18 @@ function insertPostData()
     $posts = [
         // pair_id, user_id, availability, learning_language, teaching_language, content, created_at, accepted_at, status
         ['U002U005', 'U002', 'Evenings', 'Spanish', 'English', "Looking for Spanish speakers to exchange with.", '2025-07-01', '2025-07-12', 'Accepted'],
+        ['U001U005', 'U001', 'Mornings', 'Japanese', 'French', "Looking for a native Japanese speaker to practice casual conversation. I can help with French.", '2025-07-02', '2025-07-15', 'Accepted'],
+        ['',         'U001', 'Mornings', 'Japanese', 'English', "Interested in Japanese culture and casual chat.", '2025-07-03', '', 'Open'],
+        ['',         'U001', 'Weekends', 'French', 'Mandarin', "French learner seeking patient native Mandarin speakers.", '2025-07-04', '2025-07-12', 'Cancelled'],
+        ['',         'U001', 'Flexible', 'Korean', 'English', "Want to improve Korean for travel.", '2025-07-05', '2025-07-14', 'Open'],
+        ['',         'U001', 'Evenings', 'German', 'Spanish', "Offering Spanish practice, learning German from scratch.", '2025-07-06', '2025-07-16', 'Open'],
         [null,       'U003', 'Weekends', 'French',  'English', "Can teach English on weekends, learning French.", '2025-07-02', null,       'Open'],
         ['U003U004', 'U004', 'Mornings', 'Mandarin','English', "Serious learner looking for native Mandarin speakers.", '2025-07-03', '2025-07-17', 'Accepted'],
         ['U001U005', 'U005', 'Flexible', 'Japanese','English', "Beginner looking for Japanese speaking partner.", '2025-07-04', '2025-07-19', 'Accepted'],
         [null,       'U006', 'Evenings', 'Mandarin', 'French', "Native Spanish speaker offering conversation practice.", '2025-07-05', null,       'Open'],
         [null,       'U007', 'Mornings', 'English', 'French', "Native French speaker offering conversation practice.", '2025-07-06', null,       'Open'],
-        [null,       'U008', 'Weekends', 'English', 'Filipino', "Native Filipino speaker offering conversation practice.", '2025-07-06', null,       'Open'],
-        [null,       'U009', 'Weekends', 'Korean', 'English', "Fluent in English, looking for Korean speakers.", '2025-07-07', null,       'Cancelled'],
+        [null,       'U008', 'Weekends', 'English', 'Chinese', "Native Chinese speaker offering conversation practice.", '2025-07-06', null,       'Open'],
+        [null,       'U009', 'Weekends', 'French', 'English', "Fluent in English, looking for French speakers.", '2025-07-07', null,       'Cancelled'],
         [null,       'U026', 'Evenings', 'French', 'Spanish', "Looking for Spanish speakers who want to learn French.", '2025-07-08', null,       'Open'],
         [null,       'U030', 'Flexible', 'English', 'Mandarin', "Native English speaker wanting to learn Mandarin.", '2025-07-09', null,       'Open']
     ];
