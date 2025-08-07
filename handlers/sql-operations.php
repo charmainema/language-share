@@ -784,6 +784,34 @@ function getReviewQueryByReviewee($user_id)
                 WHERE reviewee_id = '" . $user_id . "'";;
 }
 
+function getRequestInsertionQuery($user_id, $post_id, $availability, $content, $status = 'Pending')
+{
+    
+
+    return "
+        INSERT INTO Request (
+            request_id, 
+            user_id, 
+            post_id, 
+            content, 
+            availability, 
+            status, 
+            requested_at
+        ) VALUES (
+            request_seq.NEXTVAL,
+            '$user_id',
+            '$post_id',
+            TO_CLOB('$content'),
+            TO_CLOB('$availability'),
+            '$status',
+            SYSDATE
+        )
+    ";
+}
+
+
+
+
 // ==============================
 // request.php queries
 // ==============================

@@ -9,6 +9,7 @@ $show_debug_alert_messages = False; // show which methods are being triggered (s
 
 include('includes/db-connection.php');
 include('handlers/sql-operations.php');
+include('includes/alerts.php');
 connectToDB();
 
 
@@ -314,13 +315,17 @@ https://www.w3schools.com/bootstrap5/index.php
     function handleReqeustCreation()
     {
         echo "handleReqeustCreation";
-        global $db_conn;
+        global $db_conn, $success;
         $user_id = $_SESSION['user_id'] ?? null;
-        $target_user_id = $_POST['target_user_id'] ?? '';
         $post_id = $_POST['post_id'] ?? '';
         $content = $_POST['content'] ?? '';
         $availability = $_POST['availability'] ?? '';
-        echo "$availability";
+        $success = true;
+        echo getRequestInsertionQuery('U001', 'P001', 'Weekends only', 'Looking forward to practicing!', 'Pending');
+        executePlainSQL(getRequestInsertionQuery($user_id, $post_id, $availability, $content));
+        oci_commit($db_conn);
+        if ($success) renderAutoDismissAlert('requestInsertAlert', 'success', 'Request inserted successfully!');
+        else renderAutoDismissAlert('requestInsertAlert', 'danger', 'Failed to insert reqeust!');
     }   
 
     function handlePOSTRequest()
