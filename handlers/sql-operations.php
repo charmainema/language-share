@@ -141,6 +141,7 @@ function resetRequestTable() {
 							RAISE;
 						END IF;
                     END;");
+    executePlainSQL("CREATE SEQUENCE $seqName START WITH 1 INCREMENT BY 1");
 	echo "<br>$table Table created successfully.<br>";
     oci_commit($db_conn);
 }
@@ -421,39 +422,39 @@ function insertPostData()
 function insertRequestData()
 {
     global $db_conn;
-	// request_id, user_id, post_id, content, availability, status, requested_at
     $requests = [
-        ['R001', 'U001', '3', "Hi Diana, I'd like to practice Mandarin next week.", 'Weekdays after 6 PM', 'Pending', '2025-07-10'],
-        ['R002', 'U001', '4', "Hi Eve, your Japanese post looks interesting!", 'Weekends', 'Accepted', '2025-07-12'],
-        ['R003', 'U002', '5', "Hi Alice, I can help you with English.", 'Evenings', 'Pending', '2025-07-13'],
-        ['R004', 'U002', '2', "Hey Alice, let's practice French this weekend.", 'Weekends', 'Pending', '2025-07-14'],
-        ['R005', 'U003', '1', "Bob, I'm free evenings to practice Spanish.", 'Evenings', 'Accepted', '2025-07-14'],
-        ['R006', 'U003', '4', "Eve, let's meet and practice.", 'Flexible', 'Declined', '2025-07-15'],
-        ['R007', 'U004', '5', "Alice, interested in language exchange.", 'Evenings', 'Pending', '2025-07-15'],
-        ['R008', 'U004', '1', "Bob, your Spanish looks great.", 'Evenings', 'Accepted', '2025-07-16'],
-        ['R009', 'U005', '2', "Alice, can we meet on the weekend?", 'Weekends', 'Accepted', '2025-07-17'],
-        ['R010', 'U005', '3', "Diana, let's meet this Tuesday or Wednesday.", 'Mornings', 'Pending', '2025-07-18'],
-        ['R010', 'U006', '6', "Ryan, I'd love to practice Japanese with you.", 'Weekends', 'Accepted', '2025-07-18'],
-        ['R010', 'U006', '6', "Naomi, your post caught my attention, want to partner up?", 'Weekends', 'Declined', '2025-07-19'],
-        ['R010', 'U007', '7', "Zoe, would love to learn Korean from you.", 'Mornings', 'Accepted', '2025-07-20'],
-        ['R010', 'U007', '7', "Ethan, interested in exchange with you.", 'Mornings', 'Accepted', '2025-07-21'],
-        ['R010', 'U008', '8', "Mia, I'd love to practice French with you.", 'Evenings', 'Accepted', '2025-07-21'],
-        ['R010', 'U008', '8', "Diana, I can help you with Spanish.", 'Evenings', 'Declined', '2025-07-22'],
-        ['R010', 'U009', '9', "Bob, which days work best for you?", 'Flexible', 'Pending', '2025-07-23'],
-        ['R010', 'U026', '10', "James, let's practice together.", 'Afternoons', 'Accepted', '2025-07-24'],
-        ['R010', 'U026', '11', "Jack, it would be great to practice with you.", 'Afternoons', 'Accepted', '2025-07-24'],
-        ['R010', 'U030', '12', "Janet, are you also free on mornings?", 'Mornings', 'Pending', '2025-07-25']
+        ['U001', '3', "Hi Diana, I'd like to practice Mandarin next week.", 'Weekdays after 6 PM', 'Pending', '2025-07-10'],
+        ['U001', '4', "Hi Eve, your Japanese post looks interesting!", 'Weekends', 'Accepted', '2025-07-12'],
+        ['U002', '5', "Hi Alice, I can help you with English.", 'Evenings', 'Pending', '2025-07-13'],
+        ['U002', '2', "Hey Alice, let's practice French this weekend.", 'Weekends', 'Pending', '2025-07-14'],
+        ['U003', '1', "Bob, I'm free evenings to practice Spanish.", 'Evenings', 'Accepted', '2025-07-14'],
+        ['U003', '4', "Eve, let's meet and practice.", 'Flexible', 'Declined', '2025-07-15'],
+        ['U004', '5', "Alice, interested in language exchange.", 'Evenings', 'Pending', '2025-07-15'],
+        ['U004', '1', "Bob, your Spanish looks great.", 'Evenings', 'Accepted', '2025-07-16'],
+        ['U005', '2', "Alice, can we meet on the weekend?", 'Weekends', 'Accepted', '2025-07-17'],
+        ['U005', '3', "Diana, let's meet this Tuesday or Wednesday.", 'Mornings', 'Pending', '2025-07-18'],
+        ['U006', '6', "Ryan, I'd love to practice Japanese with you.", 'Weekends', 'Accepted', '2025-07-18'],
+        ['U006', '6', "Naomi, your post caught my attention, want to partner up?", 'Weekends', 'Declined', '2025-07-19'],
+        ['U007', '7', "Zoe, would love to learn Korean from you.", 'Mornings', 'Accepted', '2025-07-20'],
+        ['U007', '7', "Ethan, interested in exchange with you.", 'Mornings', 'Accepted', '2025-07-21'],
+        ['U008', '8', "Mia, I'd love to practice French with you.", 'Evenings', 'Accepted', '2025-07-21'],
+        ['U008', '8', "Diana, I can help you with Spanish.", 'Evenings', 'Declined', '2025-07-22'],
+        ['U009', '9', "Bob, which days work best for you?", 'Flexible', 'Pending', '2025-07-23'],
+        ['U026', '10', "James, let's practice together.", 'Afternoons', 'Accepted', '2025-07-24'],
+        ['U026', '11', "Jack, it would be great to practice with you.", 'Afternoons', 'Accepted', '2025-07-24'],
+        ['U030', '12', "Janet, are you also free on mornings?", 'Mornings', 'Pending', '2025-07-25']
     ];
     foreach ($requests as $r) {
-        $escapedContent = str_replace("'", "''", $r[3]); 
+        $escapedContent = str_replace("'", "''", $r[2]);
         $sql = "INSERT INTO Request (request_id, user_id, post_id, content, availability, status, requested_at) VALUES (
-            '{$r[0]}', '{$r[1]}', '{$r[2]}', '{$escapedContent}', '{$r[4]}', '{$r[5]}', DATE '{$r[6]}'
+            Request_seq.NEXTVAL, '{$r[0]}', '{$r[1]}', '{$escapedContent}', '{$r[3]}', '{$r[4]}', DATE '{$r[5]}'
         )";
         executePlainSQL($sql);
     }
     oci_commit($db_conn);
-    echo "<br>Inserted sample Request records<br>";
+    echo "<br>Inserted sample Request records with sequence IDs<br>";
 }
+
 
 function insertExchangePairData()
 {
