@@ -246,7 +246,6 @@ https://www.w3schools.com/bootstrap5/index.php
                                 data-post-id="' . htmlspecialchars($post['POST_ID']) . '">
                                 Send Request
                             </a>
-                            <a href="#" class="btn btn-sm btn-outline-secondary w-75">View Reviews</a>
                         </div>
 
                         <div class="col-md-3">
