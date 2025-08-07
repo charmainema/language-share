@@ -1020,6 +1020,13 @@ function getPartnerByUserIDAndTeachingQuery($user_id, $teaching_lang)
             WHERE P.teaching_language = '$teaching_lang'";
 }
 
+function getPartnerLocation($partner_id) 
+{
+    return "SELECT U.country, U.city
+            FROM Users U
+            WHERE U.user_id = '$partner_id'";    
+}
+
 function getPartnerByUserIDQuery($user_id)
 {
     return "SELECT U.*, EP.pair_id, P.teaching_language, P.learning_language, UTZ.time_zone
