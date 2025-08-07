@@ -7,7 +7,7 @@ session_start();
 $logged_in_user_id = $_SESSION['logged_in_user_id'] ?? '';
 
 include('includes/db-connection.php');
-include('handlers/reset-tables.php');
+include('handlers/reset-insert-tables.php');
 // include('handlers/create-tuples.php');
 include('handlers/print-tuples.php');
 include('handlers/queries.php');
