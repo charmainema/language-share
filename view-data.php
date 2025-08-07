@@ -266,8 +266,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <form method="POST" action="view-data.php">
         <label for="review">Choose columns:</label>
         <select name="reviewColumns[]" id="review" multiple class="form-select mb-3" required>
-            <option value="user_id">user_id</option>
             <option value="pair_id">pair_id</option>
+            <option value="reviewee_id">reviewee_id</option>
+            <option value="reviewed_at">reviewed_at</option>
+            <option value="rating">rating</option>
+            <option value="review_comment">review_comment</option>
         </select>
     <input type="submit" name="review" class="btn btn-primary" value="Display Selected Columns">
     </form>
