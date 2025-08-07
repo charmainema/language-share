@@ -26,9 +26,19 @@ function getSessionDataByFunction($user_id, $queryFuncName) {
 	return $resultArray;
 }
 
-function getPartnerLocationData($partner_id, $teaching_lang) {
+function getPartnerLocationData($partner_id) {
     global $db_conn;
-    $statement = executePlainSQL(getPartnerByUserIDAndTeachingQuery($partner_id, $teaching_lang));
+    $statement = executePlainSQL(getPartnerLocation($partner_id));
+    $resultArray = [];
+    while ($row = oci_fetch_assoc($statement)) {
+        $resultArray[] = $row;
+    }
+    return $resultArray;
+}
+
+function getPartnerTeachingLangData($user_id, $teaching_lang) {
+    global $db_conn;
+    $statement = executePlainSQL(getPartnerByUserIDAndTeachingQuery($user_id, $teaching_lang));
     $resultArray = [];
     while ($row = oci_fetch_assoc($statement)) {
         $resultArray[] = $row;
@@ -81,7 +91,7 @@ https://www.w3schools.com/bootstrap5/index.php
             if ($_POST['target_language'] == "All") {
                 $partners = getSessionDataByFunction($logged_in_user_id, "getPartnerByUserIDQuery");
             } else {
-                $partners = getPartnerLocationData($logged_in_user_id, $_POST['target_language']);
+                $partners = getPartnerTeachingLangData($logged_in_user_id, $_POST['target_language']);
             }
         } else {
             $partners = getSessionDataByFunction($logged_in_user_id, "getPartnerByUserIDQuery");
