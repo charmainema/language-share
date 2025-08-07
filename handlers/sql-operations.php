@@ -1257,7 +1257,6 @@ function getPostByUserIDQuery($user_id)
 
 function getDeclinePostQuery($post_id)
 {
-    echo "UPDATE Post SET status = 'Cancelled' WHERE post_id = '" . $post_id . "'";
     return "UPDATE Post SET status = 'Cancelled' WHERE post_id = '" . $post_id . "'";
 }
 
@@ -1515,6 +1514,57 @@ function printPreferredPracticeMode()
 	echo "</table>";
     echo "<hr />";
 }
+
+
+function printRequestJoinPostPairUser()
+{
+    global $db_conn;
+
+    $result = executePlainSQL("
+        SELECT R.request_id, R.user_id AS requester_id, R.content AS request_content, R.availability AS request_availability, R.status AS request_status, R.requested_at,
+               P.post_id, P.user_id AS poster_id, P.content AS post_content, P.availability AS post_availability, P.status AS post_status,
+               U.name AS Poster
+        FROM Request R
+        JOIN Post P ON R.post_id = P.post_id
+        JOIN Users U ON P.user_id = U.user_id
+    ");
+
+    echo "<table class='table table-bordered'>";
+    echo "<thead><tr>
+            <th>Request ID</th>
+            <th>Requester</th>
+            <th>Request Content</th>
+            <th>Request Availability</th>
+            <th>Request Status</th>
+            <th>Requested At</th>
+            <th>Post ID</th>
+            <th>Post Content</th>
+            <th>Post Availability</th>
+            <th>Post Status</th>
+            <th>Poster Name</th>
+          </tr></thead>";
+    echo "<tbody>";
+
+    while ($row = OCI_Fetch_Array($result, OCI_ASSOC + OCI_RETURN_LOBS)) {
+        echo "<tr>";
+        echo "<td>" . htmlspecialchars($row['REQUEST_ID']) . "</td>";
+        echo "<td>" . htmlspecialchars($row['REQUESTER_ID']) . "</td>";
+        echo "<td>" . nl2br(htmlspecialchars($row['REQUEST_CONTENT'])) . "</td>";
+        echo "<td>" . nl2br(htmlspecialchars($row['REQUEST_AVAILABILITY'])) . "</td>";
+        echo "<td>" . htmlspecialchars($row['REQUEST_STATUS']) . "</td>";
+        echo "<td>" . htmlspecialchars($row['REQUESTED_AT']) . "</td>";
+        echo "<td>" . htmlspecialchars($row['POST_ID']) . "</td>";
+        echo "<td>" . nl2br(htmlspecialchars($row['POST_CONTENT'])) . "</td>";
+        echo "<td>" . nl2br(htmlspecialchars($row['POST_AVAILABILITY'])) . "</td>";
+        echo "<td>" . htmlspecialchars($row['POST_STATUS']) . "</td>";
+        echo "<td>" . htmlspecialchars($row['POSTER']) . "</td>";
+        echo "</tr>";
+    }
+
+    echo "</tbody></table>";
+}
+
+
 
 function printRequest()
 {

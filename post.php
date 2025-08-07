@@ -228,7 +228,6 @@ $languages = ['English', 'French', 'Spanish', 'Chinese', 'Japanese'];
 
     function handleDeclinePost()
     {
-        echo "handleDeclinePost";
         global $db_conn, $success;
         $post_id = $_POST['decline_post_id'] ?? '';
         if ($post_id) {

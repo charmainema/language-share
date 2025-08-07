@@ -227,23 +227,16 @@ https://www.w3schools.com/bootstrap5/index.php
 		</div>
   	</div>
 
-	<h2>Reset</h2>
-	<p>If you wish to reset the table press on the reset button. If this is the first time you're running this page, you MUST use reset</p>
-
+	<hr />
 	<form method="POST" action="request.php">
 		<!-- "action" specifies the file or page that will receive the form data for processing. As with this example, it can be this same file. -->
 		<input type="hidden" id="resetTablesRequest" name="resetTablesRequest">
 		<p><input type="submit" value="Reset" name="reset"></p>
 	</form>
-
-	<hr />
-
-	<h2>Display Tuples in DemoTable</h2>
 	<form method="GET" action="request.php">
 		<input type="hidden" id="displayTuplesRequest" name="displayTuplesRequest">
 		<input type="submit" name="displayTuples"></p>
 	</form>
-
 
 	<?php
 	// The following code will be parsed as PHP
@@ -313,6 +306,7 @@ https://www.w3schools.com/bootstrap5/index.php
 
 	function handleDisplayRequest()
 	{
+		printRequestJoinPostPairUser();
 		printRequest();
 		printPost();
 		printUsers();
