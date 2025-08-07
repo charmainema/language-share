@@ -639,8 +639,8 @@ function insertReviewData()
         ["U009U030", "U009", "2025-08-08", 4, "Excellent notes."],
         ["U009U030", "U030", "2025-08-09", 3, "Could be a bit more patient."],
         ["U026U030", "U026", "2025-08-10", 2, "Could be a bit more organized."],
-        ["U026U030", "U030", "2025-08-11", 4, "Learned lots from them."],;
-    ]
+        ["U026U030", "U030", "2025-08-11", 4, "Learned lots from them."]
+    ];
     foreach ($reviews as $r) {
         $escapedComment = str_replace("'", "''", $r[4]);
         $sql = "INSERT INTO Review (pair_id, reviewee_id, reviewed_at, rating, review_comment) VALUES (
