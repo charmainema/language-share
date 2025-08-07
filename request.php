@@ -74,7 +74,14 @@ https://www.w3schools.com/bootstrap5/index.php
 					$poster			= htmlspecialchars($request['POST_OWNER_NAME']);
 					$content		= htmlspecialchars($request['CONTENT']);
 					$availability	= htmlspecialchars($request['AVAILABILITY']);
-                    $status         = htmlspecialchars($request['STATUS']);
+                    $status_raw     = $request['STATUS'];
+					$status         = htmlspecialchars($status_raw);
+					$badge_class = match ($status_raw) {
+						'Accepted'  => 'bg-success',
+						'Pending'   => 'bg-primary',
+						'Declined' 	=> 'bg-danger',
+						default     => 'bg-secondary'
+					};
 					echo '
 					<div class="col-md-6">
 						<div class="card mb-3">
@@ -82,12 +89,12 @@ https://www.w3schools.com/bootstrap5/index.php
 								<h5 class="card-title">Request to ' . $poster . '</h5>
 								<p class="card-text">' . $content . '</p>
 								<p><strong>Availability:</strong> ' . $availability . '</p>
-								<p><strong>Status:</strong> ' . $status . '</p>
+								<p><strong>Status:</strong> <span class="badge ' . $badge_class . '">' . $status . '</span></p>
 							</div>
 						</div>
 					</div>';
 				}
-				?>
+			?>
 		</div>
 
 		<!-- Received Requests Tab -->
